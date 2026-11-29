@@ -1,6 +1,6 @@
 {
   "fachbereich": "sport",
-  "aktualisiert": "2026-11-27",
+  "aktualisiert": "2026-11-29",
   "eintraege": [
     {
       "pfad": "tools/hochsprung-analyse.html",
@@ -9,8 +9,8 @@
       "titel": "Technik-Analyse Hochsprung",
       "beschreibung": "Videoanalyse am iPad: Flop-Technik beim Hochsprung Bild für Bild erkennen und mit einer idealisierten Vorlage vergleichen – Stemmschritt, Absprung, Steigen, Lattenüberquerung, Landung. Zwei Perspektiven (Seite/Frontal), Leistungserfassung, läuft offline. In Entwicklung.",
       "kategorie": "in Entwicklung",
-      "groesse": "152 KB",
-      "geaendert": "2026-11-27"
+      "groesse": "154 KB",
+      "geaendert": "2026-11-29"
     },
     {
       "pfad": "tools/sprint-zeitmessung.html",
@@ -20,7 +20,7 @@
       "beschreibung": "iPad im Ziel: Start per Knall der Startklappe mit Schallkorrektur, Fotofinish-Zeitstrahl für bis zu 4 Bahnen, Klassenlisten und Leistungsverlauf. In Entwicklung.",
       "kategorie": "in Entwicklung",
       "groesse": "113 KB",
-      "geaendert": "2026-11-27"
+      "geaendert": "2026-11-29"
     },
     {
       "pfad": "tools/weitsprung-analyse.html",
@@ -30,7 +30,7 @@
       "beschreibung": "Videoanalyse am iPad: Körperhaltung beim Weitsprung Bild für Bild erkennen und mit einer idealisierten Vorlage (Schrittsprung) vergleichen – Aufsatz, Absprung, Flug, Landung. Läuft offline. In Entwicklung.",
       "kategorie": "in Entwicklung",
       "groesse": "144 KB",
-      "geaendert": "2026-11-27"
+      "geaendert": "2026-11-29"
     },
     {
       "pfad": "tools/wurf-analyse.html",
@@ -40,7 +40,7 @@
       "beschreibung": "Videoanalyse am iPad: Wurftechnik beim Speerwurf und Schlagballwurf Bild für Bild erkennen und mit einer idealisierten Vorlage vergleichen – Rückführen, Impulsschritt, Stemmschritt, Abwurf, Abfangen. Mit Leistungserfassung, läuft offline. In Entwicklung.",
       "kategorie": "in Entwicklung",
       "groesse": "150 KB",
-      "geaendert": "2026-11-27"
+      "geaendert": "2026-11-29"
     }
   ]
 }

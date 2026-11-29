@@ -358,8 +358,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <rect x="249" y="280" width="26" height="20" rx="3" fill="#3ec1ff"/><text x="284" y="292" fill="#e8eef6">② Frontal</text><text x="284" y="306" fill="#8ea3bb" font-size="11">hinter dem Absprungpunkt,</text><text x="284" y="320" fill="#8ea3bb" font-size="11">rechtwinklig zur Latte, 8–10 m</text>
     </svg>
     <ul class="small">
-      <li><b>① Seite (Standard):</b> iPad in Verlängerung der Latte auf der Absprungseite, 8–10 m vom Ständer entfernt. Zeigt Stemmschritt, Absprung, Steigen, Brücke über der Latte und Landung im Profil.</li>
-      <li><b>② Frontal:</b> iPad auf der Anlaufseite, genau hinter dem Absprungpunkt, rechtwinklig zur Latte, 8–10 m entfernt – nicht in die Anlaufkurve stellen. Zeigt Stemmschritt, Absprung (Aufrichten, Schwungknie, Arme) und Steigen.</li>
+      <li><b>① Seite (Standard):</b> iPad in Verlängerung der Latte auf der Absprungseite, 8–10 m vom Ständer entfernt. Der Springer kommt im Kurvenlauf schräg auf die Kamera zu: Stemmschritt, Absprung und Steigen sieht man <b>von vorn</b> (Innenlage, Aufrichten, Schwungknie, Arme), Brücke über der Latte und Landung <b>im Profil</b>.</li>
+      <li><b>② Frontal:</b> iPad auf der Anlaufseite, genau hinter dem Absprungpunkt, rechtwinklig zur Latte, 8–10 m entfernt – nicht in die Anlaufkurve stellen. Hier läuft der Springer quer durchs Bild: Stemmschritt, Absprung (Fuß vor der Hüfte, Streckung, Schwungknie, Arme) und Steigen <b>im Profil</b>.</li>
       <li><b>Höhe:</b> Kamera etwa auf Lattenhöhe (1–1,2 m), <b>waagerecht</b> – in der Aufnahme hilft die 📐 Wasserwaage (grün = gerade).</li>
       <li><b>Im Bild:</b> letzte 2–3 Schritte, Absprung, Latte und Matte – die ganze Person von Kopf bis Fuß. Hilfslinien in der Aufnahme mit „Laufrichtung ⇄“ an die Anlaufseite anpassen.</li>
       <li><b>Perspektive</b> vor der Analyse einstellen (rechts unter „Perspektive“ oder in der Aufnahme) – die Vorlage und die Phasen hängen davon ab.</li>
@@ -391,7 +391,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </div>
 
 <dialog id="help">
-  <h3>Kurzanleitung <span class="small" style="opacity:.6">· Version 1 · 26.11.</span></h3>
+  <h3>Kurzanleitung <span class="small" style="opacity:.6">· Version 2 · 29.11.</span></h3>
   <ol>
     <li><b>Perspektive</b> wählen: <b>Seite</b> = in Verlängerung der Latte (Standard, ganze Bewegung) oder <b>Frontal</b> = rechtwinklig zur Latte hinter dem Absprungpunkt (Absprung und Steigen). Aufbau siehe Reiter „Aufbau“.</li>
     <li><b>Aufnehmen</b> oder Video laden (Stativ, ganze Person im Bild).</li>
@@ -420,19 +420,22 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 const TEMPLATES = {
  seite: {
   name: 'Hochsprung Flop – Seite (Kinder/Jugend)', kurz: 'Seite',
-  toa: { ok: [50, 75], warn: [40, 85], soll: 62, tol: 12, note: 'steil nach oben statt flach in die Latte' },
+  toa: null,   // Hüftbahn läuft hier schräg auf die Kamera zu – Winkel im Bild nicht aussagekräftig
   phases: [
-    { id:'aufsatz', name:'Stemmschritt', anchor:'ankle',
-      seg:{stTh:22, stSh:32, swTh:-15, swSh:-85, tr:-12, stUa:-45, stFa:-25, swUa:-45, swFa:-25},
-      metrics:['aufsatz','rumpf','knieSt'],
-      cue:'Letzter Schritt: Absprungfuß flach und deutlich vor der Hüfte aufsetzen, Bein fast gestreckt. Der Körper ist noch in Rück-/Innenlage (weg von der Latte), beide Arme hinten zum Schwungholen.' },
-    { id:'absprung', name:'Absprung', anchor:'ankle',
-      seg:{stTh:-6, stSh:-10, swTh:80, swSh:-5, tr:2, stUa:150, stFa:170, swUa:150, swFa:170},
-      metrics:['knieSt','schwungOS','rumpf','arme'],
-      cue:'Sprungbein ganz strecken (Fuß–Knie–Hüfte) und den Körper senkrecht aufrichten – nicht in die Latte fallen. Schwungknie kräftig nach oben, Arme schwungvoll hoch.' },
-    { id:'steigen', name:'Steigen', anchor:'hip',
-      seg:{stTh:-8, stSh:-35, swTh:65, swSh:5, tr:10, stUa:165, stFa:175, swUa:160, swFa:175},
-      metrics:['rumpf','schwungOS','arme'],
+    // Von der Latten-Stirnseite aus kommt der Springer im Kurvenlauf auf die Kamera zu (bzw. läuft weg):
+    // Stemmschritt, Absprung und Steigen sieht man VON VORN. Die Vorlage ist deshalb in der Bildebene gezeichnet,
+    // Segmente zur Kamera hin verkürzt (…L = Längenfaktor); bewertet wird, was von vorn sichtbar ist.
+    { id:'aufsatz', name:'Stemmschritt', anchor:'ankle', vonVorn:true,
+      seg:{stTh:-3, stSh:3, swTh:-4, swThL:0.9, swSh:-8, swShL:0.75, tr:-12, stUa:-10, stUaL:0.8, stFa:-15, stFaL:0.75, swUa:-10, swUaL:0.8, swFa:-15, swFaL:0.75},
+      metrics:['rumpf','knieSt'],
+      cue:'Letzter Schritt (von vorn gesehen): Absprungbein fast gestreckt aufsetzen, der Körper ist noch in Innenlage – seitlich weg von der Latte geneigt. Beide Arme hinten zum Schwungholen.' },
+    { id:'absprung', name:'Absprung', anchor:'ankle', vonVorn:true,
+      seg:{stTh:0, stSh:0, swTh:180, swThL:0.05, swSh:0, tr:0, stUa:172, stFa:178, swUa:-172, swFa:-178},
+      metrics:['knieSt','schwungHoch','rumpf','arme'],
+      cue:'Von vorn gesehen: Sprungbein ganz strecken, Körper senkrecht aufrichten – nicht seitlich in die Latte fallen. Schwungknie kräftig bis auf Hüfthöhe hochziehen (zeigt zur Kamera), Arme schwungvoll nach oben.' },
+    { id:'steigen', name:'Steigen', anchor:'hip', vonVorn:true,
+      seg:{stTh:0, stSh:0, swTh:180, swThL:0.08, swSh:0, tr:6, stUa:175, stFa:178, swUa:-175, swFa:-178},
+      metrics:['rumpf','schwungHoch','arme'],
       cue:'Erst hoch, dann drehen: Schwungknie bleibt oben, der Körper dreht sich mit dem Rücken zur Latte. Nicht zu früh nach hinten über die Latte kippen.' },
     { id:'bruecke', name:'Lattenüberquerung', anchor:'hip',
       seg:{stTh:-55, stSh:15, swTh:-55, swSh:15, tr:105, stUa:-40, stFa:-40, swUa:-40, swFa:-40},
@@ -475,6 +478,7 @@ const METRICS = {
   knieSw:{ label:'Kniewinkel Schwungbein', unit:'°', tol:12, f:s=>joint(s.swH,s.swK,s.swA) },
   rumpf:{ label:'Rumpfneigung', unit:'°', tol:10, f:s=>segAng(s.H,s.S,true), fmt:v=>(v>=0?'+':'')+Math.round(v)+'°', note:'+ = in Bewegungsrichtung, − = Rück-/Innenlage' },
   schwungOS:{ label:'Schwungbein-Oberschenkel', unit:'°', tol:12, f:s=>segAng(s.swH,s.swK,false), note:'90° = waagerecht' },
+  schwungHoch:{ label:'Schwungknie-Höhe', unit:'%', tol:20, f:s=>100 + 100 * (s.swH.y - s.swK.y) / (S.lens ? S.lens.th : dist(s.swH, s.swK)), fmt:v=>Math.round(v)+' %', note:'100 % = Knie auf Hüfthöhe, 0 % = hängt gerade nach unten' },
   aufsatz:{ label:'Fuß vor Hüfte', unit:'°', tol:8, f:s=>segAng(s.stH,s.stA,false), note:'Winkel Hüfte→Fuß zur Senkrechten' },
   arme:{ label:'Armeinsatz (Oberarme)', unit:'°', tol:25, f:s=>(armAng(s.S,s.stE)+armAng(s.S,s.swE))/2, note:'180° = senkrecht nach oben' },
   huefte:{ label:'Hüftwinkel (Schulter–Hüfte–Knie)', unit:'°', tol:15, f:s=>joint(s.S,s.H,mid(s.stK,s.swK)), note:'kleiner = stärkere Brücke bzw. stärker abgeklappt' },
@@ -541,22 +545,22 @@ function skelFromLm(lm, phId) {
 // Schablone mit den Körpermaßen des Kindes bauen
 function buildTemplate(ph, det, L = S.lens, anchor = 'hip') {
   if (!L || !det) return null;
-  const a = ph.seg, t = {};
+  const a = ph.seg, t = {}, f = (k) => a[k + 'L'] ?? 1;   // Längenfaktor (Verkürzung zur Kamera hin)
   if (anchor === 'ankle') {
     t.stA = det.stA;
-    t.stK = add(t.stA, vec(a.stSh), -L.sh);
-    t.H = add(t.stK, vec(a.stTh), -L.th);
+    t.stK = add(t.stA, vec(a.stSh), -L.sh * f('stSh'));
+    t.H = add(t.stK, vec(a.stTh), -L.th * f('stTh'));
   } else {
     t.H = det.H || det.stA;
-    t.stK = add(t.H, vec(a.stTh), L.th);
-    t.stA = add(t.stK, vec(a.stSh), L.sh);
+    t.stK = add(t.H, vec(a.stTh), L.th * f('stTh'));
+    t.stA = add(t.stK, vec(a.stSh), L.sh * f('stSh'));
   }
   t.stH = t.swH = t.H;
-  t.swK = add(t.H, vec(a.swTh), L.th); t.swA = add(t.swK, vec(a.swSh), L.sh);
+  t.swK = add(t.H, vec(a.swTh), L.th * f('swTh')); t.swA = add(t.swK, vec(a.swSh), L.sh * f('swSh'));
   t.S = add(t.H, vec(a.tr, true), L.tr);
   t.N = add(t.S, vec(a.tr + 12, true), L.tr * 0.42);
-  t.stE = add(t.S, vec(a.stUa), L.ua); t.stW = add(t.stE, vec(a.stFa), L.fa);
-  t.swE = add(t.S, vec(a.swUa), L.ua); t.swW = add(t.swE, vec(a.swFa), L.fa);
+  t.stE = add(t.S, vec(a.stUa), L.ua * f('stUa')); t.stW = add(t.stE, vec(a.stFa), L.fa * f('stFa'));
+  t.swE = add(t.S, vec(a.swUa), L.ua * f('swUa')); t.swW = add(t.swE, vec(a.swFa), L.fa * f('swFa'));
   return t;
 }
 
@@ -997,7 +1001,8 @@ function render(c, map, lw) {
     const tolOf = g => TEMPLATE.tol[g];
     for (const [k, a, b, up, g] of SEGS) {
       let col = 'rgba(255,255,255,.9)';
-      if (tpl) col = devColor(wrap(segAng(det[a], det[b], up) - segAng(tpl[a], tpl[b], up)), tolOf(g));
+      const kurz = tpl && phaseObj() && (phaseObj().seg[k + 'L'] ?? 1) < 0.5;   // zeigt zur Kamera: Winkel im Bild ohne Aussage
+      if (tpl && !kurz) col = devColor(wrap(segAng(det[a], det[b], up) - segAng(tpl[a], tpl[b], up)), tolOf(g));
       const lowVis = (det.vis[a] ?? 1) < .3 || (det.vis[b] ?? 1) < .3;
       const A = map(det[a]), B = map(det[b]);
       c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y);
@@ -1022,17 +1027,21 @@ function render(c, map, lw) {
 // Korrektur: Ist-Winkel jedes Segments in Richtung Soll verschieben (Körpermaße des Kindes, Hüfte fest)
 const KGROUP = { gTr:['tr','head'], gSw:['swTh','swSh'], gSt:['stTh','stSh'], gASt:['stUa','stFa'], gASw:['swUa','swFa'] };
 function korrSkel(det, tpl) {
-  const L = S.lens, A = {};
-  for (const [k, a, b, up] of SEGS) { const ist = segAng(det[a], det[b], up), soll = segAng(tpl[a], tpl[b], up); A[k] = ist + wrap(soll - ist) * S.mix[k] / 100; }
+  const A = {}, Ln = {};
+  for (const [k, a, b, up] of SEGS) {
+    const ist = segAng(det[a], det[b], up), soll = segAng(tpl[a], tpl[b], up), m = S.mix[k] / 100;
+    A[k] = ist + wrap(soll - ist) * m;
+    Ln[k] = dist(det[a], det[b]) + (dist(tpl[a], tpl[b]) - dist(det[a], det[b])) * m;   // Länge wie im Bild, zur Soll-Länge hin (Verkürzung von vorn)
+  }
   const nIst = segAng(det.S, det.N, true), k = {};
   k.H = det.H;
-  k.stK = add(k.H, vec(A.stTh), L.th); k.stA = add(k.stK, vec(A.stSh), L.sh);
-  k.swK = add(k.H, vec(A.swTh), L.th); k.swA = add(k.swK, vec(A.swSh), L.sh);
+  k.stK = add(k.H, vec(A.stTh), Ln.stTh); k.stA = add(k.stK, vec(A.stSh), Ln.stSh);
+  k.swK = add(k.H, vec(A.swTh), Ln.swTh); k.swA = add(k.swK, vec(A.swSh), Ln.swSh);
   k.stH = k.swH = k.H;
-  k.S = add(k.H, vec(A.tr, true), L.tr);
-  const rIst = wrap(nIst - segAng(det.H, det.S, true)); k.N = add(k.S, vec(A.tr + rIst + wrap(12 - rIst) * S.mix.head / 100, true), Math.max(dist(det.S, det.N), L.tr * 0.35));
-  k.stE = add(k.S, vec(A.stUa), L.ua); k.stW = add(k.stE, vec(A.stFa), L.fa);
-  k.swE = add(k.S, vec(A.swUa), L.ua); k.swW = add(k.swE, vec(A.swFa), L.fa);
+  k.S = add(k.H, vec(A.tr, true), Ln.tr);
+  const rIst = wrap(nIst - segAng(det.H, det.S, true)); k.N = add(k.S, vec(A.tr + rIst + wrap(12 - rIst) * S.mix.head / 100, true), Math.max(dist(det.S, det.N), S.lens.tr * 0.35));
+  k.stE = add(k.S, vec(A.stUa), Ln.stUa); k.stW = add(k.stE, vec(A.stFa), Ln.stFa);
+  k.swE = add(k.S, vec(A.swUa), Ln.swUa); k.swW = add(k.swE, vec(A.swFa), Ln.swFa);
   return k;
 }
 function arrow(c, a, b, col, lw) {
@@ -1071,16 +1080,16 @@ function updatePanel() {
   if (ph && det && S.lens) {
     const tpl = buildTemplate(ph, det);
     for (const id of ph.metrics) {
-      const m = METRICS[id], v = m.f(det), t = m.f(tpl), d = id === 'rumpf' ? wrap(v - t) : v - t;
+      const m = METRICS[id], t = m.f(tpl), d = m.unit === '°' ? wrap(m.f(det) - t) : m.f(det) - t, v = t + d;
       const cls = Math.abs(d) <= m.tol ? 'ok' : Math.abs(d) <= 2 * m.tol ? 'warn' : 'bad';
       const fmt = m.fmt || (x => Math.round(x) + '°');
       const el = document.createElement('div'); el.className = 'met ' + cls;
-      el.innerHTML = `<span>${m.label}</span><span class="v">${fmt(v)}</span><span class="t">Ziel ${fmt(t)} ± ${m.tol}°${m.note ? ' · ' + m.note : ''}</span>`;
+      el.innerHTML = `<span>${m.label}</span><span class="v">${fmt(v)}</span><span class="t">Ziel ${fmt(t)} ± ${m.tol}${m.unit === '%' ? ' %' : '°'}${m.note ? ' · ' + m.note : ''}</span>`;
       box.appendChild(el);
     }
   }
   const toa = $('#toa');
-  if (S.toa != null) {
+  if (S.toa != null && TEMPLATE.toa) {
     const R = TEMPLATE.toa, cls = S.toa >= R.ok[0] && S.toa <= R.ok[1] ? 'ok' : S.toa >= R.warn[0] && S.toa <= R.warn[1] ? 'warn' : 'bad';
     toa.className = 'met ' + cls; toa.style.display = 'grid';
     toa.innerHTML = `<span>Steigwinkel (Hüftbahn)</span><span class="v">${Math.round(S.toa)}°</span><span class="t">Orientierung ${R.ok[0]}–${R.ok[1]}° (${TEMPLATE.kurz}) · ${R.note}</span>`;
@@ -1461,14 +1470,14 @@ function sprungWerte() {
     const i = S.phase[ph.id]; if (i == null || !S.frames[i] || !S.frames[i].lm) continue;
     const det = skelFromLm(S.frames[i].lm, ph.id), tpl = buildTemplate(ph, det); if (!tpl) continue;
     for (const mid of ph.metrics) {
-      const m = METRICS[mid], v = m.f(det), t = m.f(tpl), d = mid === 'rumpf' ? wrap(v - t) : v - t;
+      const m = METRICS[mid], t = m.f(tpl), d = m.unit === '°' ? wrap(m.f(det) - t) : m.f(det) - t, v = t + d;
       const st = Math.abs(d) <= m.tol ? 2 : Math.abs(d) <= 2 * m.tol ? 1 : 0;
       werte[ph.id + '.' + mid] = { v: Math.round(v * 10) / 10, t: Math.round(t * 10) / 10, tol: m.tol, st };
       pkt += st; n += 2;
     }
   }
   let toa = S.toa;
-  if (toa != null) {
+  if (toa != null && TEMPLATE.toa) {
     const R = TEMPLATE.toa, st = toa >= R.ok[0] && toa <= R.ok[1] ? 2 : toa >= R.warn[0] && toa <= R.warn[1] ? 1 : 0;
     werte[pid('absprung') + '.steig'] = { v: Math.round(toa * 10) / 10, t: R.soll, tol: R.tol, st }; pkt += st; n += 2;
   }
@@ -1791,7 +1800,7 @@ const metrikenVon = (ph) => base(ph.id) === 'absprung' ? [...ph.metrics, 'steig'
 function mgListe() {
   const keys = new Set(); wsd.spruenge.forEach((j) => Object.keys(j.werte || {}).forEach((k) => keys.add(k)));
   const m = [...MG_BASIS];
-  for (const ph of ALL_PHASES) for (const mid of metrikenVon(ph)) { const k = ph.id + '.' + mid; if (keys.has(k)) m.push({ id: k, name: (ph.lang || ph.name) + ': ' + metrikName(mid), einh: '°', art: 'soll' }); }
+  for (const ph of ALL_PHASES) for (const mid of metrikenVon(ph)) { const k = ph.id + '.' + mid; if (keys.has(k)) m.push({ id: k, name: (ph.lang || ph.name) + ': ' + metrikName(mid), einh: mid !== 'steig' && METRICS[mid].unit === '%' ? '%' : '°', art: 'soll' }); }
   return m;
 }
 let aw = { klasse: '', mg: 'score', g: '', sid: null, modus: 'einzel', auswahl: new Set(), tag: '' };

@@ -1,5 +1,16 @@
 {
   "fachbereich": "chemie",
-  "erstellt": "2026-09-06T19:38:29+00:00",
-  "eintraege": []
+  "aktualisiert": "2026-11-29",
+  "eintraege": [
+    {
+      "pfad": "tools/versuchsaufbau.html",
+      "datei": "versuchsaufbau.html",
+      "typ": "html",
+      "titel": "Versuchsaufbau-Editor",
+      "beschreibung": "Chemische Versuchsaufbauten schematisch zusammenstellen: Laborgeräte platzieren, einrasten lassen, beschriften und als PDF, Bild oder über die Zwischenablage ins Arbeitsblatt übernehmen. Für ActiveBoard und iPad, Abgleich zwischen beiden Geräten. In Entwicklung.",
+      "kategorie": "in Entwicklung",
+      "groesse": "98 KB",
+      "geaendert": "2026-11-29"
+    }
+  ]
 }

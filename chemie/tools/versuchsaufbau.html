@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Versuchsaufbau-Editor · KGS - Digital</title>
+<meta name="description" content="Chemische Versuchsaufbauten schematisch zusammenstellen: Laborgeräte platzieren, einrasten lassen, beschriften und als PDF, Bild oder über die Zwischenablage ins Arbeitsblatt übernehmen. Für ActiveBoard und iPad, Abgleich zwischen beiden Geräten. In Entwicklung.">
+<meta name="kgs-kategorie" content="in Entwicklung">
+<style>
+  :root {
+    --bg: #2a2c8e; --karte: #fff; --tinte: #1f2430; --leise: #6b7280; --indigo: #312e91;
+    --navy: #1e2a78; --linie: #e3e6ee; --chip: #eef0f5; --badge: #e6e8fb;
+    --gruen: #1f8a3b; --rot: #d0261d; --grau: #8b93a1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         color: var(--tinte); background: var(--bg); -webkit-user-select: none; user-select: none;
+         -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+  /* ---------- Kopfleiste ---------- */
+  #kopf { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: #fff; flex-wrap: nowrap; }
+  #kopf .titel { font-weight: 700; font-size: 18px; white-space: nowrap; margin: 0 6px; }
+  #kopf .badge { font-size: 12px; background: #ffd34d; color: #3b2f00; border-radius: 10px; padding: 2px 8px; font-weight: 700; white-space: nowrap; }
+  #kopf .luecke { flex: 1; }
+  .kb { min-width: 46px; height: 46px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; font-size: 15px;
+        font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; font-family: inherit; }
+  .kb:active { background: rgba(255,255,255,.28); }
+  .kb.an { background: #fff; color: var(--navy); }
+  .kb:disabled { opacity: .35; }
+  .kb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .gruppe { display: inline-flex; gap: 4px; }
+
+  #syncBtn { min-width: 120px; border: 2px solid rgba(255,255,255,.5); }
+  #syncBtn.grau { background: var(--grau); }
+  #syncBtn.gruen { background: var(--gruen); border-color: #b9f3c8; }
+  #syncBtn.rot { background: var(--rot); border-color: #ffc2bf; }
+  #syncBtn .punkt { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: .8; }
+
+  /* ---------- Hauptbereich ---------- */
+  #haupt { flex: 1 1 auto; display: flex; min-height: 0; }
+  #bib { flex: 0 0 280px; width: 280px; background: #f4f5f9; display: flex; flex-direction: column; min-height: 0;
+         border-right: 1px solid #c9cde0; transition: margin-left .18s; }
+  #bib.zu { margin-left: -280px; }
+  #bibKopf { padding: 10px; border-bottom: 1px solid var(--linie); background: #fff; }
+  #bibSuche { width: 100%; height: 42px; border: 1px solid #cfd3df; border-radius: 10px; padding: 0 12px; font-size: 16px; font-family: inherit; -webkit-user-select: text; user-select: text; }
+  #bibListe { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 8px 40px; touch-action: pan-y; }
+  .kat { margin: 10px 2px 6px; font-size: 13px; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .04em; }
+  .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .kachel { background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 4px 2px 3px; text-align: center; cursor: grab;
+            touch-action: pan-y; }
+  .kachel:active { background: var(--badge); }
+  .kachel svg { width: 100%; height: 62px; display: block; pointer-events: none; }
+  .kachel span { display: block; font-size: 11.5px; line-height: 1.15; min-height: 27px; color: #374151; pointer-events: none; padding: 0 2px; }
+
+  #buehne { flex: 1 1 auto; position: relative; overflow: hidden; background: #d4d8e4; }
+  #zeichnung { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+
+  /* ---------- Kontextleiste ---------- */
+  #kontext { position: absolute; display: none; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,20,60,.28);
+             padding: 5px; gap: 4px; flex-wrap: wrap; max-width: 96%; z-index: 5; }
+  #kontext.sicht { display: flex; }
+  .ktb { min-width: 46px; height: 44px; border: 0; border-radius: 9px; background: var(--chip); color: var(--tinte); font-size: 14px;
+         font-weight: 600; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit; }
+  .ktb.an { background: var(--navy); color: #fff; }
+  .ktb.warn { color: var(--rot); }
+  .ktb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #fuellung { position: absolute; display: none; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,20,60,.28);
+              padding: 10px 12px; z-index: 6; width: 300px; }
+  #fuellung.sicht { display: block; }
+  #fuellung label { font-size: 13px; font-weight: 700; color: var(--leise); display: block; margin-bottom: 4px; }
+  #fuellung input[type=range] { width: 100%; height: 34px; }
+  .farben { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .farbe { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #c9cdd7; cursor: pointer; }
+  .farbe.an { border: 3px solid var(--navy); box-shadow: 0 0 0 2px #fff inset; }
+
+  /* ---------- Dialog ---------- */
+  #schleier { position: fixed; inset: 0; background: rgba(10,14,40,.45); display: none; align-items: center; justify-content: center; z-index: 20; }
+  #schleier.sicht { display: flex; }
+  #dialog { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(480px, 94vw); max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  #dialog h2 { margin: 0 0 10px; font-size: 21px; color: var(--indigo); }
+  #dialog p { margin: 6px 0 12px; line-height: 1.45; }
+  #dialog .zeile { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .db { flex: 1 1 auto; min-height: 48px; border: 0; border-radius: 10px; background: var(--chip); color: var(--tinte);
+        font-size: 16px; font-weight: 600; padding: 0 14px; cursor: pointer; font-family: inherit; }
+  .db.haupt { background: var(--navy); color: #fff; }
+  .db.warn { background: #fde8e7; color: var(--rot); }
+  .db:disabled { opacity: .4; }
+  .menue .db { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+  #dialog input[type=text], #dialog textarea { width: 100%; font-size: 18px; padding: 10px 12px; border: 1px solid #cfd3df; border-radius: 10px;
+            font-family: inherit; -webkit-user-select: text; user-select: text; }
+  #dialog textarea { min-height: 90px; resize: vertical; }
+  #dialog input.code { font-size: 28px; letter-spacing: .18em; text-align: center; text-transform: uppercase; }
+  .grosscode { font-size: 44px; font-weight: 800; letter-spacing: .16em; text-align: center; color: var(--navy); margin: 10px 0; }
+  .hinweis { font-size: 14px; color: var(--leise); }
+  .fehler { color: var(--rot); font-size: 14px; min-height: 18px; }
+  #dialog img.vorschau { max-width: 100%; border: 1px solid var(--linie); border-radius: 8px; -webkit-touch-callout: default; user-select: auto; }
+  #dialog ul { padding-left: 20px; margin: 6px 0; line-height: 1.5; }
+
+  #meldung { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1f2430; color: #fff; padding: 12px 18px;
+             border-radius: 12px; font-size: 15px; z-index: 30; display: none; max-width: 90vw; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  #meldung.sicht { display: block; }
+
+  @media (max-width: 900px) {
+    #kopf .titel { display: none; }
+    .kb .txt { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="kopf">
+    <button class="kb an" id="bibBtn" title="Geräte ein-/ausblenden">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>
+      <span class="txt">Geräte</span>
+    </button>
+    <span class="titel">Versuchsaufbau</span>
+    <span class="badge">in Entwicklung</span>
+    <span class="luecke"></span>
+    <span class="gruppe">
+      <button class="kb" id="undoBtn" title="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="kb" id="redoBtn" title="Wiederholen"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    </span>
+    <span class="gruppe">
+      <button class="kb" id="zoomAus" title="Verkleinern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg></button>
+      <button class="kb" id="zoomFit" title="Ganze Fläche zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="kb" id="zoomEin" title="Vergrößern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></button>
+    </span>
+    <button class="kb" id="rasterBtn" title="Raster ein/aus"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+    <button class="kb" id="exportBtn" title="Speichern und Ausgeben">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="txt">Ausgabe</span>
+    </button>
+    <button class="kb" id="syncBtn" title="Abgleich zwischen Board und iPad"><span class="punkt"></span><span id="syncTxt">Koppeln</span></button>
+    <button class="kb" id="hilfeBtn" title="Hilfe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
+    <a class="kb" href="../" title="Zurück zu Chemie"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  </div>
+
+  <div id="haupt">
+    <aside id="bib">
+      <div id="bibKopf"><input id="bibSuche" type="search" placeholder="Gerät suchen …" autocomplete="off"></div>
+      <div id="bibListe"></div>
+    </aside>
+    <main id="buehne">
+      <svg id="zeichnung" xmlns="http://www.w3.org/2000/svg">
+        <defs id="defsHaupt"></defs>
+        <g id="welt">
+          <rect id="blatt" x="0" y="0" width="1414" height="1000" fill="#fff"/>
+          <rect id="rasterFl" x="0" y="0" width="1414" height="1000" fill="url(#s_raster)" style="display:none"/>
+          <g id="objekte"></g>
+          <g id="overlay"></g>
+        </g>
+      </svg>
+      <div id="kontext"></div>
+      <div id="fuellung"></div>
+    </main>
+  </div>
+</div>
+
+<div id="schleier"><div id="dialog"></div></div>
+<div id="meldung"></div>
+
+<script>
+'use strict';
+(function () {
+
+// =====================================================================
+//  Grundlagen
+// =====================================================================
+var BLATT_W = 1414, BLATT_H = 1000;          // Arbeitsfläche, Seitenverhältnis A4 quer
+var SPEICHER_KEY = 'versuchsaufbau-v1';
+var SYNC_KEY = 'versuchsaufbau-sync-v1';
+var SB_URL = 'https://xzhxqbyobdlyqkyyjcxc.supabase.co';
+var SB_KEY = 'sb_publishable_TlasNLd2Yxq8nxrkgHMnlA_J5-IezYg';
+
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+  return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+function klon(o) { return JSON.parse(JSON.stringify(o)); }
+function neueId() { return Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 7); }
+function r1(v) { return Math.round(v * 10) / 10; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+var meldeId = 0;
+function melde(text, ms) {
+  var m = $('#meldung');
+  m.textContent = text; m.classList.add('sicht');
+  clearTimeout(meldeId);
+  meldeId = setTimeout(function () { m.classList.remove('sicht'); }, ms || 2600);
+}
+
+// =====================================================================
+//  Zeichenstile
+// =====================================================================
+var K = '#1f2430';
+var GLAS = 'fill="rgba(205,228,243,.38)" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+var LIN = 'fill="none" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+var DUENN = 'fill="none" stroke="' + K + '" stroke-width="1.3" stroke-linecap="round"';
+var METALL = 'fill="#b8c0c9" stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
+var DUNKEL = 'fill="#4b5563" stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
+var PORZ = 'fill="#f7f7f4" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"';
+var HOLZ = 'fill="#dcb886" stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
+var GUMMI = 'fill="#9a6440" stroke="' + K + '" stroke-width="2" stroke-linejoin="round"';
+var KUNST = 'fill="rgba(240,240,236,.75)" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"';
+
+function P(d, st) { return '<path d="' + d + '" ' + st + '/>'; }
+function R(x, y, w, h, st, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' ' + st + '/>'; }
+function C(cx, cy, r, st) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" ' + st + '/>'; }
+function skala(x, y1, y2, schritt, lang) {
+  var s = '', n = 0;
+  for (var y = y2; y >= y1; y -= schritt, n++) s += 'M' + x + ' ' + y + 'h' + (n % 2 ? lang * 0.55 : lang);
+  return P(s, DUENN);
+}
+// Glasrohr als doppelt gezogene Linie
+function rohr(d, b) {
+  return '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="' + (b + 2.4) + '" stroke-linejoin="round"/>' +
+         '<path d="' + d + '" fill="none" stroke="#eaf3f9" stroke-width="' + (b - 0.6) + '" stroke-linejoin="round"/>';
+}
+
+// =====================================================================
+//  Füllfarben
+// =====================================================================
+var FARBEN = [
+  { id: 'wasser',  name: 'Wasser',    f: 'rgba(110,170,225,.55)' },
+  { id: 'farblos', name: 'farblos',   f: 'rgba(200,215,228,.55)' },
+  { id: 'rot',     name: 'rot',       f: 'rgba(220,50,45,.6)' },
+  { id: 'orange',  name: 'orange',    f: 'rgba(240,140,30,.6)' },
+  { id: 'gelb',    name: 'gelb',      f: 'rgba(245,210,40,.62)' },
+  { id: 'gruen',   name: 'grün',      f: 'rgba(50,160,80,.6)' },
+  { id: 'blau',    name: 'blau',      f: 'rgba(30,80,210,.6)' },
+  { id: 'violett', name: 'violett',   f: 'rgba(130,50,170,.6)' },
+  { id: 'braun',   name: 'braun',     f: 'rgba(130,80,35,.65)' },
+  { id: 'grau',    name: 'grau',      f: 'rgba(110,115,125,.6)' },
+  { id: 'fest',    name: 'Feststoff', f: 'url(#PRE_fest)' }
+];
+function farbeVon(id) { for (var i = 0; i < FARBEN.length; i++) if (FARBEN[i].id === id) return FARBEN[i]; return FARBEN[0]; }
+
+// gemeinsame Definitionen; PRE wird je Ausgabe ersetzt, damit IDs eindeutig bleiben
+var DEFS =
+  '<pattern id="PRE_fest" width="10" height="10" patternUnits="userSpaceOnUse">' +
+    '<rect width="10" height="10" fill="rgba(200,190,170,.75)"/>' +
+    '<circle cx="2.5" cy="2.5" r="1.6" fill="#6b5b45"/><circle cx="7.5" cy="7" r="1.4" fill="#6b5b45"/></pattern>' +
+  '<pattern id="PRE_raster" width="20" height="20" patternUnits="userSpaceOnUse">' +
+    '<circle cx="0" cy="0" r="1.4" fill="#b9c0d0"/><circle cx="20" cy="0" r="1.4" fill="#b9c0d0"/>' +
+    '<circle cx="0" cy="20" r="1.4" fill="#b9c0d0"/><circle cx="20" cy="20" r="1.4" fill="#b9c0d0"/></pattern>' +
+  '<marker id="PRE_spitze" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
+    '<path d="M0 0 L10 5 L0 10 Z" fill="' + K + '"/></marker>';
+function defs(pre) { return DEFS.replace(/PRE_/g, pre + '_'); }
+
+// =====================================================================
+//  Geräte
+//  w,h  : Größe in Blatteinheiten (Ursprung oben links)
+//  svg  : Zeichnung, ggf. abhängig vom Objekt (Flamme, Filter …)
+//  inner: Innenraum für Flüssigkeit, oben/unten: Füllbereich
+//  an   : Andockpunkte (Punkte {t,x,y} oder Strecken {t,x1,y1,x2,y2})
+// =====================================================================
+var KATEGORIEN = ['Gefäße', 'Trennen & Destillieren', 'Halten & Stellen', 'Heizen & Messen', 'Verbindungen & Zubehör', 'Elektrochemie', 'Zeichnen'];
+var GERAETE = [];
+var DEV = {};
+function D(id, name, kat, w, h, svg, o) {
+  o = o || {};
+  var d = { id: id, name: name, kat: kat, w: w, h: h, svg: svg, inner: o.inner || null, oben: o.oben, unten: o.unten,
+            an: o.an || [], lv: o.lv || 0, fc: o.fc || 'wasser', opt: o.opt || null, such: o.such || '' };
+  GERAETE.push(d); DEV[id] = d;
+}
+
+// ---------- Gefäße ----------
+D('becherglas', 'Becherglas', 'Gefäße', 100, 124,
+  P('M2 2 Q8 4 10 10 L10 116 Q10 122 16 122 L84 122 Q90 122 90 116 L90 6 Q91 2 95 2', GLAS) + skala(70, 40, 100, 15, 12),
+  { inner: 'M10 10 L10 116 Q10 122 16 122 L84 122 Q90 122 90 116 L90 10 Z', oben: 14, unten: 122, lv: 0.5,
+    an: [{ t: 'boden', x: 50, y: 122 }, { t: 'oeffnung', x: 50, y: 6 }], such: 'becher' });
+D('becherglas_gross', 'Becherglas groß', 'Gefäße', 150, 180,
+  P('M2 2 Q10 4 12 12 L12 170 Q12 178 20 178 L130 178 Q138 178 138 170 L138 8 Q139 2 146 2', GLAS) + skala(110, 50, 150, 20, 14),
+  { inner: 'M12 12 L12 170 Q12 178 20 178 L130 178 Q138 178 138 170 L138 12 Z', oben: 16, unten: 178, lv: 0.5,
+    an: [{ t: 'boden', x: 75, y: 178 }, { t: 'oeffnung', x: 75, y: 8 }], such: 'becher wasserbad' });
+D('erlenmeyer', 'Erlenmeyerkolben', 'Gefäße', 100, 132,
+  P('M37 2 L40 4 L40 42 L6 120 Q2 130 12 130 L88 130 Q98 130 94 120 L60 42 L60 4 L63 2', GLAS),
+  { inner: 'M40 4 L40 42 L6 120 Q2 130 12 130 L88 130 Q98 130 94 120 L60 42 L60 4 Z', oben: 30, unten: 130, lv: 0,
+    an: [{ t: 'oeffnung', x: 50, y: 3 }, { t: 'griff', x: 50, y: 18 }, { t: 'boden', x: 50, y: 130 }], such: 'kolben' });
+D('rundkolben', 'Rundkolben', 'Gefäße', 110, 152,
+  P('M43 2 L46 4 L46 55 A48 48 0 1 0 64 55 L64 4 L67 2', GLAS),
+  { inner: 'M46 4 L46 55 A48 48 0 1 0 64 55 L64 4 Z', oben: 60, unten: 150, lv: 0,
+    an: [{ t: 'oeffnung', x: 55, y: 3 }, { t: 'griff', x: 55, y: 20 }, { t: 'boden', x: 55, y: 150 }], such: 'kolben destillation' });
+D('stehkolben', 'Stehkolben', 'Gefäße', 110, 150,
+  P('M43 2 L46 4 L46 55 A48 48 0 0 0 22 138 L88 138 A48 48 0 0 0 64 55 L64 4 L67 2', GLAS) + P('M22 138 L22 146 L88 146 L88 138', GLAS),
+  { inner: 'M46 4 L46 55 A48 48 0 0 0 22 138 L88 138 A48 48 0 0 0 64 55 L64 4 Z', oben: 60, unten: 138, lv: 0,
+    an: [{ t: 'oeffnung', x: 55, y: 3 }, { t: 'griff', x: 55, y: 20 }, { t: 'boden', x: 55, y: 146 }], such: 'kolben' });
+D('reagenzglas', 'Reagenzglas', 'Gefäße', 26, 152,
+  P('M1 2 L3 4 L3 140 A10 10 0 0 0 23 140 L23 4 L25 2', GLAS),
+  { inner: 'M3 4 L3 140 A10 10 0 0 0 23 140 L23 4 Z', oben: 20, unten: 150, lv: 0.3,
+    an: [{ t: 'oeffnung', x: 13, y: 3 }, { t: 'griff', x: 13, y: 30 }, { t: 'rohrfuss', x: 13, y: 150 }], such: 'rg' });
+D('messzylinder', 'Messzylinder', 'Gefäße', 60, 210,
+  P('M14 2 Q18 3 18 8 L18 192 L42 192 L42 4 L46 2', GLAS) + P('M8 192 L52 192 L58 208 L2 208 Z', GLAS) + skala(18, 36, 184, 12, 9),
+  { inner: 'M18 8 L18 192 L42 192 L42 8 Z', oben: 28, unten: 192, lv: 0,
+    an: [{ t: 'boden', x: 30, y: 208 }, { t: 'oeffnung', x: 30, y: 4 }, { t: 'griff', x: 30, y: 40 }], such: 'mensur' });
+D('standzylinder', 'Standzylinder', 'Gefäße', 74, 176,
+  P('M4 2 Q8 2 8 6 L8 164 L66 164 L66 6 Q66 2 70 2', GLAS) + P('M2 164 L72 164 L72 174 L2 174 Z', GLAS),
+  { inner: 'M8 6 L8 164 L66 164 L66 6 Z', oben: 10, unten: 164, lv: 0,
+    an: [{ t: 'boden', x: 37, y: 174 }, { t: 'oeffnung', x: 37, y: 3 }], such: 'gaszylinder' });
+D('kristallisierschale', 'Kristallisierschale', 'Gefäße', 130, 58,
+  P('M2 2 Q4 2 4 6 L4 48 Q4 56 12 56 L118 56 Q126 56 126 48 L126 6 Q126 2 128 2', GLAS),
+  { inner: 'M4 6 L4 48 Q4 56 12 56 L118 56 Q126 56 126 48 L126 6 Z', oben: 8, unten: 56, lv: 0.5,
+    an: [{ t: 'boden', x: 65, y: 56 }, { t: 'flaeche', x1: 14, y1: 54, x2: 116, y2: 54 }], such: 'eisbad wasserbad schale' });
+D('petrischale', 'Petrischale', 'Gefäße', 120, 26,
+  R(6, 9, 108, 15, GLAS, 2) + R(2, 3, 116, 11, 'fill="none" stroke="' + K + '" stroke-width="1.8"', 2),
+  { inner: 'M8 11 L112 11 L112 23 L8 23 Z', oben: 12, unten: 23, lv: 0,
+    an: [{ t: 'boden', x: 60, y: 24 }] });
+D('uhrglas', 'Uhrglas', 'Gefäße', 104, 20,
+  P('M2 2 Q52 30 102 2 Q52 22 2 2 Z', GLAS),
+  { an: [{ t: 'boden', x: 52, y: 16 }] });
+D('abdampfschale', 'Abdampfschale', 'Gefäße', 120, 44,
+  P('M2 4 Q10 6 14 10 Q26 42 60 42 Q94 42 106 10 L108 6', PORZ) + P('M14 10 L106 10', DUENN),
+  { inner: 'M14 10 Q26 42 60 42 Q94 42 106 10 Z', oben: 12, unten: 42, lv: 0,
+    an: [{ t: 'boden', x: 60, y: 42 }], such: 'eindampfen' });
+D('tiegel', 'Porzellantiegel', 'Gefäße', 54, 54,
+  P('M4 4 L50 4 L42 50 Q41 52 38 52 L16 52 Q13 52 12 50 Z', PORZ),
+  { inner: 'M6 6 L48 6 L41 49 L13 49 Z', oben: 10, unten: 50, lv: 0, fc: 'fest',
+    an: [{ t: 'boden', x: 27, y: 52 }], such: 'gluehen' });
+D('moerser', 'Mörser mit Pistill', 'Gefäße', 110, 80,
+  P('M8 20 L102 20 Q100 60 76 70 L76 76 L34 76 L34 70 Q10 60 8 20 Z', PORZ) +
+  '<path d="M60 52 L94 4" stroke="' + K + '" stroke-width="15" stroke-linecap="round"/>' +
+  '<path d="M60 52 L94 4" stroke="#f4f4f0" stroke-width="10.5" stroke-linecap="round"/>',
+  { an: [{ t: 'boden', x: 55, y: 76 }], such: 'zerkleinern' });
+D('spritzflasche', 'Spritzflasche', 'Gefäße', 80, 170,
+  P('M10 50 Q10 40 20 38 L60 38 Q70 40 70 50 L70 160 Q70 168 62 168 L18 168 Q10 168 10 160 Z', KUNST) +
+  R(28, 26, 24, 13, DUNKEL, 2) + rohr('M40 26 L40 12 Q40 5 47 5 L76 9', 4),
+  { inner: 'M10 50 Q10 40 20 38 L60 38 Q70 40 70 50 L70 160 Q70 168 62 168 L18 168 Q10 168 10 160 Z', oben: 44, unten: 168, lv: 0.65,
+    an: [{ t: 'boden', x: 40, y: 168 }], such: 'wasser' });
+D('weithalsflasche', 'Vorratsflasche', 'Gefäße', 84, 150,
+  P('M26 4 L58 4 L58 22 Q80 26 80 46 L80 140 Q80 148 72 148 L12 148 Q4 148 4 140 L4 46 Q4 26 26 22 Z', 'fill="rgba(160,110,50,.25)" stroke="' + K + '" stroke-width="2.2" stroke-linejoin="round"') +
+  R(22, 0, 40, 10, DUNKEL, 3) + R(16, 70, 52, 34, 'fill="#fff" stroke="' + K + '" stroke-width="1.5"', 3),
+  { inner: 'M58 22 Q80 26 80 46 L80 140 Q80 148 72 148 L12 148 Q4 148 4 140 L4 46 Q4 26 26 22 Z', oben: 30, unten: 148, lv: 0,
+    an: [{ t: 'boden', x: 42, y: 148 }], such: 'flasche chemikalie' });
+
+// ---------- Trennen & Destillieren ----------
+D('trichter', 'Trichter', 'Trennen & Destillieren', 100, 140,
+  function (o) {
+    return P('M2 2 L98 2 L56 58 L56 134 L44 138 L44 58 Z', GLAS) +
+      (o && o.fp ? P('M12 6 L88 6 L52 52 L48 52 Z', 'fill="#fff" stroke="#8b93a1" stroke-width="1.5" stroke-linejoin="round"') : '');
+  },
+  { an: [{ t: 'einsatz', x: 50, y: 96 }, { t: 'griff', x: 50, y: 30 }],
+    opt: { k: 'fp', titel: 'Filterpapier', werte: [0, 1], namen: ['ohne', 'mit'] }, such: 'filtrieren filter' });
+D('tropftrichter', 'Tropftrichter', 'Trennen & Destillieren', 60, 214,
+  P('M21 2 L24 4 L24 16 L9 16 Q6 16 6 20 L6 110 Q6 124 26 132 L26 145 M34 145 L34 132 Q54 124 54 110 L54 20 Q54 16 51 16 L36 16 L36 4 L39 2', GLAS) +
+  P('M6 20 L6 110 Q6 124 26 132 L34 132 Q54 124 54 110 L54 20 Z', 'fill="rgba(205,228,243,.3)" stroke="none"') +
+  P('M27 156 L27 210 L33 212 L33 156', GLAS) + R(10, 144, 40, 12, METALL, 4) + C(30, 150, 6, 'fill="#e5e7eb" stroke="' + K + '" stroke-width="1.5"'),
+  { inner: 'M6 20 L6 110 Q6 124 26 132 L34 132 Q54 124 54 110 L54 20 Z', oben: 28, unten: 132, lv: 0,
+    an: [{ t: 'oeffnung', x: 30, y: 3 }, { t: 'einsatz', x: 30, y: 180 }, { t: 'griff', x: 30, y: 40 }] });
+D('scheidetrichter', 'Scheidetrichter', 'Trennen & Destillieren', 84, 224,
+  P('M33 2 L36 4 L36 14 C16 26 2 70 8 100 C14 124 30 138 38 146 L38 158 M46 158 L46 146 C54 138 70 124 76 100 C82 70 68 26 48 14 L48 4 L51 2', GLAS) +
+  P('M36 16 C16 26 2 70 8 100 C14 124 30 138 38 146 L46 146 C54 138 70 124 76 100 C82 70 68 26 48 16 Z', 'fill="rgba(205,228,243,.3)" stroke="none"') +
+  P('M39 170 L39 220 L45 222 L45 170', GLAS) + R(20, 158, 44, 12, METALL, 4) + C(42, 164, 6, 'fill="#e5e7eb" stroke="' + K + '" stroke-width="1.5"'),
+  { inner: 'M36 16 C16 26 2 70 8 100 C14 124 30 138 38 146 L46 146 C54 138 70 124 76 100 C82 70 68 26 48 16 Z', oben: 26, unten: 146, lv: 0,
+    an: [{ t: 'oeffnung', x: 42, y: 3 }, { t: 'einsatz', x: 42, y: 196 }, { t: 'griff', x: 42, y: 22 }], such: 'ausschuetteln extraktion' });
+D('kuehler', 'Liebigkühler', 'Trennen & Destillieren', 58, 270,
+  P('M18 30 L8 34 Q4 36 4 42 L4 228 Q4 234 8 236 L18 240 L26 240 L36 236 Q40 234 40 228 L40 42 Q40 36 36 34 L26 30 Z', GLAS) +
+  P('M18 0 L18 270 M26 0 L26 270', LIN) + rohr('M40 50 L56 50', 7) + rohr('M40 220 L56 220', 7),
+  { inner: 'M18 30 L8 34 Q4 36 4 42 L4 228 Q4 234 8 236 L18 240 L26 240 L36 236 Q40 234 40 228 L40 42 Q40 36 36 34 L26 30 Z', oben: 32, unten: 238, lv: 0,
+    an: [{ t: 'einsatz', x: 22, y: 8 }, { t: 'anschluss', x: 56, y: 50 }, { t: 'anschluss', x: 56, y: 220 }, { t: 'griff', x: 22, y: 135 }],
+    such: 'destillation kondensieren' });
+D('aufsatz', 'Destillationsaufsatz', 'Trennen & Destillieren', 130, 120,
+  P('M52 2 L52 118 L68 118 L68 42 L120.4 73.2 L126.4 62.8 L68 30 L68 2', GLAS) + P('M49 2 L71 2', LIN),
+  { an: [{ t: 'einsatz', x: 60, y: 100 }, { t: 'oeffnung', x: 60, y: 3 }, { t: 'oeffnung', x: 123.4, y: 68 }], such: 'destillation' });
+D('vorstoss', 'Vorstoß', 'Trennen & Destillieren', 70, 110,
+  rohr('M8 4 L40 40 L40 106', 12) + P('M2 0 L14 8', LIN),
+  { an: [{ t: 'oeffnung', x: 8, y: 4 }, { t: 'einsatz', x: 40, y: 92 }], such: 'destillation' });
+D('saugflasche', 'Saugflasche', 'Trennen & Destillieren', 112, 132,
+  P('M37 2 L40 4 L40 42 L6 120 Q2 130 12 130 L88 130 Q98 130 94 120 L60 42 L60 4 L63 2', GLAS) + rohr('M60 24 L108 24', 8),
+  { inner: 'M40 4 L40 42 L6 120 Q2 130 12 130 L88 130 Q98 130 94 120 L60 42 L60 4 Z', oben: 30, unten: 130, lv: 0,
+    an: [{ t: 'oeffnung', x: 50, y: 3 }, { t: 'griff', x: 50, y: 14 }, { t: 'boden', x: 50, y: 130 }, { t: 'anschluss', x: 108, y: 24 }],
+    such: 'vakuum absaugen nutsche' });
+D('buechner', 'Büchnertrichter', 'Trennen & Destillieren', 100, 120,
+  P('M4 4 L96 4 L94 44 Q93 50 86 52 L56 58 L56 116 L44 116 L44 58 L14 52 Q7 50 6 44 Z', PORZ) + P('M10 30 L90 30', 'fill="none" stroke="' + K + '" stroke-width="1.5" stroke-dasharray="4 4"'),
+  { an: [{ t: 'einsatz', x: 50, y: 80 }], such: 'nutsche absaugen filtrieren' });
+
+// ---------- Halten & Stellen ----------
+D('stativ', 'Stativ', 'Halten & Stellen', 170, 440,
+  R(26, 0, 10, 424, METALL, 2) + R(0, 422, 170, 16, DUNKEL, 3),
+  { an: [{ t: 'stange', x1: 31, y1: 10, x2: 31, y2: 415 }, { t: 'flaeche', x1: 44, y1: 422, x2: 166, y2: 422 }], such: 'stativstange' });
+D('klemme', 'Muffe mit Klemme', 'Halten & Stellen', 170, 44,
+  R(2, 4, 28, 36, DUNKEL, 4) + C(16, 22, 5, METALL) + R(30, 18, 112, 8, METALL, 2) +
+  P('M142 6 Q168 6 168 22 Q168 38 142 38', 'fill="none" stroke="' + K + '" stroke-width="5" stroke-linecap="round"') +
+  P('M142 6 Q168 6 168 22 Q168 38 142 38', 'fill="none" stroke="#c49a6c" stroke-width="2" stroke-linecap="round"'),
+  { an: [{ t: 'muffe', x: 16, y: 22 }, { t: 'klemme', x: 152, y: 22 }], such: 'halter doppelmuffe' });
+D('stativring', 'Stativring', 'Halten & Stellen', 152, 32,
+  R(2, 0, 28, 32, DUNKEL, 4) + C(16, 16, 5, METALL) + R(30, 13, 42, 7, METALL, 2) +
+  '<ellipse cx="110" cy="16" rx="40" ry="9" fill="none" stroke="' + K + '" stroke-width="6"/>' +
+  '<ellipse cx="110" cy="16" rx="40" ry="9" fill="none" stroke="#b8c0c9" stroke-width="3"/>',
+  { an: [{ t: 'muffe', x: 16, y: 16 }, { t: 'klemme', x: 110, y: 16 }, { t: 'flaeche', x1: 74, y1: 10, x2: 146, y2: 10 }], such: 'ring' });
+D('rgstaender', 'Reagenzglasständer', 'Halten & Stellen', 200, 112,
+  R(0, 20, 200, 12, HOLZ, 2) + R(0, 98, 200, 12, HOLZ, 2) + R(0, 20, 10, 90, HOLZ) + R(190, 20, 10, 90, HOLZ) +
+  [30, 65, 100, 135, 170].map(function (x) { return '<ellipse cx="' + x + '" cy="26" rx="12" ry="3" fill="#7a5a33"/>'; }).join(''),
+  { an: [30, 65, 100, 135, 170].map(function (x) { return { t: 'fussplatz', x: x, y: 98 }; }), such: 'reagenzglas halter' });
+D('rghalter', 'Reagenzglashalter', 'Halten & Stellen', 150, 26,
+  R(0, 6, 112, 14, HOLZ, 3) + C(64, 13, 4, METALL) + P('M112 8 L146 6 M112 18 L146 20', 'fill="none" stroke="' + K + '" stroke-width="3" stroke-linecap="round"'),
+  { an: [{ t: 'klemme', x: 136, y: 13 }], such: 'holzklammer zange' });
+D('tiegelzange', 'Tiegelzange', 'Halten & Stellen', 180, 30,
+  P('M4 8 L120 15 L174 6 M4 22 L120 15 L174 24', 'fill="none" stroke="' + K + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"') + C(120, 15, 4, METALL),
+  { an: [{ t: 'klemme', x: 172, y: 15 }] });
+D('dreifuss', 'Dreifuß', 'Halten & Stellen', 140, 150,
+  P('M70 8 L70 148', 'fill="none" stroke="#8b93a1" stroke-width="5" stroke-linecap="round"') +
+  P('M14 8 L4 148 M126 8 L136 148', 'fill="none" stroke="' + K + '" stroke-width="6" stroke-linecap="round"') + R(2, 0, 136, 9, METALL, 3),
+  { an: [{ t: 'flaeche', x1: 8, y1: 0, x2: 132, y2: 0 }, { t: 'boden', x: 70, y: 148 }], such: 'heizen' });
+D('drahtnetz', 'Drahtnetz', 'Halten & Stellen', 140, 10,
+  R(0, 2, 140, 7, 'fill="#c9cdd2" stroke="' + K + '" stroke-width="1.5"', 1) + R(40, 2, 60, 7, 'fill="#e9e6df" stroke="none"') +
+  P('M10 2v7M20 2v7M30 2v7M110 2v7M120 2v7M130 2v7', 'fill="none" stroke="#6b7280" stroke-width="1"'),
+  { an: [{ t: 'boden', x: 70, y: 9 }, { t: 'flaeche', x1: 6, y1: 2, x2: 134, y2: 2 }], such: 'ceranplatte' });
+D('tondreieck', 'Tondreieck', 'Halten & Stellen', 130, 16,
+  P('M2 8 L128 8', 'fill="none" stroke="' + K + '" stroke-width="2"') + R(20, 4, 30, 8, PORZ, 4) + R(80, 4, 30, 8, PORZ, 4) + R(52, 6, 26, 6, 'fill="#e2e0da" stroke="' + K + '" stroke-width="1.4"', 3),
+  { an: [{ t: 'boden', x: 65, y: 10 }, { t: 'flaeche', x1: 45, y1: 14, x2: 85, y2: 14 }], such: 'tiegel gluehen' });
+D('hebebuehne', 'Hebebühne', 'Halten & Stellen', 140, 100,
+  R(4, 0, 132, 10, METALL, 2) + R(4, 90, 132, 10, METALL, 2) + P('M20 10 L120 90 M20 90 L120 10', 'fill="none" stroke="' + K + '" stroke-width="4" stroke-linecap="round"') + C(70, 50, 5, DUNKEL),
+  { an: [{ t: 'flaeche', x1: 8, y1: 0, x2: 132, y2: 0 }, { t: 'boden', x: 70, y: 100 }], such: 'laborboy' });
+D('tisch', 'Labortisch', 'Halten & Stellen', 700, 24,
+  R(0, 0, 700, 22, 'fill="#e3d3b5" stroke="' + K + '" stroke-width="2"', 2) + P('M0 6 L700 6', 'fill="none" stroke="#b9a37e" stroke-width="1.2"'),
+  { an: [{ t: 'flaeche', x1: 4, y1: 0, x2: 696, y2: 0 }], such: 'tischplatte unterlage' });
+
+// ---------- Heizen & Messen ----------
+D('brenner', 'Gasbrenner', 'Heizen & Messen', 76, 240,
+  function (o) {
+    var fl = o ? o.fl : 2, s = '';
+    if (fl === 1) s = P('M28 82 Q14 34 38 0 Q62 34 48 82 Z', 'fill="rgba(255,190,40,.8)" stroke="#e08a00" stroke-width="2"');
+    if (fl === 2) s = P('M29 82 Q22 40 38 6 Q54 40 47 82 Z', 'fill="rgba(80,130,255,.32)" stroke="#2f62d8" stroke-width="2"') +
+                      P('M33 82 Q33 54 38 38 Q43 54 43 82 Z', 'fill="rgba(40,90,230,.6)" stroke="#2149b8" stroke-width="1.4"');
+    return s + R(30, 80, 16, 144, METALL, 2) + R(26, 176, 24, 14, DUNKEL, 3) + rohr('M46 216 L68 216', 7) +
+      P('M4 238 L72 238 L64 222 L12 222 Z', DUNKEL);
+  },
+  { an: [{ t: 'boden', x: 38, y: 238 }, { t: 'anschluss', x: 68, y: 216 }],
+    opt: { k: 'fl', titel: 'Flamme', werte: [0, 1, 2], namen: ['aus', 'leuchtend', 'rauschend'] }, such: 'bunsenbrenner teclubrenner flamme' });
+D('heizplatte', 'Heizplatte / Magnetrührer', 'Heizen & Messen', 170, 76,
+  R(10, 2, 150, 12, 'fill="#6b7280" stroke="' + K + '" stroke-width="2"', 3) + R(0, 12, 170, 62, 'fill="#e5e7eb" stroke="' + K + '" stroke-width="2"', 8) +
+  C(40, 44, 11, DUNKEL) + C(130, 44, 11, DUNKEL) + R(66, 34, 38, 20, 'fill="#1f2937" stroke="none"', 3),
+  { an: [{ t: 'flaeche', x1: 14, y1: 2, x2: 156, y2: 2 }, { t: 'boden', x: 85, y: 74 }], such: 'ruehrer heizen' });
+D('thermometer', 'Thermometer', 'Heizen & Messen', 18, 250,
+  R(5, 2, 8, 228, GLAS, 4) + C(9, 236, 8, 'fill="rgba(220,50,45,.85)" stroke="' + K + '" stroke-width="2"') +
+  P('M9 236 L9 120', 'fill="none" stroke="rgba(220,50,45,.9)" stroke-width="2.6"') + skala(13, 30, 220, 14, 4),
+  { an: [{ t: 'einsatz', x: 9, y: 140 }, { t: 'griff', x: 9, y: 40 }], such: 'temperatur messen' });
+D('waage', 'Waage', 'Heizen & Messen', 180, 80,
+  R(30, 16, 120, 8, METALL, 2) + R(84, 24, 12, 8, METALL) + P('M2 30 L178 30 L170 78 L10 78 Z', 'fill="#e5e7eb" stroke="' + K + '" stroke-width="2" stroke-linejoin="round"') +
+  R(60, 42, 60, 22, 'fill="#1f2937" stroke="none"', 3) + '<text x="90" y="58" text-anchor="middle" font-family="Arial" font-size="13" fill="#5ef08a">0,00 g</text>',
+  { an: [{ t: 'flaeche', x1: 34, y1: 16, x2: 146, y2: 16 }, { t: 'boden', x: 90, y: 78 }], such: 'wiegen masse' });
+D('kolbenprober', 'Kolbenprober', 'Heizen & Messen', 300, 48,
+  R(40, 8, 240, 32, GLAS, 3) + P('M40 21 L6 22 L6 26 L40 27', GLAS) + R(150, 10, 10, 28, DUNKEL, 1) +
+  R(160, 21, 130, 6, METALL, 1) + R(286, 4, 10, 40, DUNKEL, 2) +
+  P('M60 8v8M80 8v5M100 8v8M120 8v5M140 8v8M160 8v5M180 8v8M200 8v5M220 8v8M240 8v5M260 8v8', DUENN),
+  { an: [{ t: 'anschluss', x: 6, y: 24 }, { t: 'griff', x: 160, y: 24 }], such: 'gasvolumen spritze messen' });
+D('stoppuhr', 'Stoppuhr', 'Heizen & Messen', 70, 82,
+  R(30, 0, 10, 10, DUNKEL, 2) + C(35, 46, 32, 'fill="#fff" stroke="' + K + '" stroke-width="3"') + P('M35 46 L35 24 M35 46 L50 52', 'fill="none" stroke="' + K + '" stroke-width="2.5" stroke-linecap="round"'),
+  { such: 'zeit' });
+
+// ---------- Verbindungen & Zubehör ----------
+D('stopfen', 'Stopfen mit Bohrung', 'Verbindungen & Zubehör', 44, 30,
+  P('M2 2 L42 2 L36 28 L8 28 Z', GUMMI) + R(19, 2, 6, 26, 'fill="#c99a76" stroke="none"'),
+  { an: [{ t: 'einsatz', x: 22, y: 18 }, { t: 'oeffnung', x: 22, y: 2 }], such: 'gummistopfen' });
+D('stopfen2', 'Stopfen, 2 Bohrungen', 'Verbindungen & Zubehör', 50, 30,
+  P('M2 2 L48 2 L41 28 L9 28 Z', GUMMI) + R(13, 2, 6, 26, 'fill="#c99a76" stroke="none"') + R(31, 2, 6, 26, 'fill="#c99a76" stroke="none"'),
+  { an: [{ t: 'einsatz', x: 25, y: 18 }, { t: 'oeffnung', x: 16, y: 2 }, { t: 'oeffnung', x: 34, y: 2 }], such: 'gummistopfen' });
+D('stopfen_voll', 'Stopfen', 'Verbindungen & Zubehör', 44, 30,
+  P('M2 2 L42 2 L36 28 L8 28 Z', GUMMI),
+  { an: [{ t: 'einsatz', x: 22, y: 18 }], such: 'gummistopfen verschluss' });
+D('glasrohr_winkel', 'Glasrohr, gewinkelt', 'Verbindungen & Zubehör', 104, 112,
+  rohr('M8 110 L8 22 Q8 6 24 6 L102 6', 8),
+  { an: [{ t: 'einsatz', x: 8, y: 80 }, { t: 'anschluss', x: 102, y: 6 }], such: 'winkelrohr' });
+D('glasrohr_u', 'Glasrohr, doppelt gewinkelt', 'Verbindungen & Zubehör', 160, 120,
+  rohr('M8 118 L8 22 Q8 6 24 6 L136 6 Q152 6 152 22 L152 118', 8),
+  { an: [{ t: 'einsatz', x: 8, y: 88 }, { t: 'einsatz', x: 152, y: 88 }], such: 'gasableitung' });
+D('glasrohr', 'Glasrohr, gerade', 'Verbindungen & Zubehör', 12, 160,
+  rohr('M6 2 L6 158', 8),
+  { an: [{ t: 'einsatz', x: 6, y: 60 }, { t: 'anschluss', x: 6, y: 2 }] });
+D('gaswaschflasche', 'Gaswaschflasche', 'Verbindungen & Zubehör', 90, 190,
+  P('M8 40 L8 180 Q8 188 16 188 L74 188 Q82 188 82 180 L82 40 Q82 30 66 28 L24 28 Q8 30 8 40 Z', GLAS) +
+  R(30, 8, 30, 22, 'fill="rgba(205,228,243,.6)" stroke="' + K + '" stroke-width="2"', 2) +
+  rohr('M39 176 L39 12 Q39 4 31 4 L2 4', 6) + rohr('M51 40 L51 12 Q51 4 59 4 L88 4', 6),
+  { inner: 'M8 40 L8 180 Q8 188 16 188 L74 188 Q82 188 82 180 L82 40 Q82 30 66 28 L24 28 Q8 30 8 40 Z', oben: 36, unten: 188, lv: 0.5,
+    an: [{ t: 'anschluss', x: 2, y: 4 }, { t: 'anschluss', x: 88, y: 4 }, { t: 'boden', x: 45, y: 188 }], such: 'waschen gas nachweis' });
+D('wanne', 'Pneumatische Wanne', 'Verbindungen & Zubehör', 280, 120,
+  P('M2 2 Q4 2 4 6 L4 110 Q4 118 12 118 L268 118 Q276 118 276 110 L276 6 Q276 2 278 2', GLAS),
+  { inner: 'M4 6 L4 110 Q4 118 12 118 L268 118 Q276 118 276 110 L276 6 Z', oben: 8, unten: 118, lv: 0.75,
+    an: [{ t: 'boden', x: 140, y: 118 }, { t: 'flaeche', x1: 16, y1: 116, x2: 264, y2: 116 }], such: 'gas auffangen wasser' });
+D('tropfpipette', 'Tropfpipette', 'Verbindungen & Zubehör', 22, 110,
+  P('M7 40 L7 96 L10 108 L12 108 L15 96 L15 40', GLAS) + P('M4 40 L4 14 Q4 2 11 2 Q18 2 18 14 L18 40 Z', 'fill="#b5332b" stroke="' + K + '" stroke-width="2"'),
+  { an: [{ t: 'einsatz', x: 11, y: 80 }], such: 'pipette' });
+D('vollpipette', 'Vollpipette', 'Verbindungen & Zubehör', 24, 240,
+  P('M10 2 L10 80 Q2 86 2 110 Q2 134 10 140 L10 226 L12 238 L14 226 L14 140 Q22 134 22 110 Q22 86 14 80 L14 2', GLAS) + P('M7 40 L17 40', 'fill="none" stroke="' + K + '" stroke-width="1.5"'),
+  { an: [{ t: 'einsatz', x: 12, y: 190 }], such: 'pipette messpipette' });
+D('buerette', 'Bürette', 'Verbindungen & Zubehör', 40, 300,
+  P('M13 2 L13 250 M27 250 L27 2', GLAS) + R(13, 2, 14, 248, 'fill="rgba(205,228,243,.38)" stroke="none"') +
+  R(4, 250, 32, 12, METALL, 4) + C(20, 256, 5, 'fill="#e5e7eb" stroke="' + K + '" stroke-width="1.4"') + P('M17 262 L18 296 L22 296 L23 262', GLAS) + skala(13, 20, 240, 11, 6),
+  { inner: 'M13 2 L13 250 L27 250 L27 2 Z', oben: 10, unten: 250, lv: 0.8,
+    an: [{ t: 'griff', x: 20, y: 120 }, { t: 'einsatz', x: 20, y: 286 }], such: 'titration' });
+D('spatel', 'Spatel', 'Verbindungen & Zubehör', 20, 140,
+  P('M8 2 L12 2 L12 118 Q20 124 18 135 Q10 140 2 135 Q0 124 8 118 Z', METALL), { such: 'loeffel' });
+D('glasstab', 'Glasstab', 'Verbindungen & Zubehör', 10, 170,
+  R(2, 2, 6, 166, GLAS, 3), { an: [{ t: 'einsatz', x: 5, y: 80 }], such: 'ruehrstab' });
+D('blasen', 'Gasblasen', 'Verbindungen & Zubehör', 40, 70,
+  C(20, 60, 6, LIN) + C(12, 40, 5, LIN) + C(26, 24, 4.5, LIN) + C(16, 8, 4, LIN), { such: 'gas entwicklung' });
+D('waerme', 'Wärmezufuhr', 'Verbindungen & Zubehör', 70, 60,
+  P('M15 58 Q8 44 15 30 Q22 16 15 4 M35 58 Q28 44 35 30 Q42 16 35 4 M55 58 Q48 44 55 30 Q62 16 55 4', 'fill="none" stroke="#d0261d" stroke-width="3" stroke-linecap="round"'),
+  { such: 'heizen erhitzen' });
+D('schutzbrille', 'Schutzbrille', 'Verbindungen & Zubehör', 110, 50,
+  P('M6 14 Q6 6 16 6 L94 6 Q104 6 104 14 L104 34 Q104 44 92 44 L68 44 Q60 44 55 34 Q50 44 42 44 L18 44 Q6 44 6 34 Z', 'fill="rgba(140,200,240,.45)" stroke="' + K + '" stroke-width="2.4" stroke-linejoin="round"'),
+  { such: 'sicherheit' });
+
+// ---------- Elektrochemie ----------
+D('u_rohr', 'U-Rohr', 'Elektrochemie', 100, 166,
+  P('M9 4 L9 122 A41 41 0 0 0 91 122 L91 4 L73 4 L73 122 A23 23 0 0 1 27 122 L27 4 Z', GLAS),
+  { inner: 'M9 4 L9 122 A41 41 0 0 0 91 122 L91 4 L73 4 L73 122 A23 23 0 0 1 27 122 L27 4 Z', oben: 10, unten: 163, lv: 0.75,
+    an: [{ t: 'oeffnung', x: 18, y: 4 }, { t: 'oeffnung', x: 82, y: 4 }, { t: 'griff', x: 50, y: 150 }], such: 'elektrolyse' });
+D('elektrode', 'Elektrode', 'Elektrochemie', 14, 160,
+  R(3, 10, 8, 148, 'fill="#3a3f47" stroke="' + K + '" stroke-width="1.5"', 1) + R(1, 0, 12, 12, METALL, 2),
+  { an: [{ t: 'einsatz', x: 7, y: 50 }, { t: 'anschluss', x: 7, y: 4 }], such: 'graphit kohle' });
+D('elektrode_metall', 'Metallelektrode', 'Elektrochemie', 30, 160,
+  R(3, 12, 24, 146, 'fill="#c58b52" stroke="' + K + '" stroke-width="1.5"', 1) + R(10, 0, 10, 14, METALL, 2),
+  { an: [{ t: 'einsatz', x: 15, y: 50 }, { t: 'anschluss', x: 15, y: 4 }], such: 'blech kupfer zink' });
+D('stromquelle', 'Stromquelle', 'Elektrochemie', 150, 100,
+  R(0, 14, 150, 84, 'fill="#e5e7eb" stroke="' + K + '" stroke-width="2"', 8) + R(16, 30, 60, 26, 'fill="#1f2937" stroke="none"', 3) +
+  C(104, 40, 10, DUNKEL) + C(40, 14, 7, 'fill="#d0261d" stroke="' + K + '" stroke-width="2"') + C(110, 14, 7, 'fill="#1f2430" stroke="' + K + '" stroke-width="2"') +
+  '<text x="40" y="84" text-anchor="middle" font-family="Arial" font-weight="700" font-size="20" fill="#d0261d">+</text>' +
+  '<text x="110" y="84" text-anchor="middle" font-family="Arial" font-weight="700" font-size="22" fill="#1f2430">−</text>',
+  { an: [{ t: 'anschluss', x: 40, y: 14 }, { t: 'anschluss', x: 110, y: 14 }], such: 'netzgeraet spannung batterie' });
+D('messgeraet', 'Messgerät', 'Elektrochemie', 120, 100,
+  R(0, 14, 120, 84, 'fill="#facc15" stroke="' + K + '" stroke-width="2"', 8) + R(14, 26, 92, 34, 'fill="#e5e7eb" stroke="' + K + '" stroke-width="1.5"', 3) +
+  '<text x="60" y="51" text-anchor="middle" font-family="Arial" font-size="18" fill="#1f2430">V / A</text>' +
+  C(30, 14, 7, 'fill="#d0261d" stroke="' + K + '" stroke-width="2"') + C(90, 14, 7, 'fill="#1f2430" stroke="' + K + '" stroke-width="2"'),
+  { an: [{ t: 'anschluss', x: 30, y: 14 }, { t: 'anschluss', x: 90, y: 14 }], such: 'voltmeter amperemeter multimeter' });
+D('lampe', 'Glühlampe', 'Elektrochemie', 60, 90,
+  C(30, 32, 26, 'fill="rgba(255,230,120,.55)" stroke="' + K + '" stroke-width="2.2"') + P('M22 40 L26 26 L30 34 L34 26 L38 40', DUENN) +
+  R(18, 56, 24, 22, METALL, 3) + P('M18 63 L42 63 M18 70 L42 70', DUENN),
+  { an: [{ t: 'anschluss', x: 22, y: 84 }, { t: 'anschluss', x: 38, y: 84 }], such: 'leitfaehigkeit' });
+D('salzbruecke', 'Salzbrücke', 'Elektrochemie', 160, 100,
+  rohr('M10 98 L10 20 Q10 6 24 6 L136 6 Q150 6 150 20 L150 98', 14),
+  { an: [{ t: 'einsatz', x: 10, y: 70 }, { t: 'einsatz', x: 150, y: 70 }], such: 'stromschluessel daniell' });
+
+// ---------- Zeichnen (eigene Objekttypen) ----------
+var ZEICHEN = [
+  { id: 'z_text', name: 'Beschriftung', vor: '<text x="50" y="40" text-anchor="middle" font-family="Arial" font-size="22" fill="#1f2430">Abc</text><path d="M62 46 L88 62" stroke="#1f2430" stroke-width="2"/><circle cx="88" cy="62" r="3" fill="#1f2430"/>' },
+  { id: 'z_pfeil', name: 'Pfeil', vor: '<path d="M10 60 L84 16" stroke="#1f2430" stroke-width="4" stroke-linecap="round"/><path d="M86 15 L68 18 L76 31 Z" fill="#1f2430"/>' },
+  { id: 'z_schlauch', name: 'Schlauch', vor: rohr('M10 20 Q50 90 90 20', 9) },
+  { id: 'z_kabelrot', name: 'Kabel rot', vor: '<path d="M10 20 Q50 90 90 20" fill="none" stroke="#d0261d" stroke-width="4" stroke-linecap="round"/>' },
+  { id: 'z_kabelschwarz', name: 'Kabel schwarz', vor: '<path d="M10 20 Q50 90 90 20" fill="none" stroke="#1f2430" stroke-width="4" stroke-linecap="round"/>' },
+  { id: 'z_linie', name: 'Linie', vor: '<path d="M10 60 L90 16" stroke="#1f2430" stroke-width="3" stroke-linecap="round"/>' }
+];
+var LINIEN_ART = {
+  z_pfeil: 'pfeil', z_schlauch: 'schlauch', z_kabelrot: 'kabelrot', z_kabelschwarz: 'kabelschwarz', z_linie: 'linie'
+};
+
+// Welche Andockpunkte zueinander passen
+var PAAR = {
+  boden: ['flaeche'], einsatz: ['oeffnung'], oeffnung: ['einsatz'], griff: ['klemme'], klemme: ['griff'],
+  muffe: ['stange'], rohrfuss: ['fussplatz'], fussplatz: ['rohrfuss'], ende: ['anschluss'], anschluss: ['ende']
+};
+
+// =====================================================================
+//  Zustand
+// =====================================================================
+var objs = [];                 // Reihenfolge = Zeichenreihenfolge
+var auswahl = [];              // IDs
+var undoStapel = [], redoStapel = [];
+var ansicht = { s: 1, tx: 0, ty: 0 };
+var raster = false;
+var svg = $('#zeichnung'), welt = $('#welt'), gObj = $('#objekte'), gOver = $('#overlay');
+$('#defsHaupt').innerHTML = defs('s');
+
+function obj(id) { for (var i = 0; i < objs.length; i++) if (objs[i].id === id) return objs[i]; return null; }
+function idx(id) { for (var i = 0; i < objs.length; i++) if (objs[i].id === id) return i; return -1; }
+function gewaehlt(id) { return auswahl.indexOf(id) >= 0; }
+
+function neuesGeraet(g, x, y) {
+  var d = DEV[g];
+  var o = { id: neueId(), typ: 'geraet', g: g, x: r1(x), y: r1(y), r: 0, s: 1, f: 0 };
+  if (d.inner) { o.lv = d.lv; o.fc = d.fc; }
+  if (d.opt) o[d.opt.k] = d.opt.werte[d.opt.werte.length - 1];
+  if (g === 'trichter') o.fp = 0;
+  return o;
+}
+function neueLinie(art, x, y) {
+  var o = { id: neueId(), typ: 'linie', art: art, p: [[x - 70, y], [x + 70, y]], c: null };
+  if (art === 'schlauch' || art.indexOf('kabel') === 0) o.c = [x, y + 50];
+  if (art === 'pfeil') { o.p = [[x - 60, y + 30], [x + 60, y - 30]]; }
+  return o;
+}
+function neuerText(x, y) {
+  return { id: neueId(), typ: 'text', x: x, y: y, text: 'Beschriftung', size: 26, leader: null };
+}
+
+// =====================================================================
+//  Geometrie
+// =====================================================================
+function matrixVon(o) {
+  var d = DEV[o.g], a = o.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  var sx = (o.f ? -1 : 1) * o.s, sy = o.s;
+  return { a: c * sx, b: s * sx, c: -s * sy, d: c * sy, e: o.x, f: o.y, w: d.w, h: d.h };
+}
+function lokalZuWelt(m, lx, ly) {
+  var px = lx - m.w / 2, py = ly - m.h / 2;
+  return [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f];
+}
+function transformVon(o) {
+  var d = DEV[o.g];
+  return 'translate(' + r1(o.x) + ' ' + r1(o.y) + ') rotate(' + o.r + ') scale(' + ((o.f ? -1 : 1) * o.s) + ' ' + o.s + ') translate(' + (-d.w / 2) + ' ' + (-d.h / 2) + ')';
+}
+function textMasse(o) {
+  var zeilen = String(o.text || ' ').split('\n'), lang = 1;
+  zeilen.forEach(function (z) { lang = Math.max(lang, z.length); });
+  var w = Math.max(o.size * 1.2, lang * o.size * 0.56), h = zeilen.length * o.size * 1.2;
+  return { x: o.x - w / 2, y: o.y - h / 2, w: w, h: h, zeilen: zeilen };
+}
+function linienPunkte(o) { var p = o.p.slice(); if (o.c) p.push(o.c); return p; }
+// achsenparalleler Rahmen in Weltkoordinaten
+function rahmen(o) {
+  var pts;
+  if (o.typ === 'geraet') {
+    var m = matrixVon(o), d = DEV[o.g];
+    pts = [lokalZuWelt(m, 0, 0), lokalZuWelt(m, d.w, 0), lokalZuWelt(m, d.w, d.h), lokalZuWelt(m, 0, d.h)];
+  } else if (o.typ === 'linie') {
+    pts = linienPunkte(o);
+  } else {
+    var t = textMasse(o);
+    pts = [[t.x, t.y], [t.x + t.w, t.y + t.h]];
+    if (o.leader) pts.push(o.leader);
+  }
+  var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  pts.forEach(function (p) { x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); });
+  var rand = o.typ === 'linie' ? 6 : 0;
+  return { x: x1 - rand, y: y1 - rand, w: x2 - x1 + 2 * rand, h: y2 - y1 + 2 * rand };
+}
+function rahmenVieler(liste) {
+  if (!liste.length) return null;
+  var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  liste.forEach(function (o) { var r = rahmen(o); x1 = Math.min(x1, r.x); y1 = Math.min(y1, r.y); x2 = Math.max(x2, r.x + r.w); y2 = Math.max(y2, r.y + r.h); });
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+// Andockpunkte eines Objekts in Weltkoordinaten
+function weltAnker(o) {
+  var res = [];
+  if (o.typ === 'geraet') {
+    var m = matrixVon(o);
+    DEV[o.g].an.forEach(function (a) {
+      if (a.x1 !== undefined) res.push({ t: a.t, linie: true, p1: lokalZuWelt(m, a.x1, a.y1), p2: lokalZuWelt(m, a.x2, a.y2) });
+      else res.push({ t: a.t, p: lokalZuWelt(m, a.x, a.y) });
+    });
+  }
+  return res;
+}
+function naechsterAufStrecke(p, a, b) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  var t = l2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2, 0, 1) : 0;
+  return [a[0] + t * dx, a[1] + t * dy];
+}
+// Sucht für die Punkte "eigene" (Liste {t,p}) den nächsten passenden Gegenpunkt
+function sucheFang(eigene, ausgenommen) {
+  var radius = Math.max(18, 30 / ansicht.s), best = null;
+  objs.forEach(function (o) {
+    if (ausgenommen.indexOf(o.id) >= 0) return;
+    var fremde = weltAnker(o);
+    eigene.forEach(function (e) {
+      var passt = PAAR[e.t]; if (!passt) return;
+      fremde.forEach(function (f) {
+        if (passt.indexOf(f.t) < 0) return;
+        var z = f.linie ? naechsterAufStrecke(e.p, f.p1, f.p2) : f.p;
+        var dx = z[0] - e.p[0], dy = z[1] - e.p[1], dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < radius && (!best || dist < best.dist)) best = { dist: dist, dx: dx, dy: dy, ziel: z };
+      });
+    });
+  });
+  return best;
+}
+
+// =====================================================================
+//  Darstellung
+// =====================================================================
+function geraetSvg(o, pre, ohneTransform) {
+  var d = DEV[o.g], inhalt = '';
+  if (d.inner && o.lv > 0.001) {
+    var cid = pre + '_k' + o.id;
+    var y = d.oben + (1 - o.lv) * (d.unten - d.oben);
+    var farbe = farbeVon(o.fc).f.replace('PRE_', pre + '_');
+    inhalt += '<clipPath id="' + cid + '"><path d="' + d.inner + '"/></clipPath>' +
+      '<g clip-path="url(#' + cid + ')"><rect x="-4" y="' + r1(y) + '" width="' + (d.w + 8) + '" height="' + (d.h - y + 6) + '" fill="' + farbe + '"/>' +
+      (o.fc === 'fest' ? '' : '<path d="M-4 ' + r1(y) + ' H' + (d.w + 4) + '" stroke="rgba(30,50,90,.5)" stroke-width="1.4"/>') + '</g>';
+  }
+  inhalt += (typeof d.svg === 'function') ? d.svg(o) : d.svg;
+  if (ohneTransform) return inhalt;
+  return '<g data-id="' + o.id + '" transform="' + transformVon(o) + '">' + inhalt + '</g>';
+}
+function linienPfad(o) {
+  var a = o.p[0], b = o.p[1];
+  if (o.c) return 'M' + r1(a[0]) + ' ' + r1(a[1]) + ' Q' + r1(o.c[0]) + ' ' + r1(o.c[1]) + ' ' + r1(b[0]) + ' ' + r1(b[1]);
+  return 'M' + r1(a[0]) + ' ' + r1(a[1]) + ' L' + r1(b[0]) + ' ' + r1(b[1]);
+}
+function linieSvg(o, pre) {
+  var d = linienPfad(o), s = '';
+  s += '<path d="' + d + '" fill="none" stroke="transparent" stroke-width="26" stroke-linecap="round"/>';   // Trefferfläche
+  if (o.art === 'schlauch') s += '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="11" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#e8c6a2" stroke-width="6.5" stroke-linecap="round"/>';
+  else if (o.art === 'kabelrot') s += '<path d="' + d + '" fill="none" stroke="#d0261d" stroke-width="4" stroke-linecap="round"/>';
+  else if (o.art === 'kabelschwarz') s += '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="4" stroke-linecap="round"/>';
+  else if (o.art === 'pfeil') s += '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="3.5" stroke-linecap="round" marker-end="url(#' + pre + '_spitze)"/>';
+  else s += '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="3" stroke-linecap="round"/>';
+  return '<g data-id="' + o.id + '">' + s + '</g>';
+}
+function textSvg(o) {
+  var t = textMasse(o), s = '';
+  if (o.leader) {
+    // Hinweislinie startet am Rand des Textfelds, der dem Ziel am nächsten liegt
+    var cx = clamp(o.leader[0], t.x, t.x + t.w), cy = clamp(o.leader[1], t.y, t.y + t.h);
+    if (cx > t.x && cx < t.x + t.w && cy > t.y && cy < t.y + t.h) { cx = o.x; cy = t.y + t.h; }
+    s += '<path d="M' + r1(cx) + ' ' + r1(cy) + ' L' + r1(o.leader[0]) + ' ' + r1(o.leader[1]) + '" stroke="' + K + '" stroke-width="1.8"/>' +
+         '<circle cx="' + r1(o.leader[0]) + '" cy="' + r1(o.leader[1]) + '" r="3.2" fill="' + K + '"/>';
+  }
+  s += '<rect x="' + r1(t.x) + '" y="' + r1(t.y) + '" width="' + r1(t.w) + '" height="' + r1(t.h) + '" fill="transparent"/>';
+  s += '<text font-family="Arial, Helvetica, sans-serif" font-size="' + o.size + '" fill="' + K + '" text-anchor="middle">';
+  t.zeilen.forEach(function (z, i) {
+    s += '<tspan x="' + r1(o.x) + '" y="' + r1(t.y + o.size * (0.95 + i * 1.2)) + '">' + esc(z) + '</tspan>';
+  });
+  s += '</text>';
+  return '<g data-id="' + o.id + '">' + s + '</g>';
+}
+function objSvg(o, pre) {
+  if (o.typ === 'geraet') return geraetSvg(o, pre);
+  if (o.typ === 'linie') return linieSvg(o, pre);
+  return textSvg(o);
+}
+function zeichneAlles() {
+  gObj.innerHTML = objs.map(function (o) { return objSvg(o, 's'); }).join('');
+  zeichneOverlay();
+  knoepfe();
+}
+function zeichneObjekt(o) {
+  var el = gObj.querySelector('[data-id="' + o.id + '"]');
+  if (!el) { zeichneAlles(); return; }
+  if (o.typ === 'geraet') { el.setAttribute('transform', transformVon(o)); return; }
+  var tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  tmp.innerHTML = objSvg(o, 's');
+  el.parentNode.replaceChild(tmp.firstChild, el);
+}
+function geraetNeuZeichnen(o) {
+  var el = gObj.querySelector('[data-id="' + o.id + '"]');
+  if (!el) { zeichneAlles(); return; }
+  el.innerHTML = geraetSvg(o, 's', true);
+}
+
+var fangMarke = null;
+function zeichneOverlay() {
+  var s = '', hr = 15 / ansicht.s, sw = 2 / ansicht.s;
+  auswahl.forEach(function (id) {
+    var o = obj(id); if (!o) return;
+    if (o.typ === 'geraet') {
+      var m = matrixVon(o), d = DEV[o.g];
+      var pts = [lokalZuWelt(m, 0, 0), lokalZuWelt(m, d.w, 0), lokalZuWelt(m, d.w, d.h), lokalZuWelt(m, 0, d.h)];
+      s += '<polygon points="' + pts.map(function (p) { return r1(p[0]) + ',' + r1(p[1]); }).join(' ') + '" fill="none" stroke="#2f62d8" stroke-width="' + sw + '" stroke-dasharray="' + (6 / ansicht.s) + ' ' + (4 / ansicht.s) + '" pointer-events="none"/>';
+    } else if (o.typ === 'text') {
+      var t = textMasse(o);
+      s += '<rect x="' + r1(t.x - 4) + '" y="' + r1(t.y - 2) + '" width="' + r1(t.w + 8) + '" height="' + r1(t.h + 4) + '" fill="none" stroke="#2f62d8" stroke-width="' + sw + '" stroke-dasharray="' + (6 / ansicht.s) + ' ' + (4 / ansicht.s) + '" pointer-events="none"/>';
+    }
+  });
+  if (auswahl.length === 1) {
+    var o = obj(auswahl[0]);
+    if (o && o.typ === 'geraet') {
+      var m = matrixVon(o), d = DEV[o.g];
+      var oben = lokalZuWelt(m, d.w / 2, 0);
+      var richt = [m.c / o.s, m.d / o.s];              // lokale y-Achse in Welt (ohne Skalierung)
+      var abst = 34 / ansicht.s;
+      var rot = [oben[0] - richt[0] * abst, oben[1] - richt[1] * abst];
+      var ecke = lokalZuWelt(m, d.w, d.h);
+      s += '<line x1="' + r1(oben[0]) + '" y1="' + r1(oben[1]) + '" x2="' + r1(rot[0]) + '" y2="' + r1(rot[1]) + '" stroke="#2f62d8" stroke-width="' + sw + '" pointer-events="none"/>';
+      s += griffSvg('rot', rot, hr, '#2f62d8') + griffSvg('skal', ecke, hr, '#1f8a3b');
+    } else if (o && o.typ === 'linie') {
+      s += griffSvg('p0', o.p[0], hr, '#2f62d8') + griffSvg('p1', o.p[1], hr, '#2f62d8');
+      if (o.c) s += griffSvg('c', o.c, hr * 0.85, '#e08a00');
+      else s += griffSvg('c', [(o.p[0][0] + o.p[1][0]) / 2, (o.p[0][1] + o.p[1][1]) / 2], hr * 0.75, '#e08a00', true);
+    } else if (o && o.typ === 'text') {
+      var t = textMasse(o);
+      s += griffSvg('skal', [t.x + t.w + 4, t.y + t.h + 2], hr, '#1f8a3b');
+      if (o.leader) s += griffSvg('leader', o.leader, hr, '#2f62d8');
+    }
+  }
+  if (fangMarke) s += '<circle cx="' + r1(fangMarke[0]) + '" cy="' + r1(fangMarke[1]) + '" r="' + (12 / ansicht.s) + '" fill="rgba(31,138,59,.25)" stroke="#1f8a3b" stroke-width="' + (3 / ansicht.s) + '" pointer-events="none"/>';
+  if (band) {
+    var b = bandRahmen();
+    s += '<rect x="' + r1(b.x) + '" y="' + r1(b.y) + '" width="' + r1(b.w) + '" height="' + r1(b.h) + '" fill="rgba(47,98,216,.08)" stroke="#2f62d8" stroke-width="' + sw + '" stroke-dasharray="' + (6 / ansicht.s) + ' ' + (4 / ansicht.s) + '" pointer-events="none"/>';
+  }
+  gOver.innerHTML = s;
+  kontextLeiste();
+}
+function griffSvg(h, p, r, farbe, hohl) {
+  return '<circle data-h="' + h + '" cx="' + r1(p[0]) + '" cy="' + r1(p[1]) + '" r="' + r1(r) + '" fill="' + (hohl ? '#fff' : farbe) + '" stroke="' + (hohl ? farbe : '#fff') + '" stroke-width="' + (3 / ansicht.s) + '"/>';
+}
+
+// =====================================================================
+//  Ansicht
+// =====================================================================
+function ansichtSetzen() {
+  welt.setAttribute('transform', 'translate(' + r1(ansicht.tx) + ' ' + r1(ansicht.ty) + ') scale(' + ansicht.s + ')');
+  zeichneOverlay();
+}
+function einpassen() {
+  var b = svg.getBoundingClientRect();
+  var s = Math.min((b.width - 30) / BLATT_W, (b.height - 30) / BLATT_H);
+  ansicht = { s: s, tx: (b.width - BLATT_W * s) / 2, ty: (b.height - BLATT_H * s) / 2 };
+  ansichtSetzen();
+}
+function zoomUm(f, cx, cy) {
+  var b = svg.getBoundingClientRect();
+  if (cx === undefined) { cx = b.width / 2; cy = b.height / 2; }
+  var s = clamp(ansicht.s * f, 0.15, 5);
+  var wx = (cx - ansicht.tx) / ansicht.s, wy = (cy - ansicht.ty) / ansicht.s;
+  ansicht = { s: s, tx: cx - wx * s, ty: cy - wy * s };
+  ansichtSetzen();
+}
+function zuWelt(cx, cy) {
+  var b = svg.getBoundingClientRect();
+  return [(cx - b.left - ansicht.tx) / ansicht.s, (cy - b.top - ansicht.ty) / ansicht.s];
+}
+function sichtMitte() {
+  var b = svg.getBoundingClientRect();
+  return zuWelt(b.left + b.width / 2, b.top + b.height / 2);
+}
+
+// =====================================================================
+//  Rückgängig / Speichern
+// =====================================================================
+function zustand() { return JSON.stringify({ v: 1, objs: objs }); }
+var letzterStand = null;
+function vorAenderung() {
+  undoStapel.push(letzterStand || zustand());
+  if (undoStapel.length > 80) undoStapel.shift();
+  redoStapel = [];
+}
+// nach jeder abgeschlossenen Änderung
+function festschreiben(ohneSync) {
+  letzterStand = zustand();
+  try { localStorage.setItem(SPEICHER_KEY, letzterStand); } catch (e) {}
+  if (!ohneSync) syncLokalGeaendert();
+  knoepfe();
+}
+function laden(json) {
+  var d = typeof json === 'string' ? JSON.parse(json) : json;
+  objs = (d && d.objs) ? d.objs.filter(function (o) { return o.typ !== 'geraet' || DEV[o.g]; }) : [];
+  auswahl = auswahl.filter(function (id) { return obj(id); });
+}
+function rueckgaengig() {
+  if (!undoStapel.length) return;
+  redoStapel.push(zustand());
+  laden(undoStapel.pop()); zeichneAlles(); festschreiben();
+}
+function wiederholen() {
+  if (!redoStapel.length) return;
+  undoStapel.push(zustand());
+  laden(redoStapel.pop()); zeichneAlles(); festschreiben();
+}
+function knoepfe() {
+  $('#undoBtn').disabled = !undoStapel.length;
+  $('#redoBtn').disabled = !redoStapel.length;
+}
+
+// =====================================================================
+//  Bibliothek
+// =====================================================================
+function vorschauSvg(d) {
+  var o = neuesGeraet(d.id, 0, 0);
+  var rand = 6, vb = (-rand) + ' ' + (-rand) + ' ' + (d.w + 2 * rand) + ' ' + (d.h + 2 * rand);
+  return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid meet">' + geraetSvg(o, 'v' + d.id, true) + '</svg>';
+}
+function bibAufbauen() {
+  var such = ($('#bibSuche').value || '').trim().toLowerCase(), html = '';
+  KATEGORIEN.forEach(function (k) {
+    var liste;
+    if (k === 'Zeichnen') {
+      liste = ZEICHEN.filter(function (z) { return !such || z.name.toLowerCase().indexOf(such) >= 0; });
+      if (!liste.length) return;
+      html += '<div class="kat">' + esc(k) + '</div><div class="kacheln">' + liste.map(function (z) {
+        return '<div class="kachel" data-neu="' + z.id + '"><svg viewBox="0 0 100 80">' + z.vor + '</svg><span>' + esc(z.name) + '</span></div>';
+      }).join('') + '</div>';
+      return;
+    }
+    liste = GERAETE.filter(function (d) {
+      return d.kat === k && (!such || (d.name + ' ' + d.such).toLowerCase().indexOf(such) >= 0);
+    });
+    if (!liste.length) return;
+    html += '<div class="kat">' + esc(k) + '</div><div class="kacheln">' + liste.map(function (d) {
+      return '<div class="kachel" data-neu="' + d.id + '">' + vorschauSvg(d) + '<span>' + esc(d.name) + '</span></div>';
+    }).join('') + '</div>';
+  });
+  $('#bibListe').innerHTML = html || '<p class="hinweis" style="padding:10px">Nichts gefunden.</p>';
+}
+$('#bibSuche').addEventListener('input', bibAufbauen);
+
+function erzeugen(art, x, y) {
+  var o;
+  if (DEV[art]) o = neuesGeraet(art, x, y);
+  else if (art === 'z_text') o = neuerText(x, y);
+  else o = neueLinie(LINIEN_ART[art], x, y);
+  return o;
+}
+var einfuegeVersatz = 0;
+function hinzufuegenMitte(art) {
+  var m = sichtMitte();
+  einfuegeVersatz = (einfuegeVersatz + 1) % 6;
+  var o = erzeugen(art, m[0] + einfuegeVersatz * 18 - 45, m[1] + einfuegeVersatz * 18 - 45);
+  vorAenderung();
+  objs.push(o); auswahl = [o.id];
+  zeichneAlles(); festschreiben();
+  if (o.typ === 'text') textBearbeiten(o);
+}
+
+// =====================================================================
+//  Bedienung auf der Fläche
+// =====================================================================
+var zeiger = new Map();     // aktive Zeiger
+var geste = null;           // laufende Geste
+var band = null;
+var letzterTipp = { id: null, t: 0 };
+
+function bandRahmen() {
+  return { x: Math.min(band.a[0], band.b[0]), y: Math.min(band.a[1], band.b[1]), w: Math.abs(band.a[0] - band.b[0]), h: Math.abs(band.a[1] - band.b[1]) };
+}
+
+svg.addEventListener('pointerdown', function (e) {
+  e.preventDefault();
+  zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  versteckeFuellung();
+  if (zeiger.size === 2) {
+    // zweiter Finger: Ansicht verschieben/zoomen, sofern nicht gerade ein Objekt gezogen wird
+    if (!geste || geste.art === 'band' || geste.art === 'leer') {
+      band = null;
+      var p = Array.from(zeiger.values());
+      geste = { art: 'pinch', d0: abstand(p[0], p[1]), m0: mitte(p[0], p[1]), a0: { s: ansicht.s, tx: ansicht.tx, ty: ansicht.ty } };
+      zeichneOverlay();
+    }
+    return;
+  }
+  if (zeiger.size > 2 || geste) return;
+  var w = zuWelt(e.clientX, e.clientY);
+  var griff = e.target.closest ? e.target.closest('[data-h]') : null;
+  if (griff && auswahl.length === 1) { griffStart(griff.getAttribute('data-h'), w, e.pointerId); return; }
+  var g = e.target.closest ? e.target.closest('[data-id]') : null;
+  if (g) {
+    var id = g.getAttribute('data-id');
+    if (!gewaehlt(id)) auswahl = [id];
+    bewegenStart(id, w, e.pointerId);
+    zeichneOverlay();
+    return;
+  }
+  geste = { art: 'band', pid: e.pointerId, start: w, x0: e.clientX, y0: e.clientY };
+  band = null;
+});
+
+function abstand(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function mitte(a, b) { var r = svg.getBoundingClientRect(); return { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; }
+
+function bewegenStart(id, w, pid) {
+  geste = { art: 'bewegen', pid: pid, prim: id, start: w, bewegt: false,
+            orig: auswahl.map(function (aid) { return { id: aid, o: klon(obj(aid)) }; }) };
+}
+function griffStart(h, w, pid) {
+  var o = obj(auswahl[0]);
+  geste = { art: 'griff', h: h, pid: pid, start: w, orig: klon(o), bewegt: false };
+}
+
+window.addEventListener('pointermove', function (e) {
+  if (zeiger.has(e.pointerId)) zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (kachelGeste && e.pointerId === kachelGeste.pid) { kachelZiehen(e); return; }
+  if (!geste) return;
+  if (geste.art === 'pinch') {
+    if (zeiger.size < 2) return;
+    var p = Array.from(zeiger.values()), m = mitte(p[0], p[1]);
+    var s = clamp(geste.a0.s * abstand(p[0], p[1]) / geste.d0, 0.15, 5);
+    var wx = (geste.m0.x - geste.a0.tx) / geste.a0.s, wy = (geste.m0.y - geste.a0.ty) / geste.a0.s;
+    ansicht = { s: s, tx: m.x - wx * s, ty: m.y - wy * s };
+    ansichtSetzen();
+    return;
+  }
+  if (e.pointerId !== geste.pid) return;
+  var w = zuWelt(e.clientX, e.clientY);
+  if (geste.art === 'band') {
+    if (!band && Math.hypot(e.clientX - geste.x0, e.clientY - geste.y0) < 8) return;
+    band = { a: geste.start, b: w };
+    zeichneOverlay();
+    return;
+  }
+  if (geste.art === 'bewegen') bewegen(w);
+  else if (geste.art === 'griff') griffZiehen(w);
+});
+
+function bewegen(w) {
+  var dx = w[0] - geste.start[0], dy = w[1] - geste.start[1];
+  if (!geste.bewegt && Math.hypot(dx, dy) * ansicht.s < 6) return;
+  if (!geste.bewegt) { geste.bewegt = true; vorAenderung(); }
+  // erst verschieben, dann Fang für das gegriffene Objekt suchen
+  geste.orig.forEach(function (it) { verschiebe(obj(it.id), it.o, dx, dy); });
+  var prim = obj(geste.prim), fang = null;
+  if (prim && prim.typ === 'geraet') {
+    var eigene = weltAnker(prim).filter(function (a) { return !a.linie; });
+    fang = sucheFang(eigene, auswahl);
+  }
+  if (fang) {
+    geste.orig.forEach(function (it) { verschiebe(obj(it.id), it.o, dx + fang.dx, dy + fang.dy); });
+    fangMarke = fang.ziel;
+  } else {
+    fangMarke = null;
+    if (raster && prim) {
+      var bez = prim.typ === 'linie' ? prim.p[0] : [prim.x, prim.y];
+      var rx = Math.round(bez[0] / 20) * 20 - bez[0], ry = Math.round(bez[1] / 20) * 20 - bez[1];
+      geste.orig.forEach(function (it) { verschiebe(obj(it.id), it.o, dx + rx, dy + ry); });
+    }
+  }
+  geste.orig.forEach(function (it) { zeichneObjekt(obj(it.id)); });
+  zeichneOverlay();
+}
+function verschiebe(o, orig, dx, dy) {
+  if (!o) return;
+  if (o.typ === 'linie') {
+    o.p = orig.p.map(function (p) { return [r1(p[0] + dx), r1(p[1] + dy)]; });
+    o.c = orig.c ? [r1(orig.c[0] + dx), r1(orig.c[1] + dy)] : null;
+  } else {
+    o.x = r1(orig.x + dx); o.y = r1(orig.y + dy);
+    if (o.typ === 'text' && orig.leader) o.leader = [r1(orig.leader[0] + dx), r1(orig.leader[1] + dy)];
+  }
+}
+
+function griffZiehen(w) {
+  var o = obj(auswahl[0]), g = geste, orig = g.orig;
+  if (!o) return;
+  if (!g.bewegt) { g.bewegt = true; vorAenderung(); }
+  fangMarke = null;
+  if (g.h === 'rot') {
+    var a = Math.atan2(w[1] - o.y, w[0] - o.x) * 180 / Math.PI + 90;
+    a = Math.round(a / 15) * 15;
+    o.r = ((a % 360) + 360) % 360;
+    if (o.r > 180) o.r -= 360;
+  } else if (g.h === 'skal') {
+    var mx = o.typ === 'geraet' ? o.x : o.x, my = o.typ === 'geraet' ? o.y : o.y;
+    var d0 = Math.hypot(g.start[0] - mx, g.start[1] - my) || 1, d1 = Math.hypot(w[0] - mx, w[1] - my);
+    if (o.typ === 'geraet') o.s = clamp(Math.round(orig.s * d1 / d0 * 20) / 20, 0.3, 4);
+    else o.size = clamp(Math.round(orig.size * d1 / d0), 12, 120);
+  } else if (g.h === 'p0' || g.h === 'p1') {
+    var i = g.h === 'p0' ? 0 : 1, p = [r1(w[0]), r1(w[1])];
+    if (o.art !== 'pfeil' && o.art !== 'linie') {
+      var fang = sucheFang([{ t: 'ende', p: p }], [o.id]);
+      if (fang) { p = [r1(fang.ziel[0]), r1(fang.ziel[1])]; fangMarke = fang.ziel; }
+    }
+    o.p[i] = p;
+  } else if (g.h === 'c') {
+    o.c = [r1(w[0]), r1(w[1])];
+  } else if (g.h === 'leader') {
+    o.leader = [r1(w[0]), r1(w[1])];
+  }
+  zeichneObjekt(o);
+  zeichneOverlay();
+}
+
+function zeigerEnde(e) {
+  zeiger.delete(e.pointerId);
+  if (kachelGeste && e.pointerId === kachelGeste.pid) { kachelEnde(e); return; }
+  if (!geste) return;
+  if (geste.art === 'pinch') { if (zeiger.size === 0) geste = null; return; }
+  if (e.pointerId !== geste.pid) return;
+  var g = geste; geste = null;
+  if (g.art === 'band') {
+    if (band) {
+      var b = bandRahmen();
+      auswahl = objs.filter(function (o) {
+        var r = rahmen(o);
+        return r.x >= b.x && r.y >= b.y && r.x + r.w <= b.x + b.w && r.y + r.h <= b.y + b.h;
+      }).map(function (o) { return o.id; });
+      band = null;
+    } else auswahl = [];
+    zeichneOverlay();
+    return;
+  }
+  fangMarke = null;
+  if ((g.art === 'bewegen' || g.art === 'griff') && g.bewegt) { festschreiben(); zeichneOverlay(); return; }
+  if (g.art === 'bewegen' && !g.bewegt) {
+    // Tipp: Doppeltipp auf Text öffnet die Bearbeitung
+    var jetzt = Date.now(), o = obj(g.prim);
+    if (o && o.typ === 'text' && letzterTipp.id === o.id && jetzt - letzterTipp.t < 450) textBearbeiten(o);
+    if (o && o.typ === 'linie' && g.prim) {}
+    letzterTipp = { id: g.prim, t: jetzt };
+    if (auswahl.length > 1) { auswahl = [g.prim]; }
+    zeichneOverlay();
+  }
+  if (g.art === 'griff' && g.h === 'c' && !g.bewegt) {
+    // Tipp auf den Mittelpunkt einer geraden Linie: in Bogen umwandeln
+    var l = obj(auswahl[0]);
+    if (l && l.typ === 'linie' && !l.c) {
+      vorAenderung();
+      l.c = [r1((l.p[0][0] + l.p[1][0]) / 2), r1((l.p[0][1] + l.p[1][1]) / 2 + 40)];
+      zeichneObjekt(l); festschreiben(); zeichneOverlay();
+    }
+  }
+}
+window.addEventListener('pointerup', zeigerEnde);
+window.addEventListener('pointercancel', function (e) {
+  // abgebrochenes Antippen in der Liste (z. B. durch Blättern) fügt nichts ein
+  if (kachelGeste && e.pointerId === kachelGeste.pid && !kachelGeste.aktiv) { kachelGeste = null; zeiger.delete(e.pointerId); return; }
+  zeigerEnde(e);
+});
+
+svg.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  var r = svg.getBoundingClientRect();
+  zoomUm(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+// ---------- Ziehen aus der Bibliothek ----------
+var kachelGeste = null;
+$('#bibListe').addEventListener('pointerdown', function (e) {
+  var k = e.target.closest('[data-neu]'); if (!k) return;
+  kachelGeste = { pid: e.pointerId, art: k.getAttribute('data-neu'), x0: e.clientX, y0: e.clientY, aktiv: false, abgebrochen: false };
+});
+function kachelZiehen(e) {
+  var kg = kachelGeste;
+  if (kg.abgebrochen) return;
+  var dx = e.clientX - kg.x0, dy = e.clientY - kg.y0;
+  if (!kg.aktiv) {
+    if (Math.hypot(dx, dy) < 12) return;
+    // senkrechte Bewegung in der Liste ist Blättern
+    if (Math.abs(dy) > Math.abs(dx) * 1.2) { kg.abgebrochen = true; return; }
+    kg.aktiv = true;
+    var w = zuWelt(e.clientX, e.clientY), o = erzeugen(kg.art, w[0], w[1]);
+    if (o.typ === 'geraet') { o.y = r1(w[1] - DEV[o.g].h * 0.25); }
+    vorAenderung();
+    objs.push(o); auswahl = [o.id];
+    zeichneAlles();
+    kg.id = o.id;
+    geste = { art: 'bewegen', pid: kg.pid, prim: o.id, start: w, bewegt: true, ausKachel: true,
+              orig: [{ id: o.id, o: klon(o) }] };
+  }
+  if (geste && geste.ausKachel) bewegen(zuWelt(e.clientX, e.clientY));
+}
+function kachelEnde(e) {
+  var kg = kachelGeste; kachelGeste = null;
+  if (kg.aktiv) {
+    geste = null; fangMarke = null;
+    var r = svg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      // außerhalb losgelassen: wieder entfernen
+      objs = objs.filter(function (o) { return o.id !== kg.id; }); auswahl = [];
+      undoStapel.pop();
+      zeichneAlles(); return;
+    }
+    zeichneOverlay(); festschreiben();
+    var o = obj(kg.id); if (o && o.typ === 'text') textBearbeiten(o);
+    return;
+  }
+  if (!kg.abgebrochen && Math.hypot(e.clientX - kg.x0, e.clientY - kg.y0) < 12) hinzufuegenMitte(kg.art);
+}
+
+// =====================================================================
+//  Kontextleiste
+// =====================================================================
+var IC = {
+  spiegel: '<svg viewBox="0 0 24 24"><path d="M12 3v18M8 7 3 12l5 5V7zM16 7l5 5-5 5V7z"/></svg>',
+  dreh: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  kopie: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  vor: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="currentColor" fill-opacity=".25"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>',
+  zur: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M20 8v11a1 1 0 0 1-1 1H8"/></svg>',
+  weg: '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>',
+  fuell: '<svg viewBox="0 0 24 24"><path d="M6 3h12M7 3v15a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V3"/><path d="M7 12h10" /><path d="M7 12v6a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-6z" fill="currentColor" fill-opacity=".35" stroke="none"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>',
+  hinweis: '<svg viewBox="0 0 24 24"><path d="M4 6h10M13 9l7 9"/><circle cx="20" cy="18" r="1.6" fill="currentColor"/></svg>',
+  gerade: '<svg viewBox="0 0 24 24"><path d="M4 18 20 6"/></svg>',
+  null: '<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M12 7a5 5 0 1 0 0 10"/></svg>'
+};
+function kb(akt, ic, txt, cls) { return '<button class="ktb ' + (cls || '') + '" data-k="' + akt + '">' + (ic ? IC[ic] : '') + (txt ? '<span>' + esc(txt) + '</span>' : '') + '</button>'; }
+
+function kontextLeiste() {
+  var el = $('#kontext');
+  if (!auswahl.length || geste && geste.bewegt || band) { el.classList.remove('sicht'); return; }
+  var html = '', liste = auswahl.map(obj).filter(Boolean);
+  if (!liste.length) { el.classList.remove('sicht'); return; }
+  if (liste.length === 1) {
+    var o = liste[0];
+    if (o.typ === 'geraet') {
+      var d = DEV[o.g];
+      if (d.inner) html += kb('fuell', 'fuell', 'Füllung');
+      if (d.opt) {
+        var i = d.opt.werte.indexOf(o[d.opt.k]);
+        html += kb('opt', null, d.opt.titel + ': ' + d.opt.namen[i < 0 ? 0 : i], o[d.opt.k] ? 'an' : '');
+      }
+      html += kb('spiegel', 'spiegel', '') + kb('dreh90', 'dreh', '90°');
+      if (o.r || o.s !== 1) html += kb('reset', 'null', 'Gerade');
+    } else if (o.typ === 'text') {
+      html += kb('textedit', 'text', 'Text') + kb('leader', 'hinweis', 'Hinweislinie', o.leader ? 'an' : '');
+    } else if (o.typ === 'linie') {
+      if (o.c) html += kb('gerade', 'gerade', 'Gerade');
+    }
+  }
+  html += kb('kopie', 'kopie', '') + kb('vor', 'vor', '') + kb('zur', 'zur', '') + kb('weg', 'weg', '', 'warn');
+  el.innerHTML = html;
+  el.classList.add('sicht');
+  // Position über der Auswahl
+  var r = rahmenVieler(liste), b = svg.getBoundingClientRect();
+  var sx = r.x * ansicht.s + ansicht.tx, sy = r.y * ansicht.s + ansicht.ty, sw = r.w * ansicht.s, sh = r.h * ansicht.s;
+  var bw = el.offsetWidth, bh = el.offsetHeight;
+  var x = clamp(sx + sw / 2 - bw / 2, 6, b.width - bw - 6);
+  var y = sy - bh - 52;
+  if (y < 6) y = sy + sh + 22;
+  if (y + bh > b.height - 6) y = clamp(sy - bh - 52, 6, b.height - bh - 6);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+}
+
+$('#kontext').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-k]'); if (!b) return;
+  var k = b.getAttribute('data-k'), liste = auswahl.map(obj).filter(Boolean), o = liste[0];
+  if (k === 'fuell') { zeigeFuellung(o, b); return; }
+  if (k === 'textedit') { textBearbeiten(o); return; }
+  vorAenderung();
+  if (k === 'opt') {
+    var d = DEV[o.g], i = d.opt.werte.indexOf(o[d.opt.k]);
+    o[d.opt.k] = d.opt.werte[(i + 1) % d.opt.werte.length];
+    geraetNeuZeichnen(o);
+  } else if (k === 'spiegel') { o.f = o.f ? 0 : 1; zeichneObjekt(o); }
+  else if (k === 'dreh90') { o.r = ((o.r + 90 + 180) % 360) - 180; zeichneObjekt(o); }
+  else if (k === 'reset') { o.r = 0; o.s = 1; zeichneObjekt(o); }
+  else if (k === 'leader') {
+    if (o.leader) o.leader = null;
+    else { var t = textMasse(o); o.leader = [r1(o.x + t.w / 2 + 60), r1(o.y + t.h / 2 + 50)]; }
+    zeichneObjekt(o);
+  } else if (k === 'gerade') { o.c = null; zeichneObjekt(o); }
+  else if (k === 'kopie') {
+    var neu = liste.map(function (x) { var c = klon(x); c.id = neueId(); verschiebe(c, x, 30, 30); return c; });
+    objs = objs.concat(neu); auswahl = neu.map(function (c) { return c.id; });
+    zeichneAlles();
+  } else if (k === 'vor' || k === 'zur') {
+    var drin = objs.filter(function (x) { return gewaehlt(x.id); }), rest = objs.filter(function (x) { return !gewaehlt(x.id); });
+    objs = k === 'vor' ? rest.concat(drin) : drin.concat(rest);
+    zeichneAlles();
+  } else if (k === 'weg') {
+    objs = objs.filter(function (x) { return !gewaehlt(x.id); }); auswahl = [];
+    zeichneAlles();
+  }
+  festschreiben();
+  zeichneOverlay();
+});
+
+// ---------- Füllung ----------
+function zeigeFuellung(o, knopf) {
+  var el = $('#fuellung');
+  el.innerHTML = '<label>Füllstand</label><input type="range" min="0" max="100" step="5" id="fuellStand" value="' + Math.round((o.lv || 0) * 100) + '">' +
+    '<label style="margin-top:6px">Inhalt</label><div class="farben">' +
+    FARBEN.map(function (f) {
+      var bg = f.id === 'fest' ? 'repeating-radial-gradient(circle at 3px 3px,#6b5b45 0 1.5px,#cfc4ad 1.6px 5px)' : f.f;
+      return '<div class="farbe' + (o.fc === f.id ? ' an' : '') + '" data-f="' + f.id + '" title="' + esc(f.name) + '" style="background:' + bg + '"></div>';
+    }).join('') + '</div>';
+  var kr = $('#kontext').getBoundingClientRect(), br = $('#buehne').getBoundingClientRect();
+  el.classList.add('sicht');
+  var x = clamp(kr.left - br.left, 6, br.width - 312), y = kr.bottom - br.top + 6;
+  if (y + el.offsetHeight > br.height) y = kr.top - br.top - el.offsetHeight - 6;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  var start = true;
+  $('#fuellStand').addEventListener('input', function () {
+    if (start) { vorAenderung(); start = false; }
+    o.lv = this.value / 100; geraetNeuZeichnen(o);
+  });
+  $('#fuellStand').addEventListener('change', function () { festschreiben(); start = true; });
+  el.querySelectorAll('[data-f]').forEach(function (f) {
+    f.addEventListener('click', function () {
+      vorAenderung();
+      o.fc = f.getAttribute('data-f');
+      if (!o.lv) o.lv = 0.5;
+      geraetNeuZeichnen(o); festschreiben();
+      $('#fuellStand').value = Math.round(o.lv * 100);
+      el.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('an', x === f); });
+    });
+  });
+}
+function versteckeFuellung() { $('#fuellung').classList.remove('sicht'); }
+
+// =====================================================================
+//  Dialoge
+// =====================================================================
+function dialog(html) {
+  $('#dialog').innerHTML = html;
+  $('#schleier').classList.add('sicht');
+}
+function dialogZu() { $('#schleier').classList.remove('sicht'); $('#dialog').innerHTML = ''; }
+$('#schleier').addEventListener('click', function (e) { if (e.target === this) dialogZu(); });
+function klick(sel, fn) { var el = $(sel); if (el) el.addEventListener('click', function (e) { e.preventDefault(); if (!el.disabled) fn(el); }); }
+
+function textBearbeiten(o) {
+  dialog('<h2>Beschriftung</h2><textarea id="tIn">' + esc(o.text) + '</textarea>' +
+    '<p class="hinweis">Zeilenumbruch mit der Eingabetaste.</p>' +
+    '<div class="zeile"><button class="db" id="tAbb">Abbrechen</button><button class="db haupt" id="tOk">Übernehmen</button></div>');
+  var ta = $('#tIn'); setTimeout(function () { ta.focus(); ta.select(); }, 50);
+  klick('#tAbb', dialogZu);
+  klick('#tOk', function () {
+    vorAenderung();
+    o.text = ta.value.replace(/\s+$/, '') || 'Text';
+    zeichneObjekt(o); festschreiben(); zeichneOverlay(); dialogZu();
+  });
+}
+
+// =====================================================================
+//  Ausgabe
+// =====================================================================
+function exportSvg(liste, box, breitePx) {
+  var pre = 'e' + Math.random().toString(36).slice(2, 6);
+  var hoehePx = Math.round(breitePx * box.h / box.w);
+  return { w: breitePx, h: hoehePx, text:
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + breitePx + '" height="' + hoehePx + '" viewBox="' + r1(box.x) + ' ' + r1(box.y) + ' ' + r1(box.w) + ' ' + r1(box.h) + '">' +
+    '<defs>' + defs(pre) + '</defs><rect x="' + (box.x - 10) + '" y="' + (box.y - 10) + '" width="' + (box.w + 20) + '" height="' + (box.h + 20) + '" fill="#fff"/>' +
+    liste.map(function (o) { return objSvg(o, pre).replace(/fill="transparent"/g, 'fill="none"').replace(/stroke="transparent"/g, 'stroke="none"'); }).join('') + '</svg>' };
+}
+function svgZuCanvas(ex) {
+  return new Promise(function (ok, fehl) {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = ex.w; c.height = ex.h;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, ex.w, ex.h);
+      x.drawImage(img, 0, 0, ex.w, ex.h); ok(c);
+    };
+    img.onerror = function () { fehl(new Error('Bild konnte nicht erzeugt werden')); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ex.text);
+  });
+}
+function inhaltsBox(liste) {
+  var r = rahmenVieler(liste); if (!r) return null;
+  var rand = 18;
+  return { x: r.x - rand, y: r.y - rand, w: r.w + 2 * rand, h: r.h + 2 * rand };
+}
+// Breite in Pixeln: etwa 3 Pixel je Blatteinheit, gedeckelt
+function pngBlob(liste) {
+  var box = inhaltsBox(liste); if (!box) return Promise.reject(new Error('Nichts zum Ausgeben'));
+  var bpx = Math.round(clamp(box.w * 2.5, 300, 2800));
+  if (bpx * box.h / box.w > 2800) bpx = Math.round(2800 * box.w / box.h);
+  return svgZuCanvas(exportSvg(liste, box, bpx)).then(function (c) {
+    return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+  });
+}
+function herunterladen(blob, name) {
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 30000);
+}
+function stempel() {
+  var d = new Date(), z = function (n) { return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes());
+}
+
+function inZwischenablage(nurAuswahl) {
+  var liste = nurAuswahl ? auswahl.map(obj).filter(Boolean) : objs.slice();
+  if (!liste.length) { melde('Es ist nichts zum Kopieren da.'); return; }
+  var blobP = pngBlob(liste);
+  var geht = window.ClipboardItem && navigator.clipboard && navigator.clipboard.write;
+  if (!geht) { blobP.then(ersatzAnzeige); return; }
+  // Safari möchte das Versprechen, Chrome 86 den fertigen Blob
+  navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })])
+    .then(fertig)
+    .catch(function () {
+      return blobP.then(function (b) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); })
+        .then(fertig)
+        .catch(function () { blobP.then(ersatzAnzeige); });
+    });
+  function fertig() { dialogZu(); melde('In die Zwischenablage kopiert – im Arbeitsblatt einfügen.'); }
+}
+function ersatzAnzeige(blob) {
+  var url = URL.createObjectURL(blob);
+  dialog('<h2>Bild</h2><p>Die Zwischenablage ist hier nicht erreichbar. Auf dem iPad: Bild lange drücken → „Kopieren“. Sonst als Datei speichern.</p>' +
+    '<img class="vorschau" src="' + url + '" alt="Versuchsaufbau">' +
+    '<div class="zeile"><button class="db" id="eZu">Schließen</button><button class="db haupt" id="eDl">Als PNG speichern</button></div>');
+  klick('#eZu', dialogZu);
+  klick('#eDl', function () { herunterladen(blob, 'Versuchsaufbau_' + stempel() + '.png'); });
+}
+
+// ---------- PDF (ohne externe Bibliothek, wie in der Tafel) ----------
+function dataUrlZuBytes(url) {
+  var bin = atob(url.slice(url.indexOf(',') + 1)), a = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return a;
+}
+function bauePdf(bild, pw, ph, box) {
+  var teile = [], len = 0, off = [];
+  function roh(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xff; return a; }
+  function put(x) { var a = (typeof x === 'string') ? roh(x) : x; teile.push(a); len += a.length; }
+  function obj_(n, dict, stream) { off[n] = len; put(n + ' 0 obj\n' + dict + '\n'); if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); } put('endobj\n'); }
+  function f(v) { return (Math.round(v * 100) / 100).toString(); }
+  var inhalt = 'q ' + f(box.w) + ' 0 0 ' + f(box.h) + ' ' + f(box.x) + ' ' + f(box.y) + ' cm /Im0 Do Q';
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj_(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj_(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj_(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(pw) + ' ' + f(ph) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  obj_(4, '<< /Type /XObject /Subtype /Image /Width ' + bild.w + ' /Height ' + bild.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bild.data.length + ' >>', bild.data);
+  obj_(5, '<< /Length ' + inhalt.length + ' >>', inhalt);
+  var xref = len, zeilen = '';
+  for (var i = 1; i <= 5; i++) zeilen += ('0000000000' + off[i]).slice(-10) + ' 00000 n \n';
+  put('xref\n0 6\n0000000000 65535 f \n' + zeilen);
+  put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(teile, { type: 'application/pdf' });
+}
+function alsPdf(nurInhalt) {
+  if (!objs.length) { melde('Die Fläche ist leer.'); return; }
+  var box = nurInhalt ? inhaltsBox(objs) : { x: 0, y: 0, w: BLATT_W, h: BLATT_H };
+  var quer = box.w >= box.h;
+  var pw = quer ? 841.89 : 595.28, ph = quer ? 595.28 : 841.89, rand = 28;
+  var k = Math.min((pw - 2 * rand) / box.w, (ph - 2 * rand) / box.h);
+  var iw = box.w * k, ih = box.h * k;
+  var bpx = Math.round(clamp(box.w * 2.2, 600, 3000));
+  svgZuCanvas(exportSvg(objs, box, bpx)).then(function (c) {
+    var bild = { w: c.width, h: c.height, data: dataUrlZuBytes(c.toDataURL('image/jpeg', 0.92)) };
+    herunterladen(bauePdf(bild, pw, ph, { w: iw, h: ih, x: (pw - iw) / 2, y: (ph - ih) / 2 }), 'Versuchsaufbau_' + stempel() + '.pdf');
+    dialogZu();
+  }).catch(function (e) { melde(e.message); });
+}
+
+function dateiSpeichern() {
+  herunterladen(new Blob([zustand()], { type: 'application/json' }), 'Versuchsaufbau_' + stempel() + '.versuch.json');
+  dialogZu();
+}
+function dateiOeffnen() {
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try { var d = JSON.parse(rd.result); if (!d.objs) throw new Error(); vorAenderung(); laden(d); auswahl = []; zeichneAlles(); festschreiben(); dialogZu(); melde('Aufbau geladen.'); }
+      catch (e) { melde('Die Datei ist kein Versuchsaufbau.'); }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+klick('#exportBtn', function () {
+  var hatAuswahl = auswahl.length > 0, leer = !objs.length;
+  dialog('<h2>Ausgabe</h2><div class="menue">' +
+    '<button class="db haupt" id="mAll"' + (leer ? ' disabled' : '') + '>Alles in die Zwischenablage</button>' +
+    '<button class="db" id="mSel"' + (hatAuswahl ? '' : ' disabled') + '>Auswahl in die Zwischenablage</button>' +
+    '<button class="db" id="mPng"' + (leer ? ' disabled' : '') + '>Als Bild speichern (PNG)</button>' +
+    '<button class="db" id="mPdf"' + (leer ? ' disabled' : '') + '>PDF – ganze Arbeitsfläche</button>' +
+    '<button class="db" id="mPdf2"' + (leer ? ' disabled' : '') + '>PDF – nur der Aufbau, seitenfüllend</button>' +
+    '<hr style="border:0;border-top:1px solid #e3e6ee;margin:10px 0">' +
+    '<button class="db" id="mSave"' + (leer ? ' disabled' : '') + '>Aufbau als Datei speichern</button>' +
+    '<button class="db" id="mOpen">Aufbau-Datei öffnen</button>' +
+    '<button class="db warn" id="mNeu"' + (leer ? ' disabled' : '') + '>Neue leere Fläche</button>' +
+    '</div><p class="hinweis">Der Aufbau wird auf diesem Gerät automatisch gesichert.</p>' +
+    '<div class="zeile"><button class="db" id="mZu">Schließen</button></div>');
+  klick('#mAll', function () { inZwischenablage(false); });
+  klick('#mSel', function () { inZwischenablage(true); });
+  klick('#mPng', function () { pngBlob(objs).then(function (b) { herunterladen(b, 'Versuchsaufbau_' + stempel() + '.png'); dialogZu(); }); });
+  klick('#mPdf', function () { alsPdf(false); });
+  klick('#mPdf2', function () { alsPdf(true); });
+  klick('#mSave', dateiSpeichern);
+  klick('#mOpen', dateiOeffnen);
+  klick('#mNeu', function () { vorAenderung(); objs = []; auswahl = []; zeichneAlles(); festschreiben(); dialogZu(); melde('Fläche geleert – „Rückgängig“ holt alles zurück.'); });
+  klick('#mZu', dialogZu);
+});
+
+// =====================================================================
+//  Abgleich Board ↔ iPad (über die Sitzungen der Tafel, nicht live)
+//  grün  = dieses Gerät hat neuere Änderungen → „Senden“
+//  rot   = das andere Gerät ist neuer        → „Holen“
+//  grau  = beide gleich
+// =====================================================================
+var sync = null;
+function syncSpeichern() { try { sync ? localStorage.setItem(SYNC_KEY, JSON.stringify(sync)) : localStorage.removeItem(SYNC_KEY); } catch (e) {} }
+function syncLaden() { try { sync = JSON.parse(localStorage.getItem(SYNC_KEY)) || null; } catch (e) { sync = null; } }
+
+function rpc(fn, args) {
+  return fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args)
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      var d = t ? JSON.parse(t) : null;
+      if (!r.ok) throw new Error((d && (d.message || d.hint)) || ('Fehler ' + r.status));
+      return d;
+    });
+  });
+}
+function senden(ereignisse) {
+  if (!sync) return Promise.resolve();
+  return rpc('sitzung_senden', { p_code: sync.code, p_geraet: sync.geraet, p_ereignisse: ereignisse })
+    .then(function () { sync.fehler = 0; syncAnzeige(); })
+    .catch(function (e) { sync.fehler = (sync.fehler || 0) + 1; sync.meldung = e.message; syncAnzeige(); throw e; });
+}
+function syncLokalGeaendert() {
+  if (!sync || sync.ichNeuer) return;
+  sync.ichNeuer = true; syncSpeichern(); syncAnzeige();
+  senden([{ art: 'meta', daten: { neuer: true } }]).catch(function () {});
+}
+function pushen(still) {
+  if (!sync) return;
+  var stand = JSON.parse(zustand());
+  senden([{ art: 'stand', daten: { doc: stand } }]).then(function () {
+    sync.ichNeuer = false; sync.andererNeuer = false; sync.wartend = null;
+    syncSpeichern(); syncAnzeige();
+    if (!still) melde('Gesendet – das andere Gerät übernimmt den Stand.');
+  }).catch(function (e) { melde('Senden fehlgeschlagen: ' + e.message); });
+}
+function standUebernehmen(doc, hinweis) {
+  vorAenderung();
+  laden(doc); auswahl = [];
+  zeichneAlles();
+  festschreiben(true);
+  sync.ichNeuer = false; sync.andererNeuer = false; sync.wartend = null;
+  syncSpeichern(); syncAnzeige();
+  if (hinweis) melde('Stand vom anderen Gerät übernommen. „Rückgängig“ stellt den alten wieder her.', 4000);
+}
+function holen() {
+  if (!sync) return;
+  if (sync.wartend) { standUebernehmen(sync.wartend, true); senden([{ art: 'meta', daten: { neuer: false } }]).catch(function () {}); return; }
+  senden([{ art: 'anfrage', daten: {} }]).then(function () { melde('Anfrage gesendet – das andere Gerät schickt seinen Stand.'); }).catch(function () {});
+  planeTakt(800);
+}
+function ereignis(e) {
+  var d = e.daten || {};
+  if (e.art === 'start' || e.art === 'stand') {
+    if (!d.doc) return;
+    if (sync.ichNeuer) { sync.wartend = d.doc; sync.andererNeuer = true; }
+    else standUebernehmen(d.doc, true);
+  } else if (e.art === 'meta') {
+    sync.andererNeuer = !!d.neuer;
+  } else if (e.art === 'anfrage') {
+    pushen(true);
+    melde('Das andere Gerät hat den Stand angefordert – gesendet.');
+  }
+}
+
+var taktId = 0;
+function planeTakt(ms) {
+  clearTimeout(taktId);
+  if (!sync) return;
+  taktId = setTimeout(takt, ms || (document.hidden ? 20000 : 3000));
+}
+function takt() {
+  if (!sync) return;
+  if (document.hidden) { planeTakt(); return; }
+  var merk = sync;
+  rpc('sitzung_holen', { p_code: sync.code, p_ab: sync.letzteNr || 0 }).then(function (res) {
+    if (sync !== merk) return;
+    var evs = (res && res.ereignisse) || [];
+    evs.forEach(function (e) {
+      if (e.nr > (sync.letzteNr || 0)) sync.letzteNr = e.nr;
+      if (e.geraet === sync.geraet) return;
+      ereignis(e);
+    });
+    sync.fehler = 0; syncSpeichern(); syncAnzeige(); planeTakt();
+  }).catch(function (e) {
+    if (sync !== merk) return;
+    sync.fehler = (sync.fehler || 0) + 1; sync.meldung = e.message; syncAnzeige(); planeTakt(8000);
+  });
+}
+document.addEventListener('visibilitychange', function () { if (sync && !document.hidden) planeTakt(100); });
+
+function syncAnzeige() {
+  var b = $('#syncBtn'), t = $('#syncTxt');
+  b.classList.remove('grau', 'gruen', 'rot');
+  if (!sync) { t.textContent = 'Koppeln'; b.title = 'Board und iPad koppeln'; return; }
+  if (sync.ichNeuer) { b.classList.add('gruen'); t.textContent = 'Senden'; b.title = 'Dieses Gerät ist neuer – an das andere Gerät senden'; }
+  else if (sync.andererNeuer || sync.wartend) { b.classList.add('rot'); t.textContent = 'Holen'; b.title = 'Das andere Gerät ist neuer – Stand holen'; }
+  else { b.classList.add('grau'); t.textContent = 'Gleich'; b.title = 'Beide Geräte haben denselben Stand'; }
+  if (sync.fehler > 1) t.textContent += ' ⚠';
+}
+
+klick('#syncBtn', function () {
+  if (!sync) { koppelDialog(); return; }
+  if (sync.ichNeuer) { pushen(); return; }
+  if (sync.andererNeuer || sync.wartend) { holen(); return; }
+  koppelDialog();
+});
+// langes Drücken öffnet immer den Dialog
+(function () {
+  var t = 0;
+  $('#syncBtn').addEventListener('pointerdown', function () { t = setTimeout(function () { t = -1; koppelDialog(); }, 650); });
+  $('#syncBtn').addEventListener('pointerup', function () { if (t > 0) clearTimeout(t); });
+  $('#syncBtn').addEventListener('click', function (e) { if (t === -1) { e.stopImmediatePropagation(); t = 0; } }, true);
+})();
+
+function koppelDialog() {
+  if (sync) {
+    dialog('<h2>Abgleich</h2><p>Dieses Gerät ist gekoppelt. Code:</p><div class="grosscode">' + esc(sync.code) + '</div>' +
+      '<ul><li><b style="color:#1f8a3b">Grün „Senden“</b>: hier wurde zuletzt geändert.</li>' +
+      '<li><b style="color:#d0261d">Rot „Holen“</b>: das andere Gerät ist neuer.</li>' +
+      '<li><b style="color:#6b7280">Grau „Gleich“</b>: beide stimmen überein.</li></ul>' +
+      (sync.fehler > 1 ? '<p class="fehler">Keine Verbindung: ' + esc(sync.meldung || '') + '</p>' : '') +
+      '<div class="zeile"><button class="db" id="kSend">Jetzt senden</button><button class="db" id="kHol">Jetzt holen</button></div>' +
+      '<div class="zeile"><button class="db warn" id="kAus">Entkoppeln</button><button class="db haupt" id="kZu">Schließen</button></div>');
+    klick('#kSend', function () { pushen(); dialogZu(); });
+    klick('#kHol', function () { holen(); dialogZu(); });
+    klick('#kAus', function () { clearTimeout(taktId); sync = null; syncSpeichern(); syncAnzeige(); dialogZu(); melde('Entkoppelt.'); });
+    klick('#kZu', dialogZu);
+    return;
+  }
+  dialog('<h2>Board und iPad koppeln</h2><p>Einmal koppeln, danach zeigt der Knopf, welches Gerät den neueren Stand hat. Übertragen wird erst auf Knopfdruck.</p>' +
+    '<div class="zeile"><button class="db haupt" id="kNeu">Code erzeugen (dieses Gerät)</button></div>' +
+    '<p class="hinweis" style="margin-top:16px">Oder Code vom anderen Gerät eingeben:</p>' +
+    '<input id="kCode" class="code" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">' +
+    '<div class="zeile"><button class="db" id="kAbb">Abbrechen</button><button class="db haupt" id="kBei">Koppeln</button></div><p class="fehler" id="kFehler"></p>');
+  klick('#kAbb', dialogZu);
+  klick('#kNeu', function (b) {
+    b.disabled = true; $('#kFehler').textContent = '';
+    var g = neueId();
+    rpc('sitzung_starten', { p_geraet: g, p_anfang: { doc: JSON.parse(zustand()) } }).then(function (code) {
+      sync = { code: code, geraet: g, letzteNr: 0, ichNeuer: false, andererNeuer: false, wartend: null };
+      // das eigene Startereignis überspringen
+      return rpc('sitzung_holen', { p_code: code, p_ab: 0 }).then(function (res) {
+        ((res && res.ereignisse) || []).forEach(function (e) { if (e.nr > sync.letzteNr) sync.letzteNr = e.nr; });
+      });
+    }).then(function () {
+      syncSpeichern(); syncAnzeige(); planeTakt();
+      dialog('<h2>Code</h2><p>Am anderen Gerät „Koppeln“ wählen und diesen Code eingeben:</p><div class="grosscode">' + esc(sync.code) + '</div>' +
+        '<div class="zeile"><button class="db haupt" id="kOk">Fertig</button></div>');
+      klick('#kOk', dialogZu);
+    }).catch(function (e) { b.disabled = false; $('#kFehler').textContent = 'Fehlgeschlagen: ' + e.message; });
+  });
+  klick('#kBei', function (b) {
+    var code = ($('#kCode').value || '').trim().toUpperCase();
+    if (code.length < 4) { $('#kFehler').textContent = 'Bitte den Code eingeben.'; return; }
+    b.disabled = true;
+    rpc('sitzung_beitreten', { p_code: code }).then(function (res) {
+      var g = neueId(), evs = (res && res.ereignisse) || [], hoechste = 0, doc = null, andererNeuer = false;
+      evs.forEach(function (e) {
+        if (e.nr > hoechste) hoechste = e.nr;
+        if ((e.art === 'start' || e.art === 'stand') && e.daten && e.daten.doc) { doc = e.daten.doc; andererNeuer = false; }
+        if (e.art === 'meta') andererNeuer = !!(e.daten && e.daten.neuer);
+      });
+      sync = { code: res.code || code, geraet: g, letzteNr: hoechste, ichNeuer: false, andererNeuer: andererNeuer, wartend: null };
+      syncSpeichern(); planeTakt();
+      var dort = doc && doc.objs && doc.objs.length;
+      if (!dort) { syncAnzeige(); dialogZu(); melde('Gekoppelt.'); return; }
+      if (!objs.length) { standUebernehmen(doc, false); dialogZu(); melde('Gekoppelt – Aufbau vom anderen Gerät übernommen.'); return; }
+      dialog('<h2>Gekoppelt</h2><p>Auf beiden Geräten liegt ein Aufbau. Welcher soll gelten?</p>' +
+        '<div class="zeile"><button class="db" id="kEigen">Diesen behalten</button><button class="db haupt" id="kFremd">Den vom anderen Gerät</button></div>');
+      klick('#kFremd', function () { standUebernehmen(doc, false); dialogZu(); });
+      klick('#kEigen', function () { sync.ichNeuer = true; sync.wartend = null; syncSpeichern(); syncAnzeige(); dialogZu(); });
+    }).catch(function (e) { b.disabled = false; $('#kFehler').textContent = 'Fehlgeschlagen: ' + e.message; });
+  });
+}
+
+// =====================================================================
+//  Hilfe
+// =====================================================================
+klick('#hilfeBtn', function () {
+  dialog('<h2>So geht’s</h2><ul>' +
+    '<li><b>Gerät einfügen:</b> in der Liste antippen oder auf die Fläche ziehen.</li>' +
+    '<li><b>Einrasten:</b> Geräte rasten an passenden Stellen ein, ein grüner Kreis zeigt es an – z. B. Klemme an der Stativstange, Kolbenhals in der Klemme, Stopfen auf der Öffnung, Becherglas auf dem Drahtnetz, Schlauchende an der Olive.</li>' +
+    '<li><b>Drehen / Größe:</b> blauer Griff dreht in 15°-Schritten, grüner Griff ändert die Größe.</li>' +
+    '<li><b>Füllung, Flamme, Filter:</b> über die Leiste am gewählten Gerät.</li>' +
+    '<li><b>Mehrere wählen:</b> auf freier Fläche einen Rahmen aufziehen.</li>' +
+    '<li><b>Ansicht:</b> mit zwei Fingern verschieben und zoomen.</li>' +
+    '<li><b>Schlauch/Kabel:</b> Enden ziehen; orangefarbener Punkt formt den Bogen.</li>' +
+    '<li><b>Beschriftung:</b> doppelt antippen zum Ändern, „Hinweislinie“ zeigt auf ein Gerät.</li>' +
+    '<li><b>Ausgabe:</b> Zwischenablage, PNG oder PDF fürs Arbeitsblatt.</li></ul>' +
+    '<div class="zeile"><button class="db haupt" id="hZu">Schließen</button></div>');
+  klick('#hZu', dialogZu);
+});
+
+// =====================================================================
+//  Knöpfe und Start
+// =====================================================================
+klick('#undoBtn', rueckgaengig);
+klick('#redoBtn', wiederholen);
+klick('#zoomEin', function () { zoomUm(1.25); });
+klick('#zoomAus', function () { zoomUm(1 / 1.25); });
+klick('#zoomFit', einpassen);
+klick('#rasterBtn', function (b) { raster = !raster; b.classList.toggle('an', raster); $('#rasterFl').style.display = raster ? '' : 'none'; });
+klick('#bibBtn', function (b) {
+  var zu = $('#bib').classList.toggle('zu'); b.classList.toggle('an', !zu);
+  setTimeout(function () { zeichneOverlay(); }, 220);
+});
+document.addEventListener('keydown', function (e) {
+  if ($('#schleier').classList.contains('sicht')) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && auswahl.length) {
+    e.preventDefault(); vorAenderung(); objs = objs.filter(function (x) { return !gewaehlt(x.id); }); auswahl = []; zeichneAlles(); festschreiben();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? wiederholen() : rueckgaengig(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); wiederholen(); }
+});
+window.addEventListener('resize', function () { einpassen(); });
+
+try { var alt = localStorage.getItem(SPEICHER_KEY); if (alt) laden(alt); } catch (e) {}
+letzterStand = zustand();
+bibAufbauen();
+zeichneAlles();
+einpassen();
+syncLaden(); syncAnzeige(); if (sync) planeTakt(500);
+
+// Für Tests von außen erreichbar
+window.__va = { get objs() { return objs; }, DEV: DEV, exportSvg: exportSvg, inhaltsBox: inhaltsBox };
+})();
+</script>
+</body>
+</html>

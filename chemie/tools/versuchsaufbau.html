@@ -17,7 +17,7 @@
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
          color: var(--tinte); background: var(--bg); -webkit-user-select: none; user-select: none;
          -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
-  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
 
   /* ---------- Kopfleiste ---------- */
   #kopf { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: #fff; flex-wrap: nowrap; }
@@ -41,22 +41,35 @@
 
   /* ---------- Hauptbereich ---------- */
   #haupt { flex: 1 1 auto; display: flex; min-height: 0; }
-  #bib { flex: 0 0 280px; width: 280px; background: #f4f5f9; display: flex; flex-direction: column; min-height: 0;
-         border-right: 1px solid #c9cde0; transition: margin-left .18s; }
-  #bib.zu { margin-left: -280px; }
+  /* Breite wächst mit dem Bildschirm, bleibt aber in vernünftigen Grenzen */
+  #bib { flex: 0 0 auto; width: 26vw; min-width: 230px; max-width: 360px; background: #f4f5f9; display: flex; flex-direction: column;
+         min-height: 0; height: 100%; border-right: 1px solid #c9cde0; }
+  #bib.zu { display: none; }
+  #haupt > main { min-width: 0; }
   #bibKopf { padding: 10px; border-bottom: 1px solid var(--linie); background: #fff; }
   #bibSuche { width: 100%; height: 42px; border: 1px solid #cfd3df; border-radius: 10px; padding: 0 12px; font-size: 16px; font-family: inherit; -webkit-user-select: text; user-select: text; }
   #bibListe { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 8px 40px; touch-action: pan-y; }
-  .kat { margin: 10px 2px 6px; font-size: 13px; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .04em; }
-  .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gruppe-bib { margin: 6px 0; background: #fff; border: 1px solid var(--linie); border-radius: 12px; }
+  .kat { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 12px; border: 0; background: none;
+         font-family: inherit; font-size: 15px; font-weight: 700; color: var(--indigo); text-align: left; cursor: pointer; }
+  .kat .anz { font-weight: 600; font-size: 12px; color: var(--leise); background: var(--chip); border-radius: 10px; padding: 1px 8px; }
+  .kat .pfeil { margin-left: auto; width: 20px; height: 20px; transition: transform .15s; fill: none; stroke: currentColor; stroke-width: 2.4;
+                stroke-linecap: round; stroke-linejoin: round; }
+  .gruppe-bib.offen .kat .pfeil { transform: rotate(180deg); }
+  .gruppe-bib .kacheln { display: none; }
+  .gruppe-bib.offen .kacheln { display: grid; }
+  .kacheln { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; padding: 0 8px 8px; }
+  #bibAlle { display: flex; gap: 6px; margin-top: 8px; }
+  #bibAlle button { flex: 1; min-height: 36px; border: 0; border-radius: 8px; background: var(--chip); font-family: inherit; font-size: 13px;
+                    font-weight: 600; color: var(--tinte); cursor: pointer; }
   .kachel { background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 4px 2px 3px; text-align: center; cursor: grab;
             touch-action: pan-y; }
   .kachel:active { background: var(--badge); }
-  .kachel svg { width: 100%; height: 62px; display: block; pointer-events: none; }
-  .kachel span { display: block; font-size: 11.5px; line-height: 1.15; min-height: 27px; color: #374151; pointer-events: none; padding: 0 2px; }
+  .kachel svg { width: 100%; height: 64px; display: block; pointer-events: none; }
+  .kachel span { display: block; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; font-size: 11.5px; line-height: 1.15; min-height: 27px; color: #374151; pointer-events: none; padding: 0 2px; }
 
   #buehne { flex: 1 1 auto; position: relative; overflow: hidden; background: #d4d8e4; }
-  #zeichnung { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  #zeichnung { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 
   /* ---------- Kontextleiste ---------- */
   #kontext { position: absolute; display: none; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,20,60,.28);
@@ -77,7 +90,7 @@
   .farbe.an { border: 3px solid var(--navy); box-shadow: 0 0 0 2px #fff inset; }
 
   /* ---------- Dialog ---------- */
-  #schleier { position: fixed; inset: 0; background: rgba(10,14,40,.45); display: none; align-items: center; justify-content: center; z-index: 20; }
+  #schleier { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(10,14,40,.45); display: none; align-items: center; justify-content: center; z-index: 20; }
   #schleier.sicht { display: flex; }
   #dialog { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(480px, 94vw); max-height: 90vh; overflow-y: auto;
             box-shadow: 0 10px 40px rgba(0,0,0,.3); }
@@ -140,7 +153,8 @@
 
   <div id="haupt">
     <aside id="bib">
-      <div id="bibKopf"><input id="bibSuche" type="search" placeholder="Gerät suchen …" autocomplete="off"></div>
+      <div id="bibKopf"><input id="bibSuche" type="search" placeholder="Gerät suchen …" autocomplete="off">
+        <div id="bibAlle"><button id="alleAuf">Alle aufklappen</button><button id="alleZu">Alle zuklappen</button></div></div>
       <div id="bibListe"></div>
     </aside>
     <main id="buehne">
@@ -863,28 +877,51 @@ function vorschauSvg(d) {
   var rand = 6, vb = (-rand) + ' ' + (-rand) + ' ' + (d.w + 2 * rand) + ' ' + (d.h + 2 * rand);
   return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid meet">' + geraetSvg(o, 'v' + d.id, true) + '</svg>';
 }
+var BIB_KEY = 'versuchsaufbau-bib-v1';
+var offen = (function () { try { return JSON.parse(localStorage.getItem(BIB_KEY)) || ['Gefäße']; } catch (e) { return ['Gefäße']; } })();
+function offenSpeichern() { try { localStorage.setItem(BIB_KEY, JSON.stringify(offen)); } catch (e) {} }
+var PFEIL = '<svg class="pfeil" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
 function bibAufbauen() {
   var such = ($('#bibSuche').value || '').trim().toLowerCase(), html = '';
   KATEGORIEN.forEach(function (k) {
-    var liste;
+    var kacheln;
     if (k === 'Zeichnen') {
-      liste = ZEICHEN.filter(function (z) { return !such || z.name.toLowerCase().indexOf(such) >= 0; });
-      if (!liste.length) return;
-      html += '<div class="kat">' + esc(k) + '</div><div class="kacheln">' + liste.map(function (z) {
+      kacheln = ZEICHEN.filter(function (z) { return !such || z.name.toLowerCase().indexOf(such) >= 0; }).map(function (z) {
         return '<div class="kachel" data-neu="' + z.id + '"><svg viewBox="0 0 100 80">' + z.vor + '</svg><span>' + esc(z.name) + '</span></div>';
-      }).join('') + '</div>';
-      return;
+      });
+    } else {
+      kacheln = GERAETE.filter(function (d) {
+        return d.kat === k && (!such || (d.name + ' ' + d.such).toLowerCase().indexOf(such) >= 0);
+      }).map(function (d) {
+        return '<div class="kachel" data-neu="' + d.id + '">' + vorschauSvg(d) + '<span>' + esc(d.name) + '</span></div>';
+      });
     }
-    liste = GERAETE.filter(function (d) {
-      return d.kat === k && (!such || (d.name + ' ' + d.such).toLowerCase().indexOf(such) >= 0);
-    });
-    if (!liste.length) return;
-    html += '<div class="kat">' + esc(k) + '</div><div class="kacheln">' + liste.map(function (d) {
-      return '<div class="kachel" data-neu="' + d.id + '">' + vorschauSvg(d) + '<span>' + esc(d.name) + '</span></div>';
-    }).join('') + '</div>';
+    if (!kacheln.length) return;
+    // bei einer Suche sind alle Treffergruppen offen
+    var auf = such || offen.indexOf(k) >= 0;
+    html += '<div class="gruppe-bib' + (auf ? ' offen' : '') + '" data-kat="' + esc(k) + '">' +
+      '<button class="kat">' + esc(k) + '<span class="anz">' + kacheln.length + '</span>' + PFEIL + '</button>' +
+      '<div class="kacheln">' + kacheln.join('') + '</div></div>';
   });
   $('#bibListe').innerHTML = html || '<p class="hinweis" style="padding:10px">Nichts gefunden.</p>';
 }
+$('#bibListe').addEventListener('click', function (e) {
+  var kopf = e.target.closest('.kat'); if (!kopf) return;
+  var gr = kopf.parentNode, k = gr.getAttribute('data-kat');
+  var auf = gr.classList.toggle('offen');
+  if (($('#bibSuche').value || '').trim()) return;     // Suche ändert die gemerkten Gruppen nicht
+  offen = offen.filter(function (x) { return x !== k; });
+  if (auf) offen.push(k);
+  offenSpeichern();
+  if (auf) setTimeout(function () { gr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30);
+});
+function alleGruppen(auf) {
+  offen = auf ? KATEGORIEN.slice() : [];
+  offenSpeichern();
+  Array.prototype.forEach.call(document.querySelectorAll('.gruppe-bib'), function (g) { g.classList.toggle('offen', auf); });
+}
+$('#alleAuf').addEventListener('click', function () { alleGruppen(true); });
+$('#alleZu').addEventListener('click', function () { alleGruppen(false); });
 $('#bibSuche').addEventListener('input', bibAufbauen);
 
 function erzeugen(art, x, y) {
@@ -1660,7 +1697,7 @@ klick('#zoomFit', einpassen);
 klick('#rasterBtn', function (b) { raster = !raster; b.classList.toggle('an', raster); $('#rasterFl').style.display = raster ? '' : 'none'; });
 klick('#bibBtn', function (b) {
   var zu = $('#bib').classList.toggle('zu'); b.classList.toggle('an', !zu);
-  setTimeout(function () { zeichneOverlay(); }, 220);
+  setTimeout(groesseGeaendert, 30);
 });
 document.addEventListener('keydown', function (e) {
   if ($('#schleier').classList.contains('sicht')) return;
@@ -1669,7 +1706,15 @@ document.addEventListener('keydown', function (e) {
   } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? wiederholen() : rueckgaengig(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); wiederholen(); }
 });
-window.addEventListener('resize', function () { einpassen(); });
+var letzteGroesse = '';
+function groesseGeaendert() {
+  var r = $('#buehne').getBoundingClientRect(), g = Math.round(r.width) + 'x' + Math.round(r.height);
+  if (g === letzteGroesse || r.width < 50) return;
+  letzteGroesse = g; einpassen();
+}
+if (window.ResizeObserver) new ResizeObserver(groesseGeaendert).observe($('#buehne'));
+window.addEventListener('resize', function () { setTimeout(groesseGeaendert, 60); });
+window.addEventListener('orientationchange', function () { setTimeout(groesseGeaendert, 300); });
 
 try { var alt = localStorage.getItem(SPEICHER_KEY); if (alt) laden(alt); } catch (e) {}
 letzterStand = zustand();

@@ -80,6 +80,23 @@
   .ktb.an { background: var(--navy); color: #fff; }
   .ktb.warn { color: var(--rot); }
   .ktb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  /* ---------- rundes Zeichenwerkzeug ---------- */
+  #wzKnopf { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 5px solid #1f2430;
+             box-shadow: 0 4px 14px rgba(15,20,60,.35); display: flex; align-items: center; justify-content: center; z-index: 7;
+             touch-action: none; cursor: pointer; }
+  #wzKnopf svg, .wzi svg { width: 28px; height: 28px; fill: none; stroke: #1f2430; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #wzRing { position: absolute; width: 0; height: 0; z-index: 8; display: none; }
+  #wzRing.sicht { display: block; }
+  #wzRing .scheibe { position: absolute; border-radius: 50%; background: rgba(255,255,255,.93); box-shadow: 0 6px 24px rgba(15,20,60,.35); }
+  .wzi { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; border: 2px solid #d5d9e4; background: #fff;
+         display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .wzi.an { border: 3px solid #2f62d8; background: #e6ecfb; }
+  .wzi.farbe { border: 3px solid #fff; box-shadow: 0 0 0 2px #c9cdd7; }
+  .wzi.farbe.an { box-shadow: 0 0 0 3px #2f62d8; }
+  .wzi .dot { border-radius: 50%; background: #1f2430; pointer-events: none; }
+  .wzi.mitte { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: #1f2430; border-color: #1f2430; }
+  .wzi.mitte svg { stroke: #fff; }
+  #wzFarbe { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
   #fuellung { position: absolute; display: none; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,20,60,.28);
               padding: 10px 12px; z-index: 6; width: 300px; }
   #fuellung.sicht { display: block; }
@@ -170,6 +187,9 @@
       </svg>
       <div id="kontext"></div>
       <div id="fuellung"></div>
+      <div id="wzKnopf" title="Zeichenwerkzeug"></div>
+      <div id="wzRing"></div>
+      <input type="color" id="wzFarbe" value="#1f8a3b">
     </main>
   </div>
 </div>
@@ -631,6 +651,10 @@ function rahmen(o) {
     pts = [lokalZuWelt(m, 0, 0), lokalZuWelt(m, d.w, 0), lokalZuWelt(m, d.w, d.h), lokalZuWelt(m, 0, d.h)];
   } else if (o.typ === 'linie') {
     pts = linienPunkte(o);
+  } else if (o.typ === 'strich') {
+    var x1s = Infinity, y1s = Infinity, x2s = -Infinity, y2s = -Infinity, hb = o.b / 2;
+    o.pts.forEach(function (p) { x1s = Math.min(x1s, p[0]); y1s = Math.min(y1s, p[1]); x2s = Math.max(x2s, p[0]); y2s = Math.max(y2s, p[1]); });
+    pts = [[x1s - hb, y1s - hb], [x2s + hb, y2s + hb]];
   } else {
     var t = textMasse(o);
     pts = [[t.x, t.y], [t.x + t.w, t.y + t.h]];
@@ -732,7 +756,26 @@ function textSvg(o) {
   s += '</text>';
   return '<g data-id="' + o.id + '">' + s + '</g>';
 }
+function strichPfad(pts) {
+  if (pts.length === 1) return 'M' + pts[0][0] + ' ' + pts[0][1] + ' l0.01 0';
+  if (pts.length < 3) return 'M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L');
+  // geglättet über die Mittelpunkte
+  var d = 'M' + pts[0][0] + ' ' + pts[0][1];
+  for (var i = 1; i < pts.length - 1; i++) {
+    var mx = r1((pts[i][0] + pts[i + 1][0]) / 2), my = r1((pts[i][1] + pts[i + 1][1]) / 2);
+    d += ' Q' + pts[i][0] + ' ' + pts[i][1] + ' ' + mx + ' ' + my;
+  }
+  var l = pts[pts.length - 1];
+  return d + ' L' + l[0] + ' ' + l[1];
+}
+function strichSvg(o) {
+  var d = strichPfad(o.pts);
+  return '<g data-id="' + o.id + '"><path d="' + d + '" fill="none" stroke="transparent" stroke-width="' + Math.max(o.b, 22) + '" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + o.farbe + '" stroke-width="' + o.b + '" stroke-linecap="round" stroke-linejoin="round"' +
+    (o.art === 'marker' ? ' stroke-opacity="0.4"' : '') + '/></g>';
+}
 function objSvg(o, pre) {
+  if (o.typ === 'strich') return strichSvg(o);
   if (o.typ === 'geraet') return geraetSvg(o, pre);
   if (o.typ === 'linie') return linieSvg(o, pre);
   return textSvg(o);
@@ -765,11 +808,12 @@ function zeichneOverlay() {
       var m = matrixVon(o), d = DEV[o.g];
       var pts = [lokalZuWelt(m, 0, 0), lokalZuWelt(m, d.w, 0), lokalZuWelt(m, d.w, d.h), lokalZuWelt(m, 0, d.h)];
       s += '<polygon points="' + pts.map(function (p) { return r1(p[0]) + ',' + r1(p[1]); }).join(' ') + '" fill="none" stroke="#2f62d8" stroke-width="' + sw + '" stroke-dasharray="' + (6 / ansicht.s) + ' ' + (4 / ansicht.s) + '" pointer-events="none"/>';
-    } else if (o.typ === 'text') {
-      var t = textMasse(o);
+    } else if (o.typ === 'text' || o.typ === 'strich') {
+      var t = o.typ === 'text' ? textMasse(o) : rahmen(o);
       s += '<rect x="' + r1(t.x - 4) + '" y="' + r1(t.y - 2) + '" width="' + r1(t.w + 8) + '" height="' + r1(t.h + 4) + '" fill="none" stroke="#2f62d8" stroke-width="' + sw + '" stroke-dasharray="' + (6 / ansicht.s) + ' ' + (4 / ansicht.s) + '" pointer-events="none"/>';
     }
   });
+  if (radierMarke) s += '<circle cx="' + r1(radierMarke[0]) + '" cy="' + r1(radierMarke[1]) + '" r="' + r1(radierMarke[2]) + '" fill="rgba(255,255,255,.5)" stroke="#6b7280" stroke-width="' + sw + '" pointer-events="none"/>';
   if (auswahl.length === 1) {
     var o = obj(auswahl[0]);
     if (o && o.typ === 'geraet') {
@@ -959,7 +1003,9 @@ function bandRahmen() {
 svg.addEventListener('pointerdown', function (e) {
   e.preventDefault();
   zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  versteckeFuellung();
+  versteckeFuellung(); ringZu();
+  // zweiter Finger während eines frischen Strichs: das war eine Zoom-Geste
+  if (zeiger.size === 2 && geste && (geste.art === 'zeichnen' || geste.art === 'radieren')) zeichnenAbbrechen();
   if (zeiger.size === 2) {
     // zweiter Finger: Ansicht verschieben/zoomen, sofern nicht gerade ein Objekt gezogen wird
     if (!geste || geste.art === 'band' || geste.art === 'leer') {
@@ -971,6 +1017,7 @@ svg.addEventListener('pointerdown', function (e) {
     return;
   }
   if (zeiger.size > 2 || geste) return;
+  if (modus !== 'auswahl') { zeichnenStart(e); return; }
   var w = zuWelt(e.clientX, e.clientY);
   var griff = e.target.closest ? e.target.closest('[data-h]') : null;
   if (griff && auswahl.length === 1) { griffStart(griff.getAttribute('data-h'), w, e.pointerId); return; }
@@ -1012,6 +1059,7 @@ window.addEventListener('pointermove', function (e) {
     return;
   }
   if (e.pointerId !== geste.pid) return;
+  if (geste.art === 'zeichnen' || geste.art === 'radieren') { zeichnenWeiter(e); return; }
   var w = zuWelt(e.clientX, e.clientY);
   if (geste.art === 'band') {
     if (!band && Math.hypot(e.clientX - geste.x0, e.clientY - geste.y0) < 8) return;
@@ -1040,7 +1088,7 @@ function bewegen(w) {
   } else {
     fangMarke = null;
     if (raster && prim) {
-      var bez = prim.typ === 'linie' ? prim.p[0] : [prim.x, prim.y];
+      var bez = prim.typ === 'linie' ? prim.p[0] : prim.typ === 'strich' ? prim.pts[0] : [prim.x, prim.y];
       var rx = Math.round(bez[0] / 20) * 20 - bez[0], ry = Math.round(bez[1] / 20) * 20 - bez[1];
       geste.orig.forEach(function (it) { verschiebe(obj(it.id), it.o, dx + rx, dy + ry); });
     }
@@ -1081,7 +1129,9 @@ function verbindungenPruefen() {
 }
 function verschiebe(o, orig, dx, dy) {
   if (!o) return;
-  if (o.typ === 'linie') {
+  if (o.typ === 'strich') {
+    o.pts = orig.pts.map(function (p) { return [r1(p[0] + dx), r1(p[1] + dy)]; });
+  } else if (o.typ === 'linie') {
     o.p = orig.p.map(function (p) { return [r1(p[0] + dx), r1(p[1] + dy)]; });
     o.c = orig.c ? [r1(orig.c[0] + dx), r1(orig.c[1] + dy)] : null;
   } else {
@@ -1131,6 +1181,7 @@ function zeigerEnde(e) {
   if (geste.art === 'pinch') { if (zeiger.size === 0) geste = null; return; }
   if (e.pointerId !== geste.pid) return;
   var g = geste; geste = null;
+  if (g.art === 'zeichnen' || g.art === 'radieren') { zeichnenEnde(g); return; }
   if (g.art === 'band') {
     if (band) {
       var b = bandRahmen();
@@ -1721,10 +1772,229 @@ klick('#hilfeBtn', function () {
     '<li><b>Ansicht:</b> mit zwei Fingern verschieben und zoomen.</li>' +
     '<li><b>Schlauch/Kabel:</b> Enden ziehen; orangefarbener Punkt formt den Bogen.</li>' +
     '<li><b>Beschriftung:</b> doppelt antippen zum Ändern, „Hinweislinie“ zeigt auf ein Gerät.</li>' +
+    '<li><b>Zeichnen:</b> runder Knopf unten rechts öffnet Stift, Textmarker, Linie, Radierer, Farben und Dicken. Pfeil = zurück zum Auswählen. Den Knopf kann man verschieben.</li>' +
     '<li><b>Ausgabe:</b> Zwischenablage, PNG oder PDF fürs Arbeitsblatt.</li></ul>' +
     '<div class="zeile"><button class="db haupt" id="hZu">Schließen</button></div>');
   klick('#hZu', dialogZu);
 });
+
+// =====================================================================
+//  Zeichenwerkzeug (runder Knopf mit Werkzeugring)
+// =====================================================================
+var WZ_KEY = 'versuchsaufbau-werkzeug-v1';
+var modus = 'auswahl';
+var wz = { farbe: '#1f2430', eigene: '#1f8a3b', dicke: 1, x: null, y: null };
+try { var wzAlt = JSON.parse(localStorage.getItem(WZ_KEY)); if (wzAlt) { wz.farbe = wzAlt.farbe || wz.farbe; wz.eigene = wzAlt.eigene || wz.eigene; wz.dicke = wzAlt.dicke != null ? wzAlt.dicke : 1; wz.x = wzAlt.x; wz.y = wzAlt.y; } } catch (e) {}
+function wzSpeichern() { try { localStorage.setItem(WZ_KEY, JSON.stringify(wz)); } catch (e) {} }
+var DICKEN = { stift: [3, 6, 12], linie: [3, 6, 12], marker: [16, 28, 44], radierer: [12, 26, 50] };
+var radierMarke = null;
+var WZ_IC = {
+  auswahl: '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>',
+  stift: '<svg viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  marker: '<svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>',
+  linie: '<svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><circle cx="4" cy="20" r="1.9"/><circle cx="20" cy="4" r="1.9"/></svg>',
+  radierer: '<svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
+  zu: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  rgb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.8 4.5M12 12l-7.8 4.5"/></svg>'
+};
+var FESTE_FARBEN = [['#1f2430', 'Schwarz'], ['#d0261d', 'Rot'], ['#1459c7', 'Blau']];
+
+function wzKnopfZeichnen() {
+  var k = $('#wzKnopf');
+  k.innerHTML = WZ_IC[modus];
+  k.style.borderColor = (modus === 'auswahl' || modus === 'radierer') ? '#1f2430' : wz.farbe;
+  k.style.background = modus === 'auswahl' ? '#fff' : '#fff6d6';
+  $('#zeichnung').style.cursor = modus === 'auswahl' ? '' : 'crosshair';
+}
+function wzKnopfSetzen() {
+  var b = $('#buehne').getBoundingClientRect(), k = $('#wzKnopf');
+  if (wz.x == null) { wz.x = b.width - 90; wz.y = b.height - 90; }
+  wz.x = clamp(wz.x, 8, Math.max(8, b.width - 72)); wz.y = clamp(wz.y, 8, Math.max(8, b.height - 72));
+  k.style.left = wz.x + 'px'; k.style.top = wz.y + 'px';
+}
+function ringZu() { $('#wzRing').classList.remove('sicht'); }
+function ringAuf() {
+  var b = $('#buehne').getBoundingClientRect();
+  var R1 = 72, R2 = 132, rand = R2 + 42;
+  // Ring vollständig auf der Fläche halten
+  var cx = clamp(wz.x + 32, Math.min(rand, b.width / 2), Math.max(b.width - rand, b.width / 2));
+  var cy = clamp(wz.y + 32, Math.min(rand, b.height / 2), Math.max(b.height - rand, b.height / 2));
+  var html = '<div class="scheibe" style="left:' + (-R2 - 34) + 'px;top:' + (-R2 - 34) + 'px;width:' + (2 * R2 + 68) + 'px;height:' + (2 * R2 + 68) + 'px"></div>';
+  function pos(r, winkel) { var a = (winkel - 90) * Math.PI / 180; return 'left:' + r1(Math.cos(a) * r) + 'px;top:' + r1(Math.sin(a) * r) + 'px'; }
+  // innerer Ring: Werkzeuge
+  ['auswahl', 'stift', 'marker', 'linie', 'radierer'].forEach(function (m, i) {
+    html += '<button class="wzi' + (modus === m ? ' an' : '') + '" data-wz="' + m + '" title="' + ({ auswahl: 'Auswahlpfeil', stift: 'Stift', marker: 'Textmarker', linie: 'Linie', radierer: 'Radierer' })[m] + '" style="' + pos(R1, i * 72) + '">' + WZ_IC[m] + '</button>';
+  });
+  // äußerer Ring: Farben, eigene Farbe, Dicken
+  var aussen = [];
+  FESTE_FARBEN.forEach(function (f) { aussen.push('<button class="wzi farbe' + (wz.farbe === f[0] ? ' an' : '') + '" data-farbe="' + f[0] + '" title="' + f[1] + '" style="background:' + f[0] + ';POS"></button>'); });
+  aussen.push('<button class="wzi farbe' + (wz.farbe === wz.eigene ? ' an' : '') + '" data-rgb="1" title="Eigene Farbe" style="background:' + wz.eigene + ';POS">' + '</button>');
+  aussen.push('<button class="wzi" data-rgbwahl="1" title="Farbe wählen" style="POS">' + WZ_IC.rgb + '</button>');
+  [0, 1, 2].forEach(function (i) {
+    var px = [5, 10, 17][i];
+    aussen.push('<button class="wzi' + (wz.dicke === i ? ' an' : '') + '" data-dicke="' + i + '" title="' + ['dünn', 'mittel', 'dick'][i] + '" style="POS"><span class="dot" style="width:' + px + 'px;height:' + px + 'px"></span></button>');
+  });
+  aussen.forEach(function (h, i) { html += h.replace('POS', pos(R2, i * (360 / aussen.length) + 20)); });
+  html += '<button class="wzi mitte" data-wz="zu" title="Schließen" style="left:0;top:0">' + WZ_IC.zu + '</button>';
+  var ring = $('#wzRing');
+  ring.innerHTML = html;
+  ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+  ring.classList.add('sicht');
+}
+$('#wzRing').addEventListener('click', function (e) {
+  var t = e.target.closest('button'); if (!t) return;
+  if (t.hasAttribute('data-wz')) {
+    var m = t.getAttribute('data-wz');
+    if (m !== 'zu') { modus = m; if (m !== 'auswahl') { auswahl = []; zeichneOverlay(); } }
+    ringZu(); wzKnopfZeichnen(); return;
+  }
+  if (t.hasAttribute('data-farbe')) wz.farbe = t.getAttribute('data-farbe');
+  else if (t.hasAttribute('data-rgb')) wz.farbe = wz.eigene;
+  else if (t.hasAttribute('data-rgbwahl')) { var inp = $('#wzFarbe'); inp.value = wz.eigene; inp.click(); return; }
+  else if (t.hasAttribute('data-dicke')) wz.dicke = +t.getAttribute('data-dicke');
+  if (modus === 'auswahl' || modus === 'radierer') { if (!t.hasAttribute('data-dicke') || modus === 'auswahl') modus = 'stift'; }
+  wzSpeichern(); wzKnopfZeichnen(); ringAuf();
+});
+$('#wzFarbe').addEventListener('input', function () {
+  wz.eigene = this.value; wz.farbe = this.value;
+  if (modus === 'auswahl' || modus === 'radierer') modus = 'stift';
+  wzSpeichern(); wzKnopfZeichnen(); ringAuf();
+});
+// Knopf: antippen öffnet den Ring, ziehen verschiebt ihn
+(function () {
+  var k = $('#wzKnopf'), z = null;
+  k.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    try { k.setPointerCapture(e.pointerId); } catch (x) {}
+    z = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, kx: wz.x, ky: wz.y, gezogen: false };
+  });
+  k.addEventListener('pointermove', function (e) {
+    if (!z || e.pointerId !== z.pid) return;
+    var dx = e.clientX - z.x0, dy = e.clientY - z.y0;
+    if (!z.gezogen && Math.hypot(dx, dy) < 8) return;
+    z.gezogen = true; ringZu();
+    wz.x = z.kx + dx; wz.y = z.ky + dy; wzKnopfSetzen();
+  });
+  function ende(e) {
+    if (!z || e.pointerId !== z.pid) return;
+    var war = z; z = null;
+    if (war.gezogen) { wzSpeichern(); return; }
+    if (e.type === 'pointercancel') return;
+    $('#wzRing').classList.contains('sicht') ? ringZu() : ringAuf();
+  }
+  k.addEventListener('pointerup', ende);
+  k.addEventListener('pointercancel', ende);
+})();
+
+// ---------- Zeichnen ----------
+function zeichnenStart(e) {
+  vorAenderung();
+  var w = zuWelt(e.clientX, e.clientY), p = [r1(w[0]), r1(w[1])];
+  if (modus === 'radierer') {
+    var r = DICKEN.radierer[wz.dicke] / 2 / Math.min(1, ansicht.s);
+    geste = { art: 'radieren', pid: e.pointerId, letzter: p, r: r, geaendert: false };
+    radiere(p, p, r); radierMarke = [p[0], p[1], r]; zeichneOverlay();
+    return;
+  }
+  var o = { id: neueId(), typ: 'strich', art: modus, farbe: wz.farbe, b: DICKEN[modus][wz.dicke], pts: [p] };
+  if (modus === 'linie') o.pts = [p, p.slice()];
+  objs.push(o);
+  var tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  tmp.innerHTML = strichSvg(o);
+  gObj.appendChild(tmp.firstChild);
+  geste = { art: 'zeichnen', pid: e.pointerId, id: o.id, el: gObj.lastChild };
+}
+function zeichnenWeiter(e) {
+  var g = geste, liste = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  if (g.art === 'radieren') {
+    liste.forEach(function (ev) {
+      var w = zuWelt(ev.clientX, ev.clientY), p = [r1(w[0]), r1(w[1])];
+      if (radiere(g.letzter, p, g.r)) g.geaendert = true;
+      g.letzter = p;
+    });
+    radierMarke = [g.letzter[0], g.letzter[1], g.r];
+    if (g.geaendert) zeichneAlles(); else zeichneOverlay();
+    return;
+  }
+  var o = obj(g.id); if (!o) return;
+  var min = 1.2 / ansicht.s;
+  liste.forEach(function (ev) {
+    var w = zuWelt(ev.clientX, ev.clientY), p = [r1(w[0]), r1(w[1])];
+    if (o.art === 'linie') { o.pts[1] = p; return; }
+    var l = o.pts[o.pts.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= min) o.pts.push(p);
+  });
+  var d = strichPfad(o.pts), pfade = g.el.querySelectorAll('path');
+  pfade[0].setAttribute('d', d); pfade[1].setAttribute('d', d);
+}
+function zeichnenEnde(g) {
+  if (g.art === 'radieren') {
+    radierMarke = null;
+    if (g.geaendert) { zeichneAlles(); festschreiben(); } else { undoStapel.pop(); zeichneOverlay(); }
+    return;
+  }
+  var o = obj(g.id);
+  if (o && o.pts.length > 3 && o.art !== 'linie') o.pts = vereinfachen(o.pts, 0.6);
+  if (o) zeichneObjekt(o);
+  festschreiben();
+}
+function zeichnenAbbrechen() {
+  var g = geste; geste = null; radierMarke = null;
+  if (g.art === 'zeichnen') objs = objs.filter(function (o) { return o.id !== g.id; });
+  undoStapel.pop();
+  if (g.art === 'radieren' && letzterStand) laden(letzterStand);
+  zeichneAlles();
+}
+// Punkte ausdünnen (Ramer-Douglas-Peucker), damit gespeicherte Striche klein bleiben
+function vereinfachen(pts, tol) {
+  if (pts.length < 3) return pts;
+  var a = pts[0], b = pts[pts.length - 1], max = 0, idx_ = 0;
+  for (var i = 1; i < pts.length - 1; i++) {
+    var d = abstandZuStrecke(pts[i], a, b);
+    if (d > max) { max = d; idx_ = i; }
+  }
+  if (max <= tol) return [a, b];
+  return vereinfachen(pts.slice(0, idx_ + 1), tol).slice(0, -1).concat(vereinfachen(pts.slice(idx_), tol));
+}
+function abstandZuStrecke(p, a, b) {
+  var q = naechsterAufStrecke(p, a, b); return Math.hypot(p[0] - q[0], p[1] - q[1]);
+}
+// Radiert entlang der Strecke a→b mit Radius r Teile aus Strichen heraus.
+function radiere(a, b, r) {
+  var geaendert = false, neu = [];
+  var bx1 = Math.min(a[0], b[0]) - r, by1 = Math.min(a[1], b[1]) - r, bx2 = Math.max(a[0], b[0]) + r, by2 = Math.max(a[1], b[1]) + r;
+  objs.forEach(function (o) {
+    if (o.typ !== 'strich') { neu.push(o); return; }
+    var rb = rahmen(o);
+    if (rb.x > bx2 || rb.y > by2 || rb.x + rb.w < bx1 || rb.y + rb.h < by1) { neu.push(o); return; }
+    var grenze = r + o.b / 2;
+    var dicht = verdichten(o.pts, Math.max(1, r / 3));
+    var treffer = dicht.map(function (p) { return abstandZuStrecke(p, a, b) <= grenze; });
+    if (treffer.indexOf(true) < 0) { neu.push(o); return; }
+    geaendert = true;
+    var stueck = [], teile = [];
+    dicht.forEach(function (p, i) {
+      if (treffer[i]) { if (stueck.length > 1) teile.push(stueck); stueck = []; }
+      else stueck.push(p);
+    });
+    if (stueck.length > 1) teile.push(stueck);
+    teile.forEach(function (t, i) {
+      var c = { id: i === 0 ? o.id : neueId(), typ: 'strich', art: o.art === 'linie' ? 'stift' : o.art, farbe: o.farbe, b: o.b, pts: vereinfachen(t, 0.4) };
+      neu.push(c);
+    });
+  });
+  if (geaendert) { objs = neu; auswahl = auswahl.filter(function (id) { return obj(id); }); }
+  return geaendert;
+}
+function verdichten(pts, max) {
+  if (pts.length < 2) return pts.slice();
+  var res = [pts[0]];
+  for (var i = 1; i < pts.length; i++) {
+    var a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / max);
+    for (var j = 1; j <= n; j++) res.push([r1(a[0] + (b[0] - a[0]) * j / n), r1(a[1] + (b[1] - a[1]) * j / n)]);
+  }
+  return res;
+}
 
 // =====================================================================
 //  Knöpfe und Start
@@ -1773,7 +2043,7 @@ var letzteGroesse = '';
 function groesseGeaendert() {
   var r = $('#buehne').getBoundingClientRect(), g = Math.round(r.width) + 'x' + Math.round(r.height);
   if (g === letzteGroesse || r.width < 50) return;
-  letzteGroesse = g; einpassen();
+  letzteGroesse = g; einpassen(); wzKnopfSetzen(); ringZu();
 }
 if (window.ResizeObserver) new ResizeObserver(groesseGeaendert).observe($('#buehne'));
 window.addEventListener('resize', function () { setTimeout(groesseGeaendert, 60); });
@@ -1781,6 +2051,7 @@ window.addEventListener('orientationchange', function () { setTimeout(groesseGea
 
 try { var alt = localStorage.getItem(SPEICHER_KEY); if (alt) laden(alt); } catch (e) {}
 letzterStand = zustand();
+wzKnopfZeichnen(); setTimeout(wzKnopfSetzen, 0);
 bibAufbauen();
 zeichneAlles();
 einpassen();

@@ -237,6 +237,23 @@ input:focus, select:focus, textarea:focus {
   border: 1.5px solid #c8102e; border-left-width: 4px;
   border-radius: var(--radius-klein); font-size: 14px;
 }
+/* Offene Angaben sind kein Fehler, sondern ein zulässiger Zwischenstand */
+.offen {
+  padding: 14px 18px; margin: 0 0 14px;
+  background: var(--karte); color: var(--tinte-leise);
+  border-left: 4px solid var(--indigo);
+  border-radius: var(--radius-klein);
+  box-shadow: var(--schatten);
+  font-size: 14.5px; line-height: 1.55;
+}
+.offen strong { color: var(--indigo); }
+
+.dateiname { margin: 14px 0 0; font-size: 13.5px; color: var(--tinte-leise); }
+.dateiname code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px; background: var(--chip); color: var(--tinte);
+  padding: 3px 8px; border-radius: 4px; word-break: break-all;
+}
 
 /* ---------- Statusleiste ---------- */
 .bar {
@@ -946,6 +963,37 @@ function gewaehlt(m){
   return S.wahl[m.id] || {lern:false,pruefung:false};
 }
 
+/* Wie viele Kriterien des aktuellen Katalogs sind eingeschätzt? */
+function anzahlKriterien(){
+  var ks=kat().kriterien, n=0;
+  for(var i=0;i<ks.length;i++){ if(S.krit[ks[i].id]) n++; }
+  return n;
+}
+
+/* Was ist noch offen? Die Liste ist ein Hinweis, keine Fehlermeldung:
+   Ein unvollständiges Dokument ist ein zulässiges Zwischenergebnis. */
+function offeneAngaben(){
+  var d=S.stamm, offen=[];
+  if(!d.vorname && !d.name) offen.push("Name der Schülerin oder des Schülers");
+  if(!d.klasse) offen.push("Klasse");
+  if(!d.klassenlehrkraft) offen.push("Klassenlehrkraft");
+  if(!d.beschlussdatum) offen.push("Datum des Konferenzbeschlusses");
+  if(!d.schuljahr) offen.push("Schuljahr");
+  if(!d.lehrkraefte) offen.push("anwesende Lehrkräfte");
+  if(!d.eltern) offen.push("anwesende Elternvertretung");
+  if(anzahlKriterien()===0) offen.push("Kriterien (Schritt 2)");
+  /* Nur die wählbaren Maßnahmen zählen — die festen gelten ohnehin
+     und sagen nichts darüber aus, ob jemand Schritt 3 bearbeitet hat. */
+  var ms=kat().massnahmen, gewaehltCount=0;
+  for(var i=0;i<ms.length;i++){
+    if(ms[i].fest) continue;
+    var g=gewaehlt(ms[i]);
+    if(g.lern || g.pruefung) gewaehltCount++;
+  }
+  if(gewaehltCount===0) offen.push("Maßnahmen (Schritt 3)");
+  return offen;
+}
+
 function zaehlen(){
   var u=0,p=0, ms=kat().massnahmen;
   for(var i=0;i<ms.length;i++){
@@ -1001,7 +1049,7 @@ function viewStamm(){
   var d=S.stamm;
   return '<section class="card">'+
     '<h2>Schülerdaten und Geltungsdauer</h2>'+
-    '<p class="lead">Diese Angaben erscheinen auf beiden Blättern der Beschlussvorlage.</p>'+
+    '<p class="lead">Diese Angaben erscheinen auf beiden Blättern der Beschlussvorlage. Pflichtfelder gibt es keine — was offen bleibt, erscheint im Dokument als Linie zum Ausfüllen von Hand. Sie können den Schritt auch ganz überspringen.</p>'+
     '<div class="grid">'+
       fInput("vorname","Vorname",d.vorname)+
       fInput("name","Name",d.name)+
@@ -1037,7 +1085,7 @@ function opt(v,l,cur){ return '<option value="'+v+'"'+(cur===v?" selected":"")+"
 function viewKriterien(){
   var ks=kat().kriterien, h="";
   h+='<section class="card"><h2>Kriterien — '+esc(kat().titel)+"</h2>"+
-     '<p class="lead">Grundlage für den Maßnahmenvorschlag im nächsten Schritt. Beobachtungen aus dem Unterricht genügen; die Einschätzung ersetzt keine Diagnostik.</p>';
+     '<p class="lead">Grundlage für den Maßnahmenvorschlag im nächsten Schritt. Beobachtungen aus dem Unterricht genügen; die Einschätzung ersetzt keine Diagnostik. Einzelne Kriterien dürfen offen bleiben, und wer den Katalog ohnehin kennt, geht direkt zu Schritt 3 und wählt dort frei aus.</p>';
   for(var i=0;i<ks.length;i++){
     var k=ks[i], o="";
     for(var j=0;j<k.optionen.length;j++){
@@ -1070,7 +1118,9 @@ function viewMassnahmen(){
      "</div>";
 
   if(S.modus==="regel"){
-    h+='<p class="hinweis">Vorausgewählt sind die Maßnahmen, die zu den erfassten Kriterien passen. Alles bleibt frei änderbar — die Konferenz entscheidet, nicht die Regel.</p>';
+    h+= anzahlKriterien()===0
+      ? '<p class="hinweis">Es sind noch keine Kriterien erfasst, deshalb ist nichts vorausgewählt. Wählen Sie hier frei aus dem Katalog oder holen Sie Schritt 2 nach und berechnen den Vorschlag neu.</p>'
+      : '<p class="hinweis">Vorausgewählt sind die Maßnahmen, die zu den erfassten Kriterien passen. Alles bleibt frei änderbar — die Konferenz entscheidet, nicht die Regel.</p>';
   }
 
   for(var c=0;c<k.kategorien.length;c++){
@@ -1149,7 +1199,12 @@ function gewaehlteNachKategorie(){
 
 function viewVorschau(){
   var d=S.stamm, k=kat(), gruppen=gewaehlteNachKategorie();
-  var warn = (!d.name && !d.vorname) ? '<p class="fehler nichtdrucken">Es sind noch keine Schülerdaten erfasst. Die Vorlage enthält an diesen Stellen Platzhalter.</p>' : "";
+  var offen = offeneAngaben();
+  var warn = offen.length ? '<div class="offen nichtdrucken">'+
+      "<strong>Noch offen:</strong> "+esc(offen.join(", "))+". "+
+      "Das ist in Ordnung — diese Stellen erscheinen im Dokument als Linie zum Ausfüllen von Hand. "+
+      "Sie können den Entwurf jetzt sichern und später in LibreOffice oder Word ergänzen."+
+    "</div>" : "";
 
   var liste="";
   for(var i=0;i<gruppen.length;i++){
@@ -1166,11 +1221,12 @@ function viewVorschau(){
   return warn+
   '<section class="card nichtdrucken">'+
     "<h2>Beschlussvorlage</h2>"+
-    '<p class="lead">Zwei Blätter: Konferenzbeschluss und Art und Umfang der Hilfen. Über „Drucken / PDF" erhalten Sie die Kopiervorlage, über „ODT" eine bearbeitbare Datei für LibreOffice oder Word.</p>'+
+    '<p class="lead">Zwei Blätter: Konferenzbeschluss und Art und Umfang der Hilfen. Über „Drucken / PDF" erhalten Sie die Kopiervorlage, über „ODT" eine bearbeitbare Datei für LibreOffice oder Word — diese lässt sich später jederzeit ergänzen, korrigieren und umformulieren.</p>'+
     '<div class="buttonreihe">'+
       '<button type="button" class="knopf" id="btn-print">Drucken / PDF</button>'+
       '<button type="button" class="knopf zurueck" id="btn-odt">ODT herunterladen</button>'+
     "</div>"+
+    '<p class="dateiname">Dateiname: <code>'+esc(dateiname("odt"))+"</code></p>"+
   "</section>"+
 
   '<div id="vorschau">'+
@@ -1351,13 +1407,38 @@ function odtBauen(){
   ]);
 }
 
+/* Dateiname: immer Name, Gutachtenart und Datum — in dieser Reihenfolge,
+   damit die Dateien im Ordner nach Schülerin bzw. Schüler zusammenstehen.
+   Datum ist das Konferenzdatum, solange keines erfasst ist der heutige Tag
+   (dann mit dem Zusatz "Entwurf").
+   Beispiel: Muster-Max_LRS-Legasthenie_2026-12-05.odt                      */
+function teilSauber(s){
+  return String(s).trim()
+    .replace(/\s*\/\s*/g, "-")              // "LRS / Legasthenie" -> "LRS-Legasthenie"
+    .replace(/\s+/g, "-")
+    .replace(/[^A-Za-z0-9\-äöüÄÖÜß]/g, "");
+}
+function dateiname(endung){
+  var d=S.stamm;
+  var person = [d.name, d.vorname].filter(Boolean).map(teilSauber).join("-") || "ohne-Namen";
+  var art    = teilSauber(kat().titel);
+  var datum, entwurf="";
+  if(d.beschlussdatum){
+    datum = d.beschlussdatum;               // liegt bereits als JJJJ-MM-TT vor
+  } else {
+    var h=new Date();
+    datum = h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0");
+    entwurf = "_Entwurf";
+  }
+  return person+"_"+art+"_"+datum+entwurf+"."+endung;
+}
+
 function odtLaden(){
   var bytes=odtBauen();
   var blob=new Blob([bytes],{type:"application/vnd.oasis.opendocument.text"});
-  var name="NTA_"+kat().titel+"_"+(S.stamm.name||"Vorlage")+".odt";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download=name.replace(/[^A-Za-z0-9_.\-äöüÄÖÜß]/g,"_");
+  a.download=dateiname("odt");
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
@@ -1396,7 +1477,15 @@ document.addEventListener("click", function(e){
   }
   if(t.id==="btn-neu"){ regelnAnwenden(); S.modus="regel"; render(); return; }
   if(t.id==="btn-leer"){ alleAbwaehlen(); render(); return; }
-  if(t.id==="btn-print"){ window.print(); return; }
+  if(t.id==="btn-print"){
+    /* Der Druckdialog schlägt den Seitentitel als Dateinamen vor —
+       deshalb kurz auf das Namensschema umstellen und danach zurück. */
+    var alt=document.title;
+    document.title=dateiname("pdf").replace(/\.pdf$/,"");
+    window.print();
+    setTimeout(function(){ document.title=alt; },1000);
+    return;
+  }
   if(t.id==="btn-odt"){ odtLaden(); return; }
   if(t.id==="btn-zurueck"){ zuSchritt(S.schritt-1); return; }
   if(t.id==="btn-weiter"){

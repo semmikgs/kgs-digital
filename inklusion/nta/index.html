@@ -25,12 +25,18 @@
   background: var(--badge-bg); color: var(--indigo);
   border-radius: 999px; font-size: 12.5px; font-weight: 700;
 }
-.spalten-hinweis { margin-top: 8px; font-size: 13px; color: var(--tinte-leise); }
+/* .kachel p aus kgs.css setzt margin:0 — daher hier mit gleicher Spezifität */
+.kachel .spalten-hinweis { margin: 9px 0 0; font-size: 13px; color: var(--tinte-leise); }
 .ablauf { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-top: 4px; }
 @media (max-width: 720px) { .ablauf { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 .ablauf div { padding-top: 10px; border-top: 2px solid var(--linie); }
 .ablauf .nr { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--indigo); }
 .ablauf .tx { font-size: 14px; color: var(--tinte-leise); margin-top: 2px; }
+.ablauf-hinweis {
+  margin: 18px 0 0; padding: 13px 16px;
+  background: var(--badge-bg); border-radius: var(--radius-klein);
+  font-size: 14.5px; color: var(--tinte);
+}
 .abschnitt { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #c9cbe8; }
 </style>
 </head>
@@ -40,7 +46,7 @@
 
   <div class="karte">
     <h1 class="kopf-titel"><span class="symbol">⚖️</span> Nachteilsausgleiche</h1>
-    <p class="kopf-untertitel">Für jeden Förderschwerpunkt ein Katalog aus den Schulbögen: Kriterien erfassen, Maßnahmen festlegen, Konferenzbeschluss und Hilfenübersicht als Kopiervorlage ausgeben.</p>
+    <p class="kopf-untertitel">Für jeden Förderschwerpunkt ein Katalog aus den Schulbögen. Heraus kommt eine Datei — je nachdem, wie weit Sie gehen: ein grober Entwurf für die Vorbesprechung oder ein vollständiger Nachteilsausgleich für die Konferenz. Die Arbeitshilfe leitet dabei nur an; ergänzen, korrigieren und umformulieren lässt sich die Datei später jederzeit in LibreOffice oder Word.</p>
 
     <div class="buttonreihe" style="margin-top:18px">
       <a class="knopf zurueck" href="../index.html">
@@ -61,6 +67,7 @@
       <div><p class="nr">Schritt 3</p><p class="tx">Vorgeschlagene Maßnahmen prüfen und anpassen</p></div>
       <div><p class="nr">Schritt 4</p><p class="tx">Beschlussvorlage drucken oder als ODT laden</p></div>
     </div>
+    <p class="ablauf-hinweis">Kein Schritt ist Pflicht. Sie können einzelne Angaben offen lassen oder ganze Schritte überspringen — die Arbeitshilfe nennt Ihnen vor der Ausgabe, was noch fehlt, und erzeugt das Dokument trotzdem. Offene Stellen erscheinen darin als Linie zum Ausfüllen von Hand.</p>
   </div>
 
   <p class="abschnitt">Förderschwerpunkt wählen</p>
@@ -77,9 +84,14 @@
       Die Kriterienabfrage stützt sich auf Unterrichtsbeobachtung und ersetzt keine Diagnostik.
       Der daraus erzeugte Vorschlag ist ein Entwurf: Über die Maßnahmen entscheidet die Konferenz.
     </p>
-    <p style="margin:0;font-size:14.5px;color:var(--tinte-leise)">
+    <p style="margin:0 0 8px;font-size:14.5px;color:var(--tinte-leise)">
       Maßnahmen unter „Grundsätzliches“ und „Methodik“ gelten nach den Schulbögen generell und
       sind nicht beschlusspflichtig; alle übrigen sind es.
+    </p>
+    <p style="margin:0;font-size:14.5px;color:var(--tinte-leise)">
+      Gespeicherte Dateien tragen immer Name, Gutachtenart und Datum, zum Beispiel
+      <code style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--chip);color:var(--tinte);padding:3px 8px;border-radius:4px">Muster-Max_LRS-Legasthenie_2026-12-05.odt</code>.
+      Ohne Konferenzdatum wird der heutige Tag eingesetzt und der Zusatz <em>Entwurf</em> angehängt.
     </p>
   </div>
 

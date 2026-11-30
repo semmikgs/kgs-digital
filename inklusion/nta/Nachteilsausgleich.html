@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachteilsausgleich – Arbeitshilfe</title>
+<meta name="description" content="Nachteilsausgleich für Dyskalkulie, LRS, AVWS, ADHS/ADS, Autismus-Spektrum, DaF/DaZ und selektiven Mutismus: Kriterien erfassen, Maßnahmen festlegen, Konferenzbeschluss und Hilfenübersicht als Kopiervorlage drucken oder als ODT herunterladen.">
+
+<!-- =========================================================
+     NACHTEILSAUSGLEICH – ARBEITSHILFE (Inklusion) · KGS - Digital
+     Eigenständige Datei: kein CDN, kein Framework, offline lauffähig.
+     Stylesheet oben = gemeinsame KGS-Basis, darunter die
+     Ergänzungen für dieses Werkzeug.
+
+     NEUEN FÖRDERSCHWERPUNKT AUFNEHMEN
+     Im Block KATALOGE unten ein weiteres Objekt nach dem Muster
+     "dyskalkulie" ergänzen (kategorien, kriterien, massnahmen).
+     Das Auswahlfeld oben füllt sich daraus automatisch; am
+     übrigen Code ist nichts zu ändern.
+     ========================================================= -->
+
+<style>
+/* ---------- KGS-Basis (identisch zu assets/kgs.css) ---------- */
+:root {
+  --bg:            #2a2c8e;
+  --karte:         #ffffff;
+  --tinte:         #1f2430;
+  --tinte-leise:   #6b7280;
+  --indigo:        #312e91;
+  --navy:          #1e2a78;
+  --navy-hover:    #16205c;
+  --linie:         #e3e6ee;
+  --chip:          #eef0f5;
+  --badge-bg:      #e6e8fb;
+  --radius-karte:  16px;
+  --radius-klein:  8px;
+  --schatten:      0 1px 3px rgba(15, 20, 60, .12);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 16px 16px 140px;
+  background: var(--bg);
+  color: var(--tinte);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+.karte, section.card {
+  background: var(--karte);
+  border-radius: var(--radius-karte);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  box-shadow: var(--schatten);
+}
+
+.kopf-titel {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0; font-size: 24px; font-weight: 700;
+  color: var(--indigo); letter-spacing: -.01em;
+}
+.kopf-titel .symbol { font-size: 23px; line-height: 1; }
+.kopf-untertitel { margin: 3px 0 0; color: var(--tinte-leise); font-size: 14.5px; max-width: 80ch; }
+
+.kopfleiste { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+
+.buttonreihe, .aktionen { display: flex; flex-wrap: wrap; gap: 9px; }
+
+.knopf, .btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  background: var(--navy); color: #fff;
+  border: 0; border-radius: var(--radius-klein);
+  font-family: inherit; font-size: 14.5px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: background .15s ease;
+}
+.knopf:hover, .btn:hover { background: var(--navy-hover); }
+.knopf:focus-visible, .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.knopf.zurueck, .btn.sekundaer {
+  background: transparent; color: var(--navy);
+  border: 1.5px solid var(--linie);
+}
+.knopf.zurueck:hover, .btn.sekundaer:hover { background: var(--chip); }
+
+.trenner { height: 1px; background: var(--linie); border: 0; margin: 18px 0; }
+
+.fusszeile { margin-top: 8px; color: #b9bce0; font-size: 13.5px; text-align: center; }
+
+/* ---------- Kopfbereich dieses Werkzeugs ---------- */
+.themenwahl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.themenwahl label { font-size: 13px; font-weight: 700; color: var(--tinte-leise); }
+
+/* ---------- Schrittleiste ---------- */
+nav.steps { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+nav.steps button {
+  flex: 1 1 190px;
+  appearance: none; cursor: pointer; font: inherit; text-align: left;
+  padding: 11px 16px;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border: 1.5px solid rgba(255,255,255,.25);
+  border-radius: var(--radius-klein);
+  transition: background .15s ease;
+}
+nav.steps button:hover { background: rgba(255,255,255,.2); }
+nav.steps button .n { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #c9cbe8; }
+nav.steps button .t { display: block; font-size: 15px; font-weight: 700; }
+nav.steps button[aria-current="true"] { background: var(--karte); border-color: var(--karte); }
+nav.steps button[aria-current="true"] .n { color: var(--tinte-leise); }
+nav.steps button[aria-current="true"] .t { color: var(--indigo); }
+nav.steps button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- Kartenüberschriften ---------- */
+section.card > h2 {
+  margin: 0; font-size: 19px; font-weight: 700; color: var(--indigo);
+}
+section.card > .lead { margin: 4px 0 16px; color: var(--tinte-leise); font-size: 14.5px; max-width: 85ch; }
+
+/* ---------- Formularfelder ---------- */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+@media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 12.5px; font-weight: 700; color: var(--tinte-leise); }
+
+input[type=text], input[type=date], select, textarea {
+  width: 100%;
+  font-family: inherit; font-size: 15px;
+  padding: 11px 13px;
+  color: var(--tinte); background: #fff;
+  border: 1.5px solid var(--linie); border-radius: var(--radius-klein);
+}
+textarea { min-height: 66px; resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(30, 42, 120, .12);
+}
+
+/* ---------- Kriterien ---------- */
+.krit { border-top: 1px solid var(--linie); padding: 14px 0; }
+.krit:first-of-type { border-top: 0; padding-top: 0; }
+.krit .k-name { font-size: 16px; font-weight: 700; color: var(--tinte); }
+.krit .k-hint { margin: 2px 0 10px; font-size: 14px; color: var(--tinte-leise); max-width: 70ch; }
+
+.skala { display: flex; flex-wrap: wrap; gap: 9px; }
+.skala label {
+  padding: 9px 19px;
+  background: var(--chip); color: #4b5563;
+  border: 1.5px solid transparent; border-radius: 999px;
+  font-size: 14.5px; font-weight: 600; cursor: pointer; line-height: 1.2;
+  transition: background .15s ease;
+}
+.skala label:hover { background: #e2e6ee; }
+.skala input { position: absolute; opacity: 0; width: 0; height: 0; }
+.skala label:has(input:checked) { background: #fff; color: var(--indigo); border-color: var(--indigo); }
+.skala label:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+/* ---------- Maßnahmen ---------- */
+.modusleiste {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--linie);
+}
+.seg { display: inline-flex; gap: 9px; flex-wrap: wrap; }
+.seg button {
+  appearance: none; cursor: pointer; font-family: inherit;
+  padding: 9px 19px;
+  background: var(--chip); color: #4b5563;
+  border: 1.5px solid transparent; border-radius: 999px;
+  font-size: 14.5px; font-weight: 600;
+  transition: background .15s ease;
+}
+.seg button:hover { background: #e2e6ee; }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--indigo); border-color: var(--indigo); }
+.seg button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+.linkbtn {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  color: var(--navy); text-decoration: underline; padding: 6px 2px;
+}
+.linkbtn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+.kat { margin: 0 0 20px; }
+.kat h3 { margin: 0 0 2px; font-size: 16px; font-weight: 700; color: var(--indigo); }
+.kat .kat-note { margin: 0 0 10px; font-size: 13px; color: var(--tinte-leise); }
+
+.m { display: flex; gap: 14px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--linie); }
+.m-text { flex: 1; min-width: 0; font-size: 15px; }
+.m-badge {
+  display: inline-block; margin-left: 8px; padding: 3px 11px;
+  background: var(--badge-bg); color: var(--indigo);
+  border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.m-fix { align-self: center; font-size: 13px; color: var(--tinte-leise); white-space: nowrap; }
+
+/* Doppel-Schalter Unterricht / Prüfung */
+.stempel { display: flex; gap: 7px; flex-shrink: 0; }
+.stempel label {
+  width: 76px; height: 46px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--chip); border: 1.5px solid transparent; border-radius: var(--radius-klein);
+  cursor: pointer; user-select: none; transition: background .15s ease;
+}
+.stempel label:hover { background: #e2e6ee; }
+.stempel label span { font-size: 9.5px; letter-spacing: .02em; text-transform: uppercase; font-weight: 700; color: #4b5563; }
+.stempel label .box { width: 14px; height: 14px; border: 1.5px solid #9aa1ae; border-radius: 3px; background: #fff; }
+.stempel input { position: absolute; opacity: 0; width: 0; height: 0; }
+.stempel label:has(input:checked) { background: #fff; border-color: var(--indigo); }
+.stempel label:has(input:checked) span { color: var(--indigo); }
+.stempel label:has(input:checked) .box {
+  background: var(--indigo); border-color: var(--indigo);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.stempel label:has(input:disabled) { opacity: .32; cursor: not-allowed; }
+.stempel label:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: 2px; }
+.stempel .leer { width: 76px; }
+
+/* ---------- Hinweise ---------- */
+.hinweis {
+  padding: 13px 16px; margin: 0 0 16px;
+  background: var(--badge-bg); color: var(--tinte);
+  border-radius: var(--radius-klein); font-size: 14px;
+}
+.fehler {
+  padding: 13px 16px; margin: 0 0 14px;
+  background: #fff; color: var(--tinte);
+  border: 1.5px solid #c8102e; border-left-width: 4px;
+  border-radius: var(--radius-klein); font-size: 14px;
+}
+
+/* ---------- Statusleiste ---------- */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--navy);
+  box-shadow: 0 -2px 10px rgba(15, 20, 60, .25);
+}
+.bar .zahlen { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13.5px; color: #fff; }
+.bar .zahlen b { font-size: 19px; font-weight: 700; margin-right: 6px; }
+.bar .zahlen span { color: #c9cbe8; }
+.bar .btn { background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.3); }
+.bar .btn:hover { background: rgba(255,255,255,.24); }
+.bar .btn.primary { background: #fff; color: var(--navy); border-color: #fff; }
+.bar .btn.primary:hover { background: #e9ebf7; }
+
+/* ---------- Druckvorlage (Bildschirmansicht) ---------- */
+#vorschau {
+  background: var(--karte);
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten);
+  padding: 0; overflow: hidden;
+}
+.blatt { padding: 40px 44px; border-bottom: 1px dashed var(--linie); }
+.blatt:last-child { border-bottom: 0; }
+.blatt .schule { font-size: 19px; font-weight: 700; color: var(--indigo); letter-spacing: -.01em; }
+.blatt .schule small { display: block; font-size: 12.5px; font-weight: 600; color: var(--tinte-leise); letter-spacing: .02em; }
+.blatt .doktitel {
+  margin: 18px 0 6px; padding: 9px 0;
+  font-size: 16px; font-weight: 700; color: var(--tinte);
+  border-top: 2px solid var(--indigo); border-bottom: 1px solid var(--linie);
+}
+.blatt .zeile { display: flex; gap: 8px; font-size: 14px; padding: 5px 0; border-bottom: 1px dotted var(--linie); }
+.blatt .zeile .lbl { width: 190px; flex-shrink: 0; color: var(--tinte-leise); }
+.blatt .zeile .val { font-weight: 600; }
+.blatt h4 { margin: 20px 0 6px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--indigo); }
+.blatt ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.blatt li { margin: 3px 0; }
+.blatt .geltung {
+  margin-left: 7px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+  font-weight: 700; color: var(--navy);
+}
+.blatt .fuss { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--linie); font-size: 12px; color: var(--tinte-leise); }
+.blatt .unter { margin-top: 32px; display: flex; gap: 40px; flex-wrap: wrap; font-size: 13px; }
+.blatt .unter div { flex: 1; min-width: 200px; border-top: 1px solid var(--tinte); padding-top: 5px; color: var(--tinte-leise); }
+
+/* ---------- Drucken ---------- */
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrap { max-width: none; }
+  header.app, nav.steps, .bar, .fusszeile, .nichtdrucken { display: none !important; }
+  #vorschau { box-shadow: none; border-radius: 0; }
+  .blatt { padding: 0; border: 0; page-break-after: always; }
+  .blatt:last-child { page-break-after: auto; }
+  .blatt .schule, .blatt h4, .blatt .geltung { color: #000; }
+  .blatt .doktitel { border-top-color: #000; }
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 560px) {
+  body { padding: 12px 12px 128px; }
+  .karte, section.card { padding: 16px 16px; }
+  .kopf-titel { font-size: 21px; }
+  .blatt { padding: 24px 20px; }
+  .blatt .zeile { flex-direction: column; gap: 0; }
+  .blatt .zeile .lbl { width: auto; }
+  .bar .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="app nichtdrucken">
+  <div class="karte">
+    <div class="kopfleiste">
+      <div>
+        <h1 class="kopf-titel"><span class="symbol">📐</span> Nachteilsausgleich – Arbeitshilfe</h1>
+        <p class="kopf-untertitel">Kriterien erfassen, Maßnahmen festlegen, Beschlussvorlage ausgeben. Es werden keine Daten gespeichert oder übertragen — alles bleibt im Browser und ist nach dem Schließen weg.</p>
+      </div>
+      <div class="buttonreihe">
+        <a class="knopf zurueck" href="index.html">Zurück</a>
+      </div>
+    </div>
+    <div class="themenwahl">
+      <label for="thema">Förderschwerpunkt</label>
+      <select id="thema" style="max-width:280px"></select>
+    </div>
+  </div>
+</header>
+
+<nav class="steps nichtdrucken" id="schrittnav"></nav>
+
+<main id="inhalt"></main>
+
+<p class="fusszeile nichtdrucken">KGS Schwarmstedt</p>
+
+</div>
+
+<div class="bar nichtdrucken">
+  <div class="zahlen">
+    <div><b id="z-unterricht">0</b><span id="l-unterricht">Unterricht</span></div>
+    <div id="f-pruefung"><b id="z-pruefung">0</b><span>Prüfung</span></div>
+  </div>
+  <div class="aktionen">
+    <button class="btn" id="btn-zurueck">Zurück</button>
+    <button class="btn primary" id="btn-weiter">Weiter</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   1. KATALOGE — pro Förderschwerpunkt eine Datenstruktur.
+      Ein neues Thema ergänzt man hier; am Code darunter ist nichts zu ändern.
+
+      katalog.spalten          2 = Bogen trennt Lern-/Unterrichtssituation und
+                                   Leistungs-/Prüfungssituation (je ein Häkchen)
+                               1 = Bogen kennt nur "sollte beachtet werden"
+      katalog.beschlusstrennung  true  = Bogen unterscheidet "kein Beschluss
+                                         nötig" von beschlusspflichtig
+      katalog.zusatzfeld       optionales Freitextfeld für den Ausdruck
+
+      massnahme.fest   = gilt ohne Konferenzbeschluss (nicht abwählbar)
+      massnahme.lern / .pruefung = in welcher Situation die Maßnahme wählbar ist
+                                   (bei spalten:1 zählt nur .lern)
+      massnahme.trigger = Kriterien, die diese Maßnahme im Regelmodus vorschlagen
+   ========================================================================= */
+
+var SKALA = [
+  {wert:"unauffaellig", label:"unauffällig"},
+  {wert:"eingeschraenkt", label:"eingeschränkt"},
+  {wert:"stark", label:"stark eingeschränkt"}
+];
+var BELASTUNG = [
+  {wert:"unauffaellig", label:"gering"},
+  {wert:"eingeschraenkt", label:"deutlich"},
+  {wert:"stark", label:"sehr hoch"}
+];
+var JANEIN = [{wert:"ja",label:"ja"},{wert:"nein",label:"nein"}];
+var DIAGNOSE = [{wert:"ja",label:"ja"},{wert:"klaerung",label:"in Klärung"},{wert:"nein",label:"nein"}];
+var EIN = ["eingeschraenkt","stark"];
+var STARK = ["stark"];
+
+var KRIT_DIAGNOSE = {id:"diagnose", label:"Diagnose / Gutachten liegt vor",
+  hinweis:"Grundlage für die Konferenzentscheidung.", optionen:DIAGNOSE};
+
+var KATALOGE = {
+
+/* ======================================================================
+   DYSKALKULIE
+   ====================================================================== */
+dyskalkulie: {
+  id:"dyskalkulie", titel:"Dyskalkulie", langtitel:"Rechenstörung (Dyskalkulie)",
+  symbol:"🔢", spalten:2, beschlusstrennung:true,
+  fachhinweis:"Dieser Nachteilsausgleich im Fach Mathematik gilt auch für fachbezogene Anforderungen in allen anderen Fächern (insbesondere Physik, Chemie, …), wenn es z. B. um Zahlen oder andere mathematische Zusammenhänge geht.",
+  kategorien:[
+    {id:"grund",  label:"Grundsätzliches",                note:"Gilt generell — kein Beschluss notwendig."},
+    {id:"method", label:"Methodik",                       note:"Gilt generell — kein Beschluss notwendig."},
+    {id:"ab",     label:"Arbeitsblätter",                 note:"Beschlusspflichtig."},
+    {id:"hilfen", label:"Zusätzliche Hilfen",             note:"Beschlusspflichtig."},
+    {id:"meth2",  label:"Zusätzliche methodische Hilfen", note:"Beschlusspflichtig."}
+  ],
+  kriterien:[
+    KRIT_DIAGNOSE,
+    {id:"zahl",  label:"Zahl- und Stellenwertverständnis",
+     hinweis:"Zahlen zerlegen, bündeln, ordnen; Stellenwerte sicher unterscheiden.", optionen:SKALA},
+    {id:"auto",  label:"Automatisierung der Grundrechenarten",
+     hinweis:"Einmaleins, Kopfrechnen, Abruf gesicherter Ergebnisse ohne Zählen.", optionen:SKALA},
+    {id:"tempo", label:"Arbeitstempo / Zeitbedarf",
+     hinweis:"Benötigt deutlich mehr Zeit für Aufgaben gleicher Art.", optionen:SKALA},
+    {id:"text",  label:"Textaufgaben und Sachzusammenhänge",
+     hinweis:"Rechenoperation aus einem Text ableiten, Größen zuordnen.", optionen:SKALA},
+    {id:"geo",   label:"Geometrie und Raumvorstellung",
+     hinweis:"Körper, Ansichten, Konstruktionen, Umgang mit Zeichengerät.", optionen:SKALA},
+    {id:"merk",  label:"Merkfähigkeit für Regeln und Verfahren",
+     hinweis:"Rechenwege und Regeln über längere Zeit sicher abrufen.", optionen:SKALA},
+    {id:"pruef", label:"Belastung in Prüfungssituationen",
+     hinweis:"Leistungsabfall unter Zeitdruck oder Bewertungsdruck.", optionen:BELASTUNG},
+    {id:"therapie", label:"Außerschulische Therapie / Förderung",
+     hinweis:"Eigene Materialien aus der Therapie können einbezogen werden.", optionen:JANEIN}
+  ],
+  massnahmen:[
+    {id:"g1", kat:"grund", fest:true, lern:true, text:"lernförderliche Atmosphäre schaffen, Anstrengung anerkennen"},
+    {id:"g2", kat:"grund", fest:true, lern:true, text:"Hervorhebung individueller Erfolge durch individualisierte Aufgaben"},
+
+    {id:"m1", kat:"method", fest:true, lern:true, text:"veranschaulichende Anfangsphase, um den Zugang zu erleichtern"},
+    {id:"m2", kat:"method", fest:true, lern:true, text:"Einführung mit praktischen Handlungsanteilen"},
+    {id:"m3", kat:"method", fest:true, lern:true, text:"kleinschrittige Einführung"},
+    {id:"m4", kat:"method", fest:true, lern:true, text:"möglichst viele Visualisierungen (farbig)"},
+    {id:"m5", kat:"method", fest:true, lern:true, text:"Verzicht auf komplexe Sachverhalte und Aufgaben"},
+    {id:"m6", kat:"method", fest:true, lern:true, text:"klare Trennung von Lernschwerpunkten (auch zeitlich)"},
+    {id:"m7", kat:"method", fest:true, lern:true, text:"klare Aufgabenstellung, präzise Arbeitsanweisungen"},
+    {id:"m8", kat:"method", fest:true, lern:true, text:"feste, mechanische Rechenwege schaffen (Strukturierung, Sicherheit)"},
+    {id:"m9", kat:"method", fest:true, lern:true, text:"auf die Qualität der Arbeitsmittel achten (Zirkel, Lineal, Geodreieck)"},
+
+    {id:"a1", kat:"ab", lern:true, pruefung:true, text:"deutliche Zahlen, größere Schrift, größerer Zeilenabstand", trigger:[{k:"zahl",w:EIN}]},
+    {id:"a2", kat:"ab", lern:true, pruefung:true, text:"größeres Kästchenformat", trigger:[{k:"zahl",w:EIN}]},
+    {id:"a3", kat:"ab", lern:true, pruefung:true, text:"grafische (Vor-)Strukturierung der Aufgaben", trigger:[{k:"text",w:EIN},{k:"zahl",w:STARK}]},
+    {id:"a4", kat:"ab", lern:true, pruefung:true, text:"vergrößerte Kopien", trigger:[{k:"geo",w:EIN}]},
+    {id:"a5", kat:"ab", lern:true, pruefung:true, text:"vorstrukturierte Arbeitswege (komplexe Aufgaben in Teiloperationen zerlegen)", trigger:[{k:"text",w:EIN},{k:"merk",w:EIN}]},
+    {id:"a6", kat:"ab", lern:true, pruefung:true, text:"Platz für Notizen und Zwischenrechnungen", trigger:[{k:"auto",w:EIN},{k:"pruef",w:EIN}]},
+    {id:"a7", kat:"ab", lern:true, pruefung:true, text:"Übersichtlichkeit bei hohen Stellenwerten, farbige Stellenwerttabelle", trigger:[{k:"zahl",w:EIN}]},
+
+    {id:"h1", kat:"hilfen", lern:true, pruefung:true, text:"Blanko-Notizblatt für Notizen und Zwischenrechnungen", trigger:[{k:"pruef",w:EIN},{k:"auto",w:EIN}]},
+    {id:"h2", kat:"hilfen", lern:true, pruefung:true, text:"Abzählhilfen und vergleichbare Anschauungsmittel", trigger:[{k:"zahl",w:EIN}]},
+    {id:"h3", kat:"hilfen", lern:true, pruefung:true, text:"Material aus der außerschulischen Therapie", trigger:[{k:"therapie",w:["ja"]}]},
+    {id:"h4", kat:"hilfen", lern:true, pruefung:true, text:"Hundertertafel / Hundertertabelle", trigger:[{k:"zahl",w:EIN}]},
+    {id:"h5", kat:"hilfen", lern:true, pruefung:true, text:"Umrechnungstabellen für Größen und Einheiten", trigger:[{k:"merk",w:EIN}]},
+    {id:"h6", kat:"hilfen", lern:true, pruefung:true, text:"Geometrie: Modelle und Anschauungskörper", trigger:[{k:"geo",w:EIN}]},
+    {id:"h7", kat:"hilfen", lern:true, pruefung:true, text:"Einmaleins-Tabelle", trigger:[{k:"auto",w:EIN}]},
+    {id:"h8", kat:"hilfen", lern:true, pruefung:true, text:"Taschenrechner", trigger:[{k:"auto",w:STARK}]},
+    {id:"h9", kat:"hilfen", lern:true, pruefung:true, text:"persönliches Regelheft oder Regelheft der Verlage", trigger:[{k:"merk",w:EIN}]},
+
+    {id:"n1", kat:"meth2", lern:true, text:"schriftliche Rechenverfahren durch Kopfrechnen oder halbschriftliche Verfahren ersetzen", trigger:[{k:"auto",w:STARK},{k:"zahl",w:STARK}]},
+    {id:"n2", kat:"meth2", lern:true, text:"individuelle Lernentwicklung auf das Basiswissen reduzieren", trigger:[{k:"zahl",w:STARK},{k:"auto",w:STARK}]},
+    {id:"n3", kat:"meth2", lern:true, pruefung:true, text:"längere Arbeitszeit für Aufgaben", trigger:[{k:"tempo",w:EIN},{k:"pruef",w:EIN}]},
+    {id:"n4", kat:"meth2", lern:true, pruefung:true, text:"geringerer Aufgabenumfang", trigger:[{k:"tempo",w:EIN}]},
+    {id:"n5", kat:"meth2", lern:true, pruefung:true, text:"Rechenbeispiel vor der Aufgabenstellung", trigger:[{k:"merk",w:EIN},{k:"auto",w:EIN}]},
+    {id:"n6", kat:"meth2", lern:true, pruefung:true, text:"dem individuellen Lernstand angepasste Aufgabenstellung (zielgleich)", trigger:[{k:"text",w:EIN},{k:"zahl",w:EIN}]},
+    {id:"n7", kat:"meth2", pruefung:true, text:"Einordnung der schriftlichen und mündlichen Leistungen unter dem Aspekt des erreichten Lernstandes mit pädagogischer Würdigung (Lernzuwachs, Anstrengung)", trigger:[{k:"pruef",w:EIN}]}
+  ]
+},
+
+/* ======================================================================
+   LRS / LEGASTHENIE
+   ====================================================================== */
+lrs: {
+  id:"lrs", titel:"LRS / Legasthenie", langtitel:"Lese-Rechtschreib-Schwäche (LRS)",
+  symbol:"📖", spalten:2, beschlusstrennung:true,
+  zusatzfeld:{id:"faecher", label:"Gilt auch für die Lese-/Rechtschreibleistung in den Fächern",
+              drucktext:"Gilt auch in den Fächern"},
+  fachhinweis:"Der Nachteilsausgleich im Fach Deutsch gilt auch für die Lese-/Rechtschreibleistung in den oben genannten Fächern sowie im fremdsprachlichen Unterricht (Englisch / Spanisch / Französisch). Nach: „Vom Umgang mit Schülern mit einer Lernstörung in der Schule“, Landesverband Legasthenie und Dyskalkulie Niedersachsen.",
+  kategorien:[
+    {id:"grund",  label:"Grundsätzliches",                note:"Gilt generell — kein Beschluss notwendig."},
+    {id:"method", label:"Methodik",                       note:"Gilt generell — kein Beschluss notwendig."},
+    {id:"ab",     label:"Arbeitsblätter",                 note:"Beschlusspflichtig."},
+    {id:"hilfen", label:"Zusätzliche Hilfen",             note:"Beschlusspflichtig."},
+    {id:"meth2",  label:"Zusätzliche methodische Hilfen", note:"Beschlusspflichtig."}
+  ],
+  kriterien:[
+    KRIT_DIAGNOSE,
+    {id:"lesen",   label:"Lesegenauigkeit und Lesetempo",
+     hinweis:"Erlesen längerer Texte, Verlesen, stockendes Lesen.", optionen:SKALA},
+    {id:"recht",   label:"Rechtschreibung",
+     hinweis:"Regelwissen, Fehlerzahl, Sicherheit bei geübtem und ungeübtem Wortmaterial.", optionen:SKALA},
+    {id:"schreib", label:"Schreibtempo und Abschreiben",
+     hinweis:"Mitschreiben im Unterricht, Abschreiben von Tafel oder Vorlage.", optionen:SKALA},
+    {id:"verstehen", label:"Textverständnis und Aufgabenerfassung",
+     hinweis:"Aufgabenstellungen und Sachtexte selbstständig erfassen.", optionen:SKALA},
+    {id:"fremd",   label:"Belastung im fremdsprachlichen Unterricht",
+     hinweis:"Englisch, Spanisch, Französisch.", optionen:BELASTUNG},
+    {id:"pruef",   label:"Belastung in Prüfungssituationen",
+     hinweis:"Leistungsabfall unter Zeitdruck oder Bewertungsdruck.", optionen:BELASTUNG},
+    {id:"therapie", label:"Außerschulische Lerntherapie / Förderung",
+     hinweis:"Eigene Materialien aus der Therapie können einbezogen werden.", optionen:JANEIN}
+  ],
+  massnahmen:[
+    {id:"g1", kat:"grund", fest:true, lern:true, text:"gezielte Suche nach Stärken, die LRS nicht überbewerten"},
+    {id:"g2", kat:"grund", fest:true, lern:true, text:"Sitzplatz möglichst vorne bzw. mittig"},
+    {id:"g3", kat:"grund", fest:true, lern:true, text:"lernförderliche Atmosphäre schaffen, Anstrengung anerkennen"},
+    {id:"g4", kat:"grund", fest:true, lern:true, text:"Schaffung und Hervorhebung individueller Erfolge"},
+    {id:"g5", kat:"grund", fest:true, lern:true, text:"Erfolge sehen und benennen, Stärken hervorheben"},
+    {id:"g6", kat:"grund", fest:true, lern:true, text:"Blanko-Blatt für Notizen"},
+
+    {id:"m1", kat:"method", fest:true, lern:true, text:"kleinschrittige Einführung"},
+    {id:"m2", kat:"method", fest:true, lern:true, text:"möglichst viele Visualisierungen"},
+    {id:"m3", kat:"method", fest:true, lern:true, text:"klare Aufgabenstellung, präzise Arbeitsanweisungen"},
+    {id:"m4", kat:"method", fest:true, lern:true, text:"zur Festigung des Inhaltes mehrfache Wiederholung"},
+    {id:"m5", kat:"method", fest:true, lern:true, text:"sinnvolles Abschreiben: lesen – merken – aufschreiben – kontrollieren"},
+    {id:"m6", kat:"method", fest:true, lern:true, text:"regelmäßige Kontrolle der selbstständig auszuführenden Aufgaben"},
+    {id:"m7", kat:"method", fest:true, lern:true, text:"Informationen für Erziehungsberechtigte, um das Üben zu ermöglichen"},
+    {id:"m8", kat:"method", fest:true, lern:true, text:"Rücksprache mit Lerntherapeutinnen und Lerntherapeuten (falls vorhanden)"},
+
+    {id:"a1", kat:"ab", lern:true, pruefung:true, text:"deutliche Schrift, Schriftgröße mindestens 12, Zeilenabstand 1,5", trigger:[{k:"lesen",w:EIN}]},
+    {id:"a2", kat:"ab", lern:true, pruefung:true, text:"Übersichtlichkeit bei Tafelbildern und Arbeitsblättern", trigger:[{k:"lesen",w:EIN},{k:"verstehen",w:EIN}]},
+    {id:"a3", kat:"ab", lern:true, pruefung:true, text:"genügend Platz zum Schreiben und Korrigieren (eventuell andere Lineatur)", trigger:[{k:"schreib",w:EIN},{k:"recht",w:EIN}]},
+    {id:"a4", kat:"ab", lern:true, pruefung:true, text:"Kopien verändert oder erleichtert, z. B. vergrößert", trigger:[{k:"lesen",w:EIN}]},
+    {id:"a5", kat:"ab", lern:true, pruefung:true, text:"Platz für Notizen", trigger:[{k:"pruef",w:EIN},{k:"schreib",w:EIN}]},
+
+    {id:"h1", kat:"hilfen", lern:true, pruefung:true, text:"Material aus der außerschulischen Therapie (z. B. Karteikarten mit Rechtschreibregeln)", trigger:[{k:"therapie",w:["ja"]}]},
+    {id:"h2", kat:"hilfen", lern:true, pruefung:true, text:"zusätzliche oder andere Arbeitshefte", trigger:[{k:"recht",w:EIN}]},
+    {id:"h3", kat:"hilfen", lern:true, pruefung:true, text:"Rechtschreibhilfen: Duden, eventuell PC-Rechtschreibprogramm", trigger:[{k:"recht",w:EIN}]},
+    {id:"h4", kat:"hilfen", lern:true, pruefung:true, text:"Arbeit mit dem Tablet oder Diktiergerät", trigger:[{k:"schreib",w:STARK},{k:"recht",w:STARK}]},
+
+    {id:"n1", kat:"meth2", lern:true, pruefung:true, text:"Aufgabenstellung auf das Basiswissen reduzieren", trigger:[{k:"verstehen",w:STARK},{k:"recht",w:STARK}]},
+    {id:"n2", kat:"meth2", lern:true, pruefung:true, text:"Kürzung der Lesetexte, optische Hervorhebung wichtiger Satzteile und Abschnitte", trigger:[{k:"lesen",w:EIN}]},
+    {id:"n3", kat:"meth2", lern:true, text:"Lesekooperation mit starken Schülerinnen und Schülern", trigger:[{k:"lesen",w:EIN}]},
+    {id:"n4", kat:"meth2", lern:true, pruefung:true, text:"Vorlesen von komplexen Aufgaben und Texten", trigger:[{k:"lesen",w:EIN},{k:"verstehen",w:EIN}]},
+    {id:"n5", kat:"meth2", lern:true, pruefung:true, text:"längere Arbeitszeit zum Ab- und Schreiben, Lesen und Korrigieren", trigger:[{k:"schreib",w:EIN},{k:"lesen",w:EIN},{k:"pruef",w:EIN}]},
+    {id:"n6", kat:"meth2", lern:true, pruefung:true, text:"weniger Aufgaben", trigger:[{k:"schreib",w:EIN}]},
+    {id:"n7", kat:"meth2", lern:true, pruefung:true, text:"dem individuellen Lernstand angepasste Aufgabenstellung (zielgleich)", trigger:[{k:"verstehen",w:EIN}]},
+    {id:"n8", kat:"meth2", pruefung:true, text:"statt Diktat Lückentext, Fehlertextkorrektur, Abschreibtest oder Ersatzleistung", trigger:[{k:"recht",w:EIN}]},
+    {id:"n9", kat:"meth2", pruefung:true, text:"mündliche Überprüfung, wenn die Schreibgeschwindigkeit nicht ausreicht", trigger:[{k:"schreib",w:STARK}]},
+    {id:"n10", kat:"meth2", pruefung:true, text:"Einordnung der schriftlichen und mündlichen Leistungen unter dem Aspekt des erreichten Lernstandes mit adäquater Würdigung des Lernzuwachses", trigger:[{k:"pruef",w:EIN}]},
+    {id:"n11", kat:"meth2", lern:true, pruefung:true, text:"Wörterbücher, Nachschlagewerke und Wörterlisten im fremdsprachlichen Unterricht einsetzen", trigger:[{k:"fremd",w:EIN}]}
+  ]
+},
+
+/* ======================================================================
+   AVWS
+   ====================================================================== */
+avws: {
+  id:"avws", titel:"AVWS", langtitel:"Auditive Verarbeitungs- und Wahrnehmungsstörung (AVWS)",
+  symbol:"👂", spalten:2, beschlusstrennung:true,
+  fachhinweis:"Der Nachteilsausgleich AVWS gilt in allen Fächern, insbesondere auch im fremdsprachlichen Unterricht.",
+  kategorien:[
+    {id:"grund",  label:"Grundsätzliches",                        note:"Gilt generell — kein Beschluss notwendig."},
+    {id:"method", label:"Methodik",                               note:"Gilt generell — kein Beschluss notwendig."},
+    {id:"medien", label:"Medieneinsatz",                          note:"Beschlusspflichtig."},
+    {id:"leist",  label:"Leistungsüberprüfungen allgemein",       note:"Beschlusspflichtig."},
+    {id:"deutsch",label:"Deutsch",                                note:"Beschlusspflichtig."},
+    {id:"mint",   label:"Mathematik / naturwissenschaftliche Fächer", note:"Beschlusspflichtig."},
+    {id:"musport",label:"Musik und Sport",                        note:"Beschlusspflichtig."}
+  ],
+  kriterien:[
+    KRIT_DIAGNOSE,
+    {id:"stoer",  label:"Hörverstehen bei Störgeräuschen",
+     hinweis:"Verstehen in unruhiger Klasse, bei Nebengeräuschen oder Hall.", optionen:SKALA},
+    {id:"merk",   label:"Auditive Merkspanne",
+     hinweis:"Mehrteilige mündliche Anweisungen behalten und umsetzen.", optionen:SKALA},
+    {id:"sprach", label:"Sprachverständnis bei schnellem Sprechen",
+     hinweis:"Längere, schnelle oder verschachtelte Äußerungen erfassen.", optionen:SKALA},
+    {id:"laut",   label:"Lautunterscheidung und Diktate",
+     hinweis:"Ähnlich klingende Laute unterscheiden, Diktatleistung.", optionen:SKALA},
+    {id:"fremd",  label:"Belastung im fremdsprachlichen Unterricht",
+     hinweis:"Hörverstehensaufgaben, Aussprache, Diktate.", optionen:BELASTUNG},
+    {id:"pruef",  label:"Belastung in Prüfungssituationen",
+     hinweis:"Leistungsabfall unter Zeitdruck oder Bewertungsdruck.", optionen:BELASTUNG}
+  ],
+  massnahmen:[
+    {id:"g1", kat:"grund", fest:true, lern:true, text:"auf gute Beleuchtung achten, Blendungen und Gegenlicht vermeiden"},
+    {id:"g2", kat:"grund", fest:true, lern:true, text:"Sitzplatz möglichst seitlich vorne, Rücken zum Fenster, keine Rotation"},
+    {id:"g3", kat:"grund", fest:true, lern:true, text:"lernförderliche Atmosphäre schaffen, Anstrengung anerkennen"},
+    {id:"g4", kat:"grund", fest:true, lern:true, text:"Erfolge sehen und benennen, Stärken hervorheben"},
+
+    {id:"m1", kat:"method", fest:true, lern:true, text:"ruhige Arbeitsatmosphäre, Lärm und Störgeräusche vermeiden"},
+    {id:"m2", kat:"method", fest:true, lern:true, text:"disziplinierte Unterrichtsgespräche, konsequente Gesprächsregeln"},
+    {id:"m3", kat:"method", fest:true, lern:true, text:"klare, präzise und überschaubare Sätze, Formulierungen und Anweisungen"},
+    {id:"m4", kat:"method", fest:true, lern:true, text:"gut akzentuiert sprechen, mit Blickkontakt"},
+    {id:"m5", kat:"method", fest:true, lern:true, text:"rhythmische Gliederung der Sprache"},
+    {id:"m6", kat:"method", fest:true, lern:true, text:"zentrale Begriffe, Inhalte, Unterrichtsschritte, Tagespläne und Anweisungen visualisieren"},
+    {id:"m7", kat:"method", fest:true, lern:true, text:"wichtige Informationen (Hausaufgaben, Termine) rechtzeitig schriftlich in der Klasse festhalten"},
+    {id:"m8", kat:"method", fest:true, lern:true, text:"Nachfrageverhalten unterstützen, zur mündlichen Mitarbeit ermutigen"},
+    {id:"m9", kat:"method", fest:true, lern:true, text:"Sitznachbarn als Helferinnen und Helfer einsetzen"},
+    {id:"m10", kat:"method", fest:true, lern:true, text:"bei Einzel- und Gruppenarbeit ruhige Gruppenräume nutzen"},
+    {id:"m11", kat:"method", fest:true, lern:true, text:"Hör- und Entspannungspausen einlegen"},
+
+    {id:"me1", kat:"medien", lern:true, pruefung:true, text:"bei Videos, Filmen und Ähnlichem den Inhalt zusätzlich in schriftlicher Form präsentieren", trigger:[{k:"stoer",w:EIN},{k:"sprach",w:EIN}]},
+    {id:"me2", kat:"medien", lern:true, pruefung:true, text:"bei Arbeitsblättern auf deutliche Schrift, Schriftgröße und Zeilenabstand achten", trigger:[{k:"sprach",w:EIN}]},
+
+    {id:"l1", kat:"leist", lern:true, pruefung:true, text:"mündliche Noten durch schriftliche Aufgaben oder Projekte ausgleichen oder ergänzen", trigger:[{k:"stoer",w:EIN},{k:"pruef",w:EIN}]},
+    {id:"l2", kat:"leist", lern:true, pruefung:true, text:"erweiterter Zeitrahmen bei schriftlichen Leistungsüberprüfungen", trigger:[{k:"pruef",w:EIN},{k:"merk",w:EIN}]},
+    {id:"l3", kat:"leist", lern:true, pruefung:true, text:"erweiterter Zeitrahmen bei mündlichen Leistungsüberprüfungen", trigger:[{k:"pruef",w:EIN},{k:"sprach",w:EIN}]},
+    {id:"l4", kat:"leist", lern:true, pruefung:true, text:"zusätzliche schriftliche oder mündliche inhaltliche Klärungen vor und während der Überprüfung", trigger:[{k:"merk",w:EIN},{k:"sprach",w:EIN}]},
+    {id:"l5", kat:"leist", lern:true, pruefung:true, text:"spezielle Arbeitsmittel, z. B. Bedeutungswörterbuch", trigger:[{k:"sprach",w:EIN}]},
+    {id:"l6", kat:"leist", lern:true, pruefung:true, text:"verkürzte oder umformulierte Aufgabenstellung", trigger:[{k:"sprach",w:EIN},{k:"merk",w:EIN}]},
+
+    {id:"d1", kat:"deutsch", lern:true, pruefung:true, text:"fremde Texte zu Hause lesen lassen", trigger:[{k:"sprach",w:EIN}]},
+    {id:"d2", kat:"deutsch", lern:true, pruefung:true, text:"Diktat: langsam und deutlich diktieren", trigger:[{k:"laut",w:EIN}]},
+    {id:"d3", kat:"deutsch", lern:true, pruefung:true, text:"Diktat: kein fremdes Mundbild anbieten (Vertretungslehrkraft)", trigger:[{k:"laut",w:EIN}]},
+    {id:"d4", kat:"deutsch", lern:true, pruefung:true, text:"Diktat: bei ungeübten Diktaten Wortschatz- und Inhaltshilfen geben", trigger:[{k:"laut",w:EIN}]},
+    {id:"d5", kat:"deutsch", lern:true, pruefung:true, text:"Diktat: Einzel- und Kleingruppendiktat ermöglichen", trigger:[{k:"laut",w:EIN},{k:"stoer",w:EIN}]},
+    {id:"d6", kat:"deutsch", lern:true, pruefung:true, text:"Diktat: Alternativen anbieten, z. B. Lauf- oder Dosendiktat, Lückentexte", trigger:[{k:"laut",w:STARK}]},
+    {id:"d7", kat:"deutsch", lern:true, pruefung:true, text:"Textvorlage bei der Nacherzählung zum Mitlesen geben", trigger:[{k:"merk",w:EIN}]},
+    {id:"d8", kat:"deutsch", lern:true, pruefung:true, text:"Wörterbücher, Nachschlagewerke und Wörterlisten einsetzen", trigger:[{k:"laut",w:EIN},{k:"fremd",w:EIN}]},
+
+    {id:"x1", kat:"mint", lern:true, pruefung:true, text:"Kopfrechenaufgaben schriftlich geben", trigger:[{k:"merk",w:EIN}]},
+    {id:"x2", kat:"mint", lern:true, pruefung:true, text:"einfache und klar strukturierte Sprache bei Sachaufgaben verwenden", trigger:[{k:"sprach",w:EIN}]},
+    {id:"x3", kat:"mint", lern:true, pruefung:true, text:"mündliche Erläuterungen nicht gleichzeitig zum Ablauf von Experimenten geben", trigger:[{k:"stoer",w:EIN},{k:"merk",w:EIN}]},
+
+    {id:"s1", kat:"musport", lern:true, pruefung:true, text:"Musik: Höraufgaben und Melodieführung eingeschränkt bewerten", trigger:[{k:"stoer",w:EIN},{k:"laut",w:EIN}]},
+    {id:"s2", kat:"musport", lern:true, pruefung:true, text:"Sport: Anleitungen visualisieren oder vormachen", trigger:[{k:"stoer",w:EIN},{k:"merk",w:EIN}]}
+  ]
+},
+
+/* ======================================================================
+   ADHS / ADS
+   ====================================================================== */
+adhs: {
+  id:"adhs", titel:"ADHS / ADS", langtitel:"ADHS / ADS",
+  symbol:"🎯", spalten:1, beschlusstrennung:false,
+  fachhinweis:"Der Nachteilsausgleich gilt für alle Fächer.",
+  kategorien:[
+    {id:"sitz",   label:"Wahl des Sitzplatzes",              note:"Ankreuzen, was beachtet werden soll."},
+    {id:"method", label:"Methodik",                          note:"Ankreuzen, was beachtet werden soll."},
+    {id:"ab",     label:"Arbeitsblätter",                    note:"Ankreuzen, was beachtet werden soll."},
+    {id:"hilfen", label:"Zusätzliche Hilfen",                note:"Ankreuzen, was beachtet werden soll."},
+    {id:"meth2",  label:"Zusätzliche methodische Hilfen",    note:"Ankreuzen, was beachtet werden soll."}
+  ],
+  kriterien:[
+    KRIT_DIAGNOSE,
+    {id:"aufmerk", label:"Aufmerksamkeit und Ausdauer",
+     hinweis:"Bei längeren Arbeitsphasen bei der Sache bleiben.", optionen:SKALA},
+    {id:"ablenk",  label:"Ablenkbarkeit durch Umfeld und Geräusche",
+     hinweis:"Reagiert stark auf Bewegung, Lautstärke oder Nachbartische.", optionen:SKALA},
+    {id:"impuls",  label:"Impulsivität und Bewegungsdrang",
+     hinweis:"Dazwischenrufen, Aufstehen, starkes Bewegungsbedürfnis.", optionen:SKALA},
+    {id:"schrift", label:"Schriftbild und Feinmotorik",
+     hinweis:"Lesbarkeit, Heftführung, Sorgfalt beim Schreiben.", optionen:SKALA},
+    {id:"tempo",   label:"Arbeitstempo beim Ab- und Mitschreiben",
+     hinweis:"Hält bei Tafelabschrift und Mitschriften mit.", optionen:SKALA},
+    {id:"organ",   label:"Arbeitsorganisation und Material",
+     hinweis:"Arbeitsplatz, Mappenführung, Vollständigkeit der Materialien.", optionen:SKALA},
+    {id:"regeln",  label:"Einhalten von Regeln und Absprachen",
+     hinweis:"Kommt mit Klassenregeln und Übergängen zurecht.", optionen:SKALA}
+  ],
+  massnahmen:[
+    {id:"p1", kat:"sitz", lern:true, text:"fester Sitzplatz, möglichst ohne häufigen Wechsel", trigger:[{k:"aufmerk",w:EIN},{k:"organ",w:EIN}]},
+    {id:"p2", kat:"sitz", lern:true, text:"Sitzen am Gruppentisch wegen erhöhter Ablenkung möglichst vermeiden", trigger:[{k:"ablenk",w:EIN}]},
+    {id:"p3", kat:"sitz", lern:true, text:"Sitzplatz in der Nähe der Tafel", trigger:[{k:"aufmerk",w:EIN}]},
+    {id:"p4", kat:"sitz", lern:true, text:"Sitzplatz möglichst in der Nähe der Lehrkraft", trigger:[{k:"aufmerk",w:EIN},{k:"regeln",w:EIN}]},
+    {id:"p5", kat:"sitz", lern:true, text:"Sitzplatz möglichst vorne bzw. mittig", trigger:[{k:"aufmerk",w:EIN}]},
+    {id:"p6", kat:"sitz", lern:true, text:"der Aktivität entgegenkommen, z. B. im Stehen arbeiten, Sitzball benutzen, kleine körperliche Übungen", trigger:[{k:"impuls",w:EIN}]},
+
+    {id:"m1", kat:"method", lern:true, text:"direkte Ansprache", trigger:[{k:"aufmerk",w:EIN}]},
+    {id:"m2", kat:"method", lern:true, text:"klare Aufgabenstruktur", trigger:[{k:"aufmerk",w:EIN},{k:"organ",w:EIN}]},
+    {id:"m3", kat:"method", lern:true, text:"präzise Arbeitsanweisungen", trigger:[{k:"aufmerk",w:EIN}]},
+    {id:"m4", kat:"method", lern:true, text:"klare Regeln", trigger:[{k:"regeln",w:EIN}]},
+    {id:"m5", kat:"method", lern:true, text:"Kopfhörer bei großer Klassenlautstärke, insbesondere bei Arbeiten und in Stillarbeitsphasen", trigger:[{k:"ablenk",w:EIN}]},
+    {id:"m6", kat:"method", lern:true, text:"Trennwände als Reizschutz", trigger:[{k:"ablenk",w:STARK}]},
+    {id:"m7", kat:"method", lern:true, text:"Pausen einplanen", trigger:[{k:"aufmerk",w:EIN},{k:"impuls",w:EIN}]},
+    {id:"m8", kat:"method", lern:true, text:"Freiräume überschaubar halten", trigger:[{k:"organ",w:EIN},{k:"regeln",w:EIN}]},
+    {id:"m9", kat:"method", lern:true, text:"konsequente Reaktion auf Regelverstöße", trigger:[{k:"regeln",w:EIN}]},
+    {id:"m10", kat:"method", lern:true, text:"Vereinbarung von Time-Outs (Verlassen des Klassenraums, eigenständige Wiederkehr, klare Absprachen)", trigger:[{k:"impuls",w:EIN},{k:"regeln",w:EIN}]},
+    {id:"m11", kat:"method", lern:true, text:"Rituale einsetzen", trigger:[{k:"organ",w:EIN},{k:"regeln",w:EIN}]},
+    {id:"m12", kat:"method", lern:true, text:"ruhige, verständnisvolle Sitznachbarinnen und Sitznachbarn", trigger:[{k:"ablenk",w:EIN}]},
+
+    {id:"a1", kat:"ab", lern:true, text:"deutliche Schrift, Schriftgröße mindestens 12, Zeilenabstand 1,5", trigger:[{k:"aufmerk",w:EIN}]},
+    {id:"a2", kat:"ab", lern:true, text:"Übersichtlichkeit bei Tafelbildern und Arbeitsblättern", trigger:[{k:"aufmerk",w:EIN},{k:"organ",w:EIN}]},
+    {id:"a3", kat:"ab", lern:true, text:"genügend Platz zum Schreiben und Korrigieren, eventuell andere Lineatur", trigger:[{k:"schrift",w:EIN}]},
+    {id:"a4", kat:"ab", lern:true, text:"Kopien verändert oder erleichtert, z. B. vergrößert", trigger:[{k:"schrift",w:EIN}]},
+    {id:"a5", kat:"ab", lern:true, text:"Platz für Notizen", trigger:[{k:"organ",w:EIN}]},
+
+    {id:"h1", kat:"hilfen", lern:true, text:"Arbeit mit dem Tablet oder Diktiergerät bei unleserlicher Schrift", trigger:[{k:"schrift",w:STARK}]},
+
+    {id:"n1", kat:"meth2", lern:true, text:"längere Arbeitszeit zum Ab- und Schreiben", trigger:[{k:"tempo",w:EIN}]},
+    {id:"n2", kat:"meth2", lern:true, text:"Arbeitsplatz herrichten: Es liegen nur die benötigten Dinge bereit, eventuell mit Kreppband abkleben", trigger:[{k:"organ",w:EIN},{k:"ablenk",w:EIN}]},
+    {id:"n3", kat:"meth2", lern:true, text:"Rückmeldungen und Lob auch für Teilerfolge", trigger:[{k:"aufmerk",w:EIN}]},
+    {id:"n4", kat:"meth2", lern:true, text:"während der Arbeitsphase für Ruhe sorgen", trigger:[{k:"ablenk",w:EIN}]}
+  ]
+},
+
+/* ======================================================================
+   AUTISMUS-SPEKTRUM
+   ====================================================================== */
+as: {
+  id:"as", titel:"Autismus-Spektrum", langtitel:"AS (Autismus-Spektrum)",
+  symbol:"🧩", spalten:1, beschlusstrennung:false,
+  fachhinweis:"Der Nachteilsausgleich AS gilt in allen Fächern.",
+  kategorien:[
+    {id:"raum",   label:"Räumliche und organisatorische Bedingungen", note:"Ankreuzen, was beachtet werden soll."},
+    {id:"didakt", label:"Didaktik, Methodik und technische Hilfen",   note:"Ankreuzen, was beachtet werden soll."},
+    {id:"sport",  label:"Sport",                                      note:"Ankreuzen, was beachtet werden soll."},
+    {id:"emosoz", label:"Emotional-soziale Unterstützung",            note:"Ankreuzen, was beachtet werden soll."}
+  ],
+  kriterien:[
+    KRIT_DIAGNOSE,
+    {id:"reiz",    label:"Reizempfindlichkeit (Geräusche, Licht, Gedränge)",
+     hinweis:"Belastung durch Klassenlautstärke, Bewegung, volle Räume.", optionen:BELASTUNG},
+    {id:"struktur",label:"Bedarf an Struktur und Vorhersehbarkeit",
+     hinweis:"Reagiert auf Wechsel von Raum, Sitzplatz, Ablauf oder Lehrkraft.", optionen:BELASTUNG},
+    {id:"sozial",  label:"Belastung durch soziale Arbeitsformen",
+     hinweis:"Partner- und Gruppenarbeit, Vorträge vor der Klasse.", optionen:BELASTUNG},
+    {id:"sprache", label:"Verständnis bildhafter Sprache",
+     hinweis:"Redewendungen, Metaphern, Ironie, mehrdeutige Aufgabenstellungen.", optionen:SKALA},
+    {id:"schrift", label:"Feinmotorik und Verschriftlichung",
+     hinweis:"Schreibmenge, Schriftbild, Tafelmitschrift.", optionen:SKALA},
+    {id:"verarb",  label:"Verarbeitungszeit für Informationen",
+     hinweis:"Benötigt mehr Zeit, um Anweisungen und Inhalte zu ordnen.", optionen:SKALA},
+    {id:"ersch",   label:"Emotional-soziale Erschöpfung",
+     hinweis:"Rückzugsbedarf im Schulalltag, Belastung in Pausen.", optionen:BELASTUNG}
+  ],
+  massnahmen:[
+    {id:"r1", kat:"raum", lern:true, text:"Sitzplatz im Klassenraum vom Wechsel ausschließen", trigger:[{k:"struktur",w:EIN}]},
+    {id:"r2", kat:"raum", lern:true, text:"Sitzplatzpartner vom Wechsel ausschließen", trigger:[{k:"struktur",w:EIN}]},
+    {id:"r3", kat:"raum", lern:true, text:"mittigen Sitzplatz ermöglichen", trigger:[{k:"reiz",w:EIN}]},
+    {id:"r4", kat:"raum", lern:true, text:"Geräusch- und Sichtschutz ermöglichen", trigger:[{k:"reiz",w:EIN}]},
+    {id:"r5", kat:"raum", lern:true, text:"Klassenarbeiten eventuell in einem reizarmen Raum außerhalb des Klassenverbandes schreiben lassen", trigger:[{k:"reiz",w:EIN}]},
+    {id:"r6", kat:"raum", lern:true, text:"individuelle Pausen auch während der Unterrichtszeit ermöglichen", trigger:[{k:"ersch",w:EIN}]},
+    {id:"r7", kat:"raum", lern:true, text:"festen Sitzplatz in Fachunterrichtsräumen ermöglichen", trigger:[{k:"struktur",w:EIN}]},
+    {id:"r8", kat:"raum", lern:true, text:"Pausen an ruhigen Orten verbringen lassen", trigger:[{k:"ersch",w:EIN},{k:"reiz",w:EIN}]},
+    {id:"r9", kat:"raum", lern:true, text:"Lehrerfortbildung „Autismus“ für alle unterrichtenden Kolleginnen und Kollegen", trigger:[{k:"diagnose",w:["ja"]}]},
+    {id:"r10", kat:"raum", lern:true, text:"„Kopfnoten“ (Arbeits- und Sozialverhalten) autismusspezifisch angleichen", trigger:[{k:"sozial",w:EIN}]},
+
+    {id:"d1", kat:"didakt", lern:true, text:"größere Exaktheitstoleranz bei feinmotorischen Anforderungen", trigger:[{k:"schrift",w:EIN}]},
+    {id:"d2", kat:"didakt", lern:true, text:"Arbeitsblätter schlicht gestalten", trigger:[{k:"reiz",w:EIN}]},
+    {id:"d3", kat:"didakt", lern:true, text:"vergrößerter Schriftgrad bei Arbeitsblättern", trigger:[{k:"schrift",w:EIN}]},
+    {id:"d4", kat:"didakt", lern:true, text:"eine Aufgabe pro Arbeitsblatt, vor allem bei Leistungsprüfungen", trigger:[{k:"reiz",w:EIN},{k:"verarb",w:EIN}]},
+    {id:"d5", kat:"didakt", lern:true, text:"Verzicht auf soziale Arbeitsformen (Partner- und Gruppenarbeit)", trigger:[{k:"sozial",w:EIN}]},
+    {id:"d6", kat:"didakt", lern:true, text:"Verzicht auf Vorträge vor dem Klassenverband", trigger:[{k:"sozial",w:EIN}]},
+    {id:"d7", kat:"didakt", lern:true, text:"Strukturierungshilfen gewähren (Time-Timer, Sanduhren, akustische Signale)", trigger:[{k:"struktur",w:EIN}]},
+    {id:"d8", kat:"didakt", lern:true, text:"autismusgerechte Übersetzung der unterrichtlichen Texte und Aufgabenstellungen", trigger:[{k:"sprache",w:EIN}]},
+    {id:"d9", kat:"didakt", lern:true, text:"Vermeiden von Redewendungen, Metaphern und Symbolsprache", trigger:[{k:"sprache",w:EIN}]},
+    {id:"d10", kat:"didakt", lern:true, text:"Interpretation von Texten durch alternative Aufgabenstellung ersetzen", trigger:[{k:"sprache",w:EIN}]},
+    {id:"d11", kat:"didakt", lern:true, text:"bei rechnerischen Aufgaben auf den Rechenweg verzichten", trigger:[{k:"schrift",w:EIN}]},
+    {id:"d12", kat:"didakt", lern:true, text:"die spezifisch mathematische Denkweise verstehen und erlauben, sie im Unterricht und bei Leistungsüberprüfungen umzusetzen", trigger:[{k:"diagnose",w:["ja"]}]},
+    {id:"d13", kat:"didakt", lern:true, text:"Verzicht auf umfangreiche Verschriftlichung von Texten", trigger:[{k:"schrift",w:EIN}]},
+    {id:"d14", kat:"didakt", lern:true, text:"statt Verschriftlichung mündliche Bearbeitung und Aufzeichnung als mp4 ermöglichen", trigger:[{k:"schrift",w:STARK}]},
+    {id:"d15", kat:"didakt", lern:true, text:"Kommunikationshilfen gewähren (Bildkarten, Symbolkarten, Signalkarten)", trigger:[{k:"sprache",w:EIN}]},
+    {id:"d16", kat:"didakt", lern:true, text:"Arbeitsabläufe mit Symbolkarten versehen, in einer Klarsichthülle auf dem Arbeitstisch befestigen und schrittweise visualisieren", trigger:[{k:"struktur",w:EIN}]},
+    {id:"d17", kat:"didakt", lern:true, text:"PC oder Tablet zur Verschriftlichung ermöglichen", trigger:[{k:"schrift",w:EIN}]},
+    {id:"d18", kat:"didakt", lern:true, text:"digitale Aufzeichnungsgeräte für Lehreransagen, Tafelbild und Ähnliches gestatten", trigger:[{k:"verarb",w:EIN}]},
+    {id:"d19", kat:"didakt", lern:true, text:"Verzicht auf Tafelmitschrift", trigger:[{k:"schrift",w:EIN}]},
+    {id:"d20", kat:"didakt", lern:true, text:"Ersatzleistungen für mündliche Unterrichtsbeteiligung anbieten", trigger:[{k:"sozial",w:EIN}]},
+    {id:"d21", kat:"didakt", lern:true, text:"Zeit gewähren, um Informationen verarbeiten zu können; eventuell Informationen zunächst sortieren lassen", trigger:[{k:"verarb",w:EIN}]},
+    {id:"d22", kat:"didakt", lern:true, text:"Verzicht auf Aufgabenstellungen zur zeitlichen Zuordnung (Ziffernblatt der Uhr lesen, zeitliche Einordnung in Texten)", trigger:[{k:"verarb",w:STARK}]},
+
+    {id:"s1", kat:"sport", lern:true, text:"Ersatzleistung für Teamsport gewähren", trigger:[{k:"sozial",w:EIN}]},
+    {id:"s2", kat:"sport", lern:true, text:"ruhige Auszeiten ermöglichen, z. B. in einem extra Raum", trigger:[{k:"ersch",w:EIN},{k:"reiz",w:EIN}]},
+
+    {id:"e1", kat:"emosoz", lern:true, text:"Gegenstände erlauben, die immer bei sich getragen werden", trigger:[{k:"ersch",w:EIN}]},
+    {id:"e2", kat:"emosoz", lern:true, text:"Klassencoaching von einer Fachkraft durchführen lassen", trigger:[{k:"sozial",w:EIN}]},
+    {id:"e3", kat:"emosoz", lern:true, text:"Spezialinteressen als Lernausgangspunkt nutzen und in den Unterrichtsstoff integrieren", trigger:[{k:"diagnose",w:["ja"]}]},
+    {id:"e4", kat:"emosoz", lern:true, text:"emotional betonte Bemerkungen vermeiden, Umstände und soziale Anforderungen faktisch und logisch erläutern", trigger:[{k:"sprache",w:EIN},{k:"sozial",w:EIN}]},
+    {id:"e5", kat:"emosoz", lern:true, text:"Äußerungen wörtlich verstehen und psychologische Interpretation vermeiden", trigger:[{k:"sprache",w:EIN}]},
+    {id:"e6", kat:"emosoz", lern:true, text:"emotional-soziale Erschöpfung ernst nehmen und entsprechende Auszeiten gewähren", trigger:[{k:"ersch",w:EIN}]},
+    {id:"e7", kat:"emosoz", lern:true, text:"Verzicht auf die Bewertung des Sozialverhaltens oder autismusspezifische Anpassung der Bewertung", trigger:[{k:"sozial",w:EIN}]}
+  ]
+},
+
+/* ======================================================================
+   DaF / DaZ
+   ====================================================================== */
+daf: {
+  id:"daf", titel:"DaF / DaZ", langtitel:"DaF (Deutsch als Fremdsprache)",
+  symbol:"🌍", spalten:1, beschlusstrennung:false,
+  fachhinweis:"Der Nachteilsausgleich gilt für alle Fächer.",
+  kategorien:[
+    {id:"grund",  label:"Grundsätzliches",      note:"Ankreuzen, was beachtet werden soll."},
+    {id:"exakt",  label:"Exaktheitstoleranz",   note:"Ankreuzen, was beachtet werden soll."},
+    {id:"technik",label:"Technische Hilfsmittel", note:"Ankreuzen, was beachtet werden soll."}
+  ],
+  kriterien:[
+    {id:"muendlich", label:"Sprachstand Deutsch — mündlich",
+     hinweis:"Verstehen und Sprechen im Unterrichtsgespräch.", optionen:SKALA},
+    {id:"schriftlich", label:"Sprachstand Deutsch — schriftlich",
+     hinweis:"Eigene Texte verfassen, Rechtschreibung, Grammatik.", optionen:SKALA},
+    {id:"lesen",     label:"Lesetempo bei deutschsprachigen Texten",
+     hinweis:"Sach- und Aufgabentexte in der vorgesehenen Zeit erfassen.", optionen:SKALA},
+    {id:"fachwort",  label:"Fachwortschatz",
+     hinweis:"Fachbegriffe der Unterrichtsfächer verstehen und verwenden.", optionen:SKALA},
+    {id:"tempo",     label:"Arbeitstempo",
+     hinweis:"Benötigt deutlich mehr Zeit für Aufgaben gleicher Art.", optionen:SKALA},
+    {id:"pruef",     label:"Belastung in Prüfungssituationen",
+     hinweis:"Leistungsabfall unter Zeitdruck oder Bewertungsdruck.", optionen:BELASTUNG},
+    {id:"sprachfoerd", label:"Besuch von Sprachförderunterricht / DaZ-Kurs",
+     hinweis:"Zusätzliche Förderung in der Schule oder außerhalb.", optionen:JANEIN}
+  ],
+  massnahmen:[
+    {id:"g1", kat:"grund", lern:true, text:"zusätzliche Bearbeitungszeit", trigger:[{k:"tempo",w:EIN},{k:"lesen",w:EIN},{k:"pruef",w:EIN}]},
+    {id:"g2", kat:"grund", lern:true, text:"Verwendung spezieller Arbeitsmittel (Wörterbuch)", trigger:[{k:"fachwort",w:EIN},{k:"schriftlich",w:EIN}]},
+    {id:"g3", kat:"grund", lern:true, text:"personelle Unterstützung", trigger:[{k:"muendlich",w:STARK},{k:"schriftlich",w:STARK}]},
+    {id:"g4", kat:"grund", lern:true, text:"alternative Präsentation von Aufgaben und Ergebnissen", trigger:[{k:"schriftlich",w:EIN}]},
+    {id:"g5", kat:"grund", lern:true, text:"alternative Leistungsnachweise (mündliche Prüfung)", trigger:[{k:"schriftlich",w:EIN}]},
+    {id:"g6", kat:"grund", lern:true, text:"Bereitstellung von Verständnishilfen und zusätzlichen Erläuterungen", trigger:[{k:"fachwort",w:EIN},{k:"lesen",w:EIN}]},
+
+    {id:"x1", kat:"exakt", lern:true, text:"individuelle Leistungsfeststellung in Einzelsituationen", trigger:[{k:"muendlich",w:EIN},{k:"pruef",w:EIN}]},
+
+    {id:"t1", kat:"technik", lern:true, text:"Tablet", trigger:[{k:"fachwort",w:EIN},{k:"schriftlich",w:EIN}]}
+  ]
+},
+
+/* ======================================================================
+   SELEKTIVER MUTISMUS
+   Hinweis: Für diesen Förderschwerpunkt liegt kein Schulbogen vor.
+   Der Katalog ist aus den schuleigenen Textbausteinen gegliedert und
+   sollte fachlich geprüft werden.
+   ====================================================================== */
+mutismus: {
+  id:"mutismus", titel:"Selektiver Mutismus", langtitel:"Selektiver Mutismus",
+  symbol:"🤫", spalten:1, beschlusstrennung:false,
+  fachhinweis:"Der Nachteilsausgleich gilt für alle Fächer. Grundlage sind die schuleigenen Textbausteine zum selektiven Mutismus sowie die Leitlinien für Pädagogen.",
+  kategorien:[
+    {id:"haltung", label:"Lernumgebung und Haltung",            note:"Ankreuzen, was beachtet werden soll."},
+    {id:"komm",    label:"Kommunikation im Unterricht",         note:"Ankreuzen, was beachtet werden soll."},
+    {id:"raum",    label:"Räumliche Bedingungen",               note:"Ankreuzen, was beachtet werden soll."},
+    {id:"leist",   label:"Leistungssituationen und Ersatzleistungen", note:"Ankreuzen, was beachtet werden soll."},
+    {id:"uebergang", label:"Übergänge und Zusammenarbeit",      note:"Ankreuzen, was beachtet werden soll."}
+  ],
+  kriterien:[
+    KRIT_DIAGNOSE,
+    {id:"lehrkraft", label:"Sprechen gegenüber Lehrkräften",
+     hinweis:"Spricht im Unterricht mit der Lehrkraft.",
+     optionen:[{wert:"unauffaellig",label:"regelmäßig"},{wert:"eingeschraenkt",label:"selten"},{wert:"stark",label:"gar nicht"}]},
+    {id:"mitschueler", label:"Sprechen gegenüber Mitschülerinnen und Mitschülern",
+     hinweis:"Spricht in der Klasse oder in kleinen Gruppen.",
+     optionen:[{wert:"unauffaellig",label:"regelmäßig"},{wert:"eingeschraenkt",label:"selten"},{wert:"stark",label:"gar nicht"}]},
+    {id:"nonverbal", label:"Nonverbale Beteiligung",
+     hinweis:"Zeigen, Nicken, Schreiben, Mitarbeit ohne Sprache.",
+     optionen:[{wert:"unauffaellig",label:"gut möglich"},{wert:"eingeschraenkt",label:"eingeschränkt"},{wert:"stark",label:"kaum möglich"}]},
+    {id:"vorlesen", label:"Lautes Lesen und Vortragen",
+     hinweis:"Vorlesen, Referate, Präsentationen vor der Klasse.", optionen:BELASTUNG},
+    {id:"gruppe", label:"Belastung durch Gruppengröße",
+     hinweis:"Unterschied zwischen Einzelsituation, Kleingruppe und Klassenverband.", optionen:BELASTUNG},
+    {id:"pruef", label:"Belastung in Prüfungssituationen",
+     hinweis:"Besonders bei mündlichen Leistungsnachweisen.", optionen:BELASTUNG},
+    {id:"wechsel", label:"Belastung durch Wechsel von Lehrkräften",
+     hinweis:"Neue Lehrkräfte, Vertretungsunterricht, Übergänge.", optionen:BELASTUNG}
+  ],
+  massnahmen:[
+    {id:"h1", kat:"haltung", lern:true, text:"eine sichere, ruhige und für das Kind komfortable Lernumgebung schaffen", trigger:[{k:"lehrkraft",w:EIN},{k:"gruppe",w:EIN}]},
+    {id:"h2", kat:"haltung", lern:true, text:"das Kind nicht zum Sprechen drängen und Druck durch andere Personen vermeiden", trigger:[{k:"lehrkraft",w:EIN},{k:"mitschueler",w:EIN}]},
+    {id:"h3", kat:"haltung", lern:true, text:"Angst vor dem Sprechen verständnisvoll und wertfrei berücksichtigen", trigger:[{k:"lehrkraft",w:EIN}]},
+    {id:"h4", kat:"haltung", lern:true, text:"geduldig und schrittweise vorgehen, Anforderungen nur langsam steigern", trigger:[{k:"lehrkraft",w:EIN}]},
+    {id:"h5", kat:"haltung", lern:true, text:"das Schweigen nicht als oppositionelles Verhalten oder persönliche Provokation bewerten", trigger:[{k:"lehrkraft",w:EIN},{k:"mitschueler",w:EIN}]},
+    {id:"h6", kat:"haltung", lern:true, text:"das Kind grundsätzlich in reguläre Klassenaktivitäten einbeziehen", trigger:[{k:"mitschueler",w:EIN}]},
+
+    {id:"k1", kat:"komm", lern:true, text:"mit Kommunikationssituationen beginnen, die dem Kind möglichst wenig Angst machen", trigger:[{k:"lehrkraft",w:EIN},{k:"gruppe",w:EIN}]},
+    {id:"k2", kat:"komm", lern:true, text:"nonverbale Kommunikation zunächst akzeptieren, z. B. Gesten, Zeigen, Nicken, Schreiben", trigger:[{k:"lehrkraft",w:EIN},{k:"mitschueler",w:EIN}]},
+    {id:"k3", kat:"komm", lern:true, text:"nonverbale Aktivitäten zur Interaktion ermöglichen, z. B. Puzzle, Brett- oder Kartenspiele", trigger:[{k:"nonverbal",w:EIN},{k:"mitschueler",w:EIN}]},
+    {id:"k4", kat:"komm", lern:true, text:"verbale Beteiligungsversuche unterstützen, ohne daraus ein besonderes Ereignis zu machen", trigger:[{k:"lehrkraft",w:EIN}]},
+    {id:"k5", kat:"komm", lern:true, text:"verbale Anforderungen schrittweise aufbauen: Mundbewegung – Ja/Nein – Flüstern – leises Sprechen – freies Sprechen", trigger:[{k:"lehrkraft",w:STARK},{k:"mitschueler",w:STARK}]},
+    {id:"k6", kat:"komm", lern:true, text:"Flüstern zu einer vertrauten Person oder Lehrkraft ermöglichen, gegebenenfalls außerhalb des Klassenraums", trigger:[{k:"gruppe",w:EIN}]},
+    {id:"k7", kat:"komm", lern:true, text:"keinen verpflichtenden Blickkontakt beim Sprechen verlangen", trigger:[{k:"lehrkraft",w:EIN}]},
+    {id:"k8", kat:"komm", lern:true, text:"Sprechfortschritte ruhig und zurückhaltend würdigen, ohne das Kind in den Mittelpunkt zu stellen", trigger:[{k:"lehrkraft",w:EIN}]},
+    {id:"k9", kat:"komm", lern:true, text:"vertraute Personen als Unterstützung in Kommunikationssituationen einbeziehen", trigger:[{k:"gruppe",w:EIN},{k:"wechsel",w:EIN}]},
+
+    {id:"r1", kat:"raum", lern:true, text:"bei Bedarf einen ruhigen Nebenraum oder eine reizärmere Umgebung nutzen", trigger:[{k:"gruppe",w:EIN}]},
+    {id:"r2", kat:"raum", lern:true, text:"bei Bedarf Sichtschutz oder eine kleine Stellwand für erste Sprechversuche ermöglichen", trigger:[{k:"mitschueler",w:EIN}]},
+    {id:"r3", kat:"raum", lern:true, text:"Sprechsituationen zunächst in kleinen, vertrauten Settings ermöglichen und erst schrittweise erweitern", trigger:[{k:"gruppe",w:EIN}]},
+
+    {id:"l1", kat:"leist", lern:true, text:"lautes Lesen oder Erzählen zunächst in vertrauter Umgebung bzw. mit einer vertrauten Begleitperson ermöglichen", trigger:[{k:"vorlesen",w:EIN}]},
+    {id:"l2", kat:"leist", lern:true, text:"Ton- oder Videoaufnahmen als alternative Form verbaler Beiträge ermöglichen, wenn dies für das Kind passend ist", trigger:[{k:"vorlesen",w:EIN},{k:"pruef",w:EIN}]},
+    {id:"l3", kat:"leist", lern:true, text:"Aufnahmen gegebenenfalls in einem separaten Raum und zunächst allein oder mit einer vertrauten Person erstellen lassen", trigger:[{k:"vorlesen",w:EIN},{k:"gruppe",w:EIN}]},
+    {id:"l4", kat:"leist", lern:true, text:"Ton- oder Videoaufnahmen nur mit ausdrücklicher Zustimmung des Kindes und der Erziehungsberechtigten vor anderen abspielen", trigger:[{k:"vorlesen",w:EIN}]},
+
+    {id:"u1", kat:"uebergang", lern:true, text:"Übergänge zu neuen Lehrkräften frühzeitig vorbereiten und Möglichkeiten zum vorherigen Kennenlernen schaffen", trigger:[{k:"wechsel",w:EIN}]}
+  ]
+}
+
+};
+
+/* =========================================================================
+   2. Zustand
+   ========================================================================= */
+
+var S = {
+  thema: "dyskalkulie",
+  schritt: 0,
+  modus: "regel",            // "regel" | "liste"
+  regelAngewendet: false,
+  stamm: {
+    name:"", vorname:"", klasse:"", klassenlehrkraft:"",
+    dauer:"schuljahr", schuljahr:"", beschlussdatum:"",
+    lehrkraefte:"", eltern:"", abstimmung:"einstimmig", ja:"", nein:"",
+    zusatz:""                // Freitext des katalogeigenen Zusatzfeldes
+  },
+  krit: {},                  // kriteriumId -> wert
+  wahl: {}                   // massnahmeId -> {lern:bool, pruefung:bool}
+};
+
+var SCHRITTE = [
+  {n:"Schritt 1", t:"Schülerdaten"},
+  {n:"Schritt 2", t:"Kriterien"},
+  {n:"Schritt 3", t:"Maßnahmen"},
+  {n:"Schritt 4", t:"Beschlussvorlage"}
+];
+
+function kat(){ return KATALOGE[S.thema]; }
+/* Bögen mit nur einer Spalte ("sollte beachtet werden") führen alles in .lern */
+function zweiSpalten(){ return kat().spalten !== 1; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function el(id){ return document.getElementById(id); }
+
+/* =========================================================================
+   3. Regelwerk
+   ========================================================================= */
+
+function istVorgeschlagen(m){
+  if(!m.trigger) return false;
+  for(var i=0;i<m.trigger.length;i++){
+    var t=m.trigger[i];
+    if(t.w.indexOf(S.krit[t.k])>-1) return true;
+  }
+  return false;
+}
+
+function regelnAnwenden(){
+  var ms=kat().massnahmen;
+  for(var i=0;i<ms.length;i++){
+    var m=ms[i];
+    if(m.fest) continue;
+    var v=istVorgeschlagen(m);
+    S.wahl[m.id]={lern: v && !!m.lern, pruefung: v && !!m.pruefung};
+  }
+}
+
+function alleAbwaehlen(){
+  var ms=kat().massnahmen;
+  for(var i=0;i<ms.length;i++){
+    if(!ms[i].fest) S.wahl[ms[i].id]={lern:false,pruefung:false};
+  }
+}
+
+function gewaehlt(m){
+  if(m.fest) return {lern:!!m.lern, pruefung:!!m.pruefung};
+  return S.wahl[m.id] || {lern:false,pruefung:false};
+}
+
+function zaehlen(){
+  var u=0,p=0, ms=kat().massnahmen;
+  for(var i=0;i<ms.length;i++){
+    var g=gewaehlt(ms[i]);
+    if(g.lern) u++;
+    if(g.pruefung) p++;
+  }
+  return {u:u,p:p};
+}
+
+/* =========================================================================
+   4. Rendering
+   ========================================================================= */
+
+function renderThemen(){
+  var s=el("thema"), h="";
+  for(var k in KATALOGE){ h+='<option value="'+k+'">'+esc(KATALOGE[k].titel)+"</option>"; }
+  s.innerHTML=h; s.value=S.thema;
+}
+
+function renderNav(){
+  var h="";
+  for(var i=0;i<SCHRITTE.length;i++){
+    h+='<button type="button" data-s="'+i+'" aria-current="'+(i===S.schritt)+'">'+
+       '<span class="n">'+SCHRITTE[i].n+'</span><span class="t">'+SCHRITTE[i].t+"</span></button>";
+  }
+  el("schrittnav").innerHTML=h;
+}
+
+function renderStatus(){
+  var z=zaehlen(), zwei=zweiSpalten();
+  el("z-unterricht").textContent=z.u;
+  el("z-pruefung").textContent=z.p;
+  el("l-unterricht").textContent = zwei ? "Unterricht" : "Maßnahmen";
+  el("f-pruefung").hidden = !zwei;
+  el("btn-zurueck").disabled = S.schritt===0;
+  el("btn-weiter").textContent = S.schritt===3 ? "Nach oben" : "Weiter";
+}
+
+function render(){
+  renderNav();
+  var h="";
+  if(S.schritt===0) h=viewStamm();
+  if(S.schritt===1) h=viewKriterien();
+  if(S.schritt===2) h=viewMassnahmen();
+  if(S.schritt===3) h=viewVorschau();
+  el("inhalt").innerHTML=h;
+  renderStatus();
+}
+
+/* --- Schritt 1 --- */
+function viewStamm(){
+  var d=S.stamm;
+  return '<section class="card">'+
+    '<h2>Schülerdaten und Geltungsdauer</h2>'+
+    '<p class="lead">Diese Angaben erscheinen auf beiden Blättern der Beschlussvorlage.</p>'+
+    '<div class="grid">'+
+      fInput("vorname","Vorname",d.vorname)+
+      fInput("name","Name",d.name)+
+      fInput("klasse","Klasse",d.klasse)+
+      fInput("klassenlehrkraft","Klassenlehrkraft",d.klassenlehrkraft)+
+      '<div class="field"><label for="f-dauer">Geltungsdauer</label><select id="f-dauer" data-f="dauer">'+
+        opt("hj1","1. Halbjahr",d.dauer)+opt("hj2","2. Halbjahr",d.dauer)+opt("schuljahr","gesamtes Schuljahr",d.dauer)+
+      "</select></div>"+
+      fInput("schuljahr","Schuljahr (z. B. 2026/27)",d.schuljahr)+
+      '<div class="field"><label for="f-beschlussdatum">Datum des Konferenzbeschlusses</label>'+
+        '<input type="date" id="f-beschlussdatum" data-f="beschlussdatum" value="'+esc(d.beschlussdatum)+'"></div>'+
+      '<div class="field"><label for="f-abstimmung">Abstimmungsergebnis</label><select id="f-abstimmung" data-f="abstimmung">'+
+        opt("einstimmig","einstimmig",d.abstimmung)+opt("mehrheitlich","mehrheitlich",d.abstimmung)+
+      "</select></div>"+
+      (d.abstimmung==="mehrheitlich" ?
+        fInput("ja","Ja-Stimmen",d.ja)+fInput("nein","Nein-Stimmen",d.nein) : "")+
+      '<div class="field full"><label for="f-lehrkraefte">Anwesende Lehrkräfte</label>'+
+        '<textarea id="f-lehrkraefte" data-f="lehrkraefte">'+esc(d.lehrkraefte)+"</textarea></div>"+
+      '<div class="field full"><label for="f-eltern">Anwesende Elternvertreterinnen und Elternvertreter</label>'+
+        '<textarea id="f-eltern" data-f="eltern">'+esc(d.eltern)+"</textarea></div>"+
+      (kat().zusatzfeld ?
+        '<div class="field full"><label for="f-zusatz">'+esc(kat().zusatzfeld.label)+"</label>"+
+          '<input type="text" id="f-zusatz" data-f="zusatz" value="'+esc(d.zusatz)+'"></div>' : "")+
+    "</div></section>";
+}
+function fInput(id,label,val){
+  return '<div class="field"><label for="f-'+id+'">'+esc(label)+'</label>'+
+    '<input type="text" id="f-'+id+'" data-f="'+id+'" value="'+esc(val)+'"></div>';
+}
+function opt(v,l,cur){ return '<option value="'+v+'"'+(cur===v?" selected":"")+">"+esc(l)+"</option>"; }
+
+/* --- Schritt 2 --- */
+function viewKriterien(){
+  var ks=kat().kriterien, h="";
+  h+='<section class="card"><h2>Kriterien — '+esc(kat().titel)+"</h2>"+
+     '<p class="lead">Grundlage für den Maßnahmenvorschlag im nächsten Schritt. Beobachtungen aus dem Unterricht genügen; die Einschätzung ersetzt keine Diagnostik.</p>';
+  for(var i=0;i<ks.length;i++){
+    var k=ks[i], o="";
+    for(var j=0;j<k.optionen.length;j++){
+      var op=k.optionen[j], sel=S.krit[k.id]===op.wert;
+      o+='<label><input type="radio" name="k-'+k.id+'" data-k="'+k.id+'" value="'+op.wert+'"'+
+         (sel?" checked":"")+">"+esc(op.label)+"</label>";
+    }
+    h+='<div class="krit"><div class="k-kopf"><span class="k-name">'+esc(k.label)+"</span></div>"+
+       '<p class="k-hint">'+esc(k.hinweis)+'</p><div class="skala">'+o+"</div></div>";
+  }
+  h+="</section>";
+  return h;
+}
+
+/* --- Schritt 3 --- */
+function viewMassnahmen(){
+  var k=kat(), h="";
+  h+='<section class="card">'+
+     '<h2>Maßnahmen festlegen</h2>'+
+     '<p class="lead">'+(zweiSpalten()
+       ? "Pro Maßnahme entscheiden Sie getrennt, ob sie im Unterricht, in Leistungssituationen oder in beidem gilt."
+       : "Der Schulbogen für diesen Förderschwerpunkt kennt nur eine Spalte: Angekreuzt wird, was beachtet werden soll.")+"</p>"+
+     '<div class="modusleiste">'+
+       '<div class="seg" role="group" aria-label="Auswahlmodus">'+
+         '<button type="button" data-modus="regel" aria-pressed="'+(S.modus==="regel")+'">Vorschlag aus Kriterien</button>'+
+         '<button type="button" data-modus="liste" aria-pressed="'+(S.modus==="liste")+'">Freie Checkliste</button>'+
+       "</div>"+
+       '<button type="button" class="linkbtn" id="btn-neu">Vorschlag neu berechnen</button>'+
+       '<button type="button" class="linkbtn" id="btn-leer">Alles abwählen</button>'+
+     "</div>";
+
+  if(S.modus==="regel"){
+    h+='<p class="hinweis">Vorausgewählt sind die Maßnahmen, die zu den erfassten Kriterien passen. Alles bleibt frei änderbar — die Konferenz entscheidet, nicht die Regel.</p>';
+  }
+
+  for(var c=0;c<k.kategorien.length;c++){
+    var kg=k.kategorien[c], rows="";
+    for(var i=0;i<k.massnahmen.length;i++){
+      var m=k.massnahmen[i];
+      if(m.kat!==kg.id) continue;
+      rows+=zeileMassnahme(m);
+    }
+    if(!rows) continue;
+    h+='<div class="kat"><h3>'+esc(kg.label)+'</h3><p class="kat-note">'+esc(kg.note)+"</p>"+rows+"</div>";
+  }
+  h+="</section>";
+  return h;
+}
+
+function zeileMassnahme(m){
+  var g=gewaehlt(m);
+  var badge = (S.modus==="regel" && !m.fest && istVorgeschlagen(m)) ? '<span class="m-badge">vorgeschlagen</span>' : "";
+  if(m.fest){
+    return '<div class="m"><div class="m-text">'+esc(m.text)+"</div>"+
+           '<div class="m-fix">gilt generell</div></div>';
+  }
+  var s='<div class="stempel">';
+  if(zweiSpalten()){
+    s+= m.lern ? stempel(m.id,"lern","Unterricht",g.lern) : '<span class="leer"></span>';
+    s+= m.pruefung ? stempel(m.id,"pruefung","Prüfung",g.pruefung) : '<span class="leer"></span>';
+  } else {
+    s+= stempel(m.id,"lern","beachten",g.lern);
+  }
+  s+="</div>";
+  return '<div class="m"><div class="m-text">'+esc(m.text)+badge+"</div>"+s+"</div>";
+}
+function stempel(id,feld,label,an){
+  return '<label><input type="checkbox" data-m="'+id+'" data-feld="'+feld+'"'+(an?" checked":"")+
+         '><span class="box"></span><span>'+esc(label)+"</span></label>";
+}
+
+/* --- Schritt 4 --- */
+function dauerText(){
+  var d=S.stamm, j=d.schuljahr||"20…/…";
+  if(d.dauer==="hj1") return "für die Dauer des 1. Halbjahres "+j;
+  if(d.dauer==="hj2") return "für die Dauer des 2. Halbjahres "+j;
+  return "für das gesamte Schuljahr "+j;
+}
+function datumText(s){
+  if(!s) return "____________";
+  var p=s.split("-"); return p[2]+"."+p[1]+"."+p[0];
+}
+function schuelerText(){
+  var d=S.stamm, n=[d.vorname,d.name].filter(Boolean).join(" ");
+  return n || "____________________";
+}
+function abstimmungText(){
+  var d=S.stamm;
+  return d.abstimmung==="einstimmig" ? "einstimmig"
+       : "mehrheitlich ("+(d.ja||"__")+" Ja / "+(d.nein||"__")+" Nein)";
+}
+
+function gewaehlteNachKategorie(){
+  var k=kat(), out=[];
+  for(var c=0;c<k.kategorien.length;c++){
+    var kg=k.kategorien[c], items=[];
+    for(var i=0;i<k.massnahmen.length;i++){
+      var m=k.massnahmen[i]; if(m.kat!==kg.id) continue;
+      var g=gewaehlt(m);
+      if(!g.lern && !g.pruefung) continue;
+      var bereich = !zweiSpalten() ? ""
+        : (g.lern && g.pruefung ? "Unterricht + Prüfung" : (g.lern ? "Unterricht" : "Prüfung"));
+      items.push({text:m.text, bereich:bereich, fest:!!m.fest});
+    }
+    if(items.length) out.push({label:kg.label, items:items});
+  }
+  return out;
+}
+
+function viewVorschau(){
+  var d=S.stamm, k=kat(), gruppen=gewaehlteNachKategorie();
+  var warn = (!d.name && !d.vorname) ? '<p class="fehler nichtdrucken">Es sind noch keine Schülerdaten erfasst. Die Vorlage enthält an diesen Stellen Platzhalter.</p>' : "";
+
+  var liste="";
+  for(var i=0;i<gruppen.length;i++){
+    liste+="<h4>"+esc(gruppen[i].label)+"</h4><ul>";
+    for(var j=0;j<gruppen[i].items.length;j++){
+      var it=gruppen[i].items[j];
+      liste+="<li>"+esc(it.text)+
+        ((it.fest || !it.bereich) ? "" : '<span class="geltung">'+esc(it.bereich)+"</span>")+"</li>";
+    }
+    liste+="</ul>";
+  }
+  if(!liste) liste='<p style="font-size:14px;color:#5C6B72">Es wurden noch keine Maßnahmen ausgewählt.</p>';
+
+  return warn+
+  '<section class="card nichtdrucken">'+
+    "<h2>Beschlussvorlage</h2>"+
+    '<p class="lead">Zwei Blätter: Konferenzbeschluss und Art und Umfang der Hilfen. Über „Drucken / PDF" erhalten Sie die Kopiervorlage, über „ODT" eine bearbeitbare Datei für LibreOffice oder Word.</p>'+
+    '<div class="buttonreihe">'+
+      '<button type="button" class="knopf" id="btn-print">Drucken / PDF</button>'+
+      '<button type="button" class="knopf zurueck" id="btn-odt">ODT herunterladen</button>'+
+    "</div>"+
+  "</section>"+
+
+  '<div id="vorschau">'+
+    '<div class="blatt">'+
+      '<div class="schule">Wilhelm-Röpke-Schule<small>Kooperative Gesamtschule Schwarmstedt</small></div>'+
+      '<div class="doktitel">Nachteilsausgleich — Konferenzbeschluss</div>'+
+      zeile("Beschluss vom", datumText(d.beschlussdatum))+
+      zeile("Förderschwerpunkt", k.langtitel)+
+      zeile("Schülerin / Schüler", schuelerText())+
+      zeile("Klasse", d.klasse||"________")+
+      zeile("Klassenlehrkraft", d.klassenlehrkraft||"________________________")+
+      zeile("Geltungsdauer", dauerText())+
+      zeile("Abstimmungsergebnis", abstimmungText())+
+      "<h4>Anwesende Lehrkräfte</h4><p style=\"font-size:14px;margin:0\">"+(esc(d.lehrkraefte)||"____________________________________________")+"</p>"+
+      "<h4>Anwesende Elternvertretung</h4><p style=\"font-size:14px;margin:0\">"+(esc(d.eltern)||"____________________________________________")+"</p>"+
+      '<p class="fuss">Der Nachteilsausgleich findet keine Erwähnung in den Zeugnissen. Je ein Exemplar verbleibt in der Schülerakte sowie bei den Erziehungsberechtigten.</p>'+
+      '<div class="unter"><div>Ort, Datum</div><div>Unterschrift Klassenlehrkraft</div></div>'+
+    "</div>"+
+
+    '<div class="blatt">'+
+      '<div class="schule">Wilhelm-Röpke-Schule<small>Kooperative Gesamtschule Schwarmstedt</small></div>'+
+      '<div class="doktitel">Art und Umfang der Hilfen — '+esc(k.titel)+"</div>"+
+      zeile("Beschluss vom", datumText(d.beschlussdatum))+
+      zeile("Schülerin / Schüler", schuelerText()+(d.klasse?", Klasse "+esc(d.klasse):""))+
+      ((k.zusatzfeld && d.zusatz) ? zeile(k.zusatzfeld.drucktext, d.zusatz) : "")+
+      liste+
+      (k.fachhinweis?'<p class="fuss">'+esc(k.fachhinweis)+"</p>":"")+
+      '<div class="unter"><div>Ort, Datum</div><div>Unterschrift Klassenlehrkraft</div></div>'+
+    "</div>"+
+  "</div>";
+}
+function zeile(l,v){ return '<div class="zeile"><span class="lbl">'+esc(l)+'</span><span class="val">'+esc(v)+"</span></div>"; }
+
+/* =========================================================================
+   5. ODT-Export — ZIP (unkomprimiert) + ODF-XML, ohne externe Bibliothek
+   ========================================================================= */
+
+var CRC_TAB=(function(){
+  var t=new Uint32Array(256);
+  for(var n=0;n<256;n++){ var c=n;
+    for(var k=0;k<8;k++){ c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); }
+    t[n]=c>>>0;
+  }
+  return t;
+})();
+function crc32(buf){
+  var c=0xFFFFFFFF;
+  for(var i=0;i<buf.length;i++){ c = CRC_TAB[(c ^ buf[i]) & 0xFF] ^ (c>>>8); }
+  return (c ^ 0xFFFFFFFF)>>>0;
+}
+function enc(s){ return new TextEncoder().encode(s); }
+
+function zipBauen(dateien){
+  var chunks=[], central=[], offset=0, i;
+  for(i=0;i<dateien.length;i++){
+    var f=dateien[i], nb=enc(f.name), crc=crc32(f.bytes), len=f.bytes.length;
+    var lh=new Uint8Array(30+nb.length), dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,len,true); dv.setUint32(22,len,true);
+    dv.setUint16(26,nb.length,true);
+    lh.set(nb,30);
+    chunks.push(lh,f.bytes);
+
+    var cd=new Uint8Array(46+nb.length), cv=new DataView(cd.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,len,true); cv.setUint32(24,len,true);
+    cv.setUint16(28,nb.length,true); cv.setUint32(42,offset,true);
+    cd.set(nb,46);
+    central.push(cd);
+    offset += lh.length + len;
+  }
+  var cdSize=0;
+  for(i=0;i<central.length;i++) cdSize+=central[i].length;
+  var eo=new Uint8Array(22), ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true);
+  ev.setUint16(8,central.length,true); ev.setUint16(10,central.length,true);
+  ev.setUint32(12,cdSize,true); ev.setUint32(16,offset,true);
+
+  var alle=chunks.concat(central,[eo]), gesamt=0;
+  for(i=0;i<alle.length;i++) gesamt+=alle[i].length;
+  var out=new Uint8Array(gesamt), pos=0;
+  for(i=0;i<alle.length;i++){ out.set(alle[i],pos); pos+=alle[i].length; }
+  return out;
+}
+
+var ODT_STYLES =
+'<?xml version="1.0" encoding="UTF-8"?>'+
+'<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"'+
+' xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"'+
+' xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.2">'+
+'<office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties'+
+' fo:page-width="21cm" fo:page-height="29.7cm" style:print-orientation="portrait"'+
+' fo:margin-top="2cm" fo:margin-bottom="2cm" fo:margin-left="2.2cm" fo:margin-right="2.2cm"/>'+
+'</style:page-layout></office:automatic-styles>'+
+'<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/>'+
+'</office:master-styles></office:document-styles>';
+
+function pStyle(name,attrsP,attrsT){
+  return '<style:style style:name="'+name+'" style:family="paragraph">'+
+    '<style:paragraph-properties '+attrsP+'/>'+
+    '<style:text-properties '+attrsT+'/></style:style>';
+}
+function p(style,text){ return '<text:p text:style-name="'+style+'">'+esc(text)+"</text:p>"; }
+
+function odtBauen(){
+  var d=S.stamm, k=kat(), gruppen=gewaehlteNachKategorie(), b="";
+
+  var styles=
+    pStyle("Schule",'fo:margin-bottom="0.05cm"','fo:font-size="16pt" fo:font-weight="bold"')+
+    pStyle("Schule2",'fo:margin-bottom="0.5cm"','fo:font-size="10pt" fo:color="#5C6B72"')+
+    pStyle("Titel",'fo:margin-top="0.3cm" fo:margin-bottom="0.5cm" fo:border-top="0.06cm solid #16202B" fo:border-bottom="0.02cm solid #16202B" fo:padding-top="0.2cm" fo:padding-bottom="0.2cm"','fo:font-size="13pt" fo:font-weight="bold"')+
+    pStyle("Zeile",'fo:margin-bottom="0.12cm" fo:border-bottom="0.002cm dotted #B0B8B6" fo:padding-bottom="0.08cm" style:join-border="false"','fo:font-size="11pt"')+
+    pStyle("H4",'fo:margin-top="0.55cm" fo:margin-bottom="0.15cm"','fo:font-size="9pt" fo:font-weight="bold" fo:color="#5C6B72"')+
+    pStyle("Item",'fo:margin-left="0.6cm" fo:text-indent="-0.4cm" fo:margin-bottom="0.1cm"','fo:font-size="11pt"')+
+    pStyle("Std",'fo:margin-bottom="0.15cm"','fo:font-size="11pt"')+
+    pStyle("Fuss",'fo:margin-top="0.6cm" fo:border-top="0.002cm solid #B0B8B6" fo:padding-top="0.2cm"','fo:font-size="9pt" fo:color="#5C6B72"')+
+    pStyle("Unter",'fo:margin-top="1.4cm"','fo:font-size="10pt" fo:color="#5C6B72"')+
+    pStyle("Umbruch",'fo:break-before="page"','fo:font-size="16pt" fo:font-weight="bold"');
+
+  /* Blatt 1 */
+  b+=p("Schule","Wilhelm-Röpke-Schule");
+  b+=p("Schule2","Kooperative Gesamtschule Schwarmstedt");
+  b+=p("Titel","Nachteilsausgleich — Konferenzbeschluss");
+  b+=p("Zeile","Beschluss vom:  "+datumText(d.beschlussdatum));
+  b+=p("Zeile","Förderschwerpunkt:  "+k.langtitel);
+  b+=p("Zeile","Schülerin / Schüler:  "+schuelerText());
+  b+=p("Zeile","Klasse:  "+(d.klasse||"________"));
+  b+=p("Zeile","Klassenlehrkraft:  "+(d.klassenlehrkraft||"________________________"));
+  b+=p("Zeile","Geltungsdauer:  "+dauerText());
+  b+=p("Zeile","Abstimmungsergebnis:  "+abstimmungText());
+  b+=p("H4","ANWESENDE LEHRKRÄFTE");
+  b+=p("Std",d.lehrkraefte||"____________________________________________");
+  b+=p("H4","ANWESENDE ELTERNVERTRETUNG");
+  b+=p("Std",d.eltern||"____________________________________________");
+  b+=p("Fuss","Der Nachteilsausgleich findet keine Erwähnung in den Zeugnissen. Je ein Exemplar verbleibt in der Schülerakte sowie bei den Erziehungsberechtigten.");
+  b+=p("Unter","Ort, Datum: ____________________     Unterschrift Klassenlehrkraft: ____________________");
+
+  /* Blatt 2 */
+  b+=p("Umbruch","Wilhelm-Röpke-Schule");
+  b+=p("Schule2","Kooperative Gesamtschule Schwarmstedt");
+  b+=p("Titel","Art und Umfang der Hilfen — "+k.titel);
+  b+=p("Zeile","Beschluss vom:  "+datumText(d.beschlussdatum));
+  b+=p("Zeile","Schülerin / Schüler:  "+schuelerText()+(d.klasse?", Klasse "+d.klasse:""));
+  if(k.zusatzfeld && d.zusatz) b+=p("Zeile",k.zusatzfeld.drucktext+":  "+d.zusatz);
+  for(var i=0;i<gruppen.length;i++){
+    b+=p("H4",gruppen[i].label.toUpperCase());
+    for(var j=0;j<gruppen[i].items.length;j++){
+      var it=gruppen[i].items[j];
+      b+=p("Item","•  "+it.text+((it.fest||!it.bereich)?"":"   ["+it.bereich+"]"));
+    }
+  }
+  if(!gruppen.length) b+=p("Std","Es wurden keine Maßnahmen ausgewählt.");
+  if(k.fachhinweis) b+=p("Fuss",k.fachhinweis);
+  b+=p("Unter","Ort, Datum: ____________________     Unterschrift Klassenlehrkraft: ____________________");
+
+  var content=
+  '<?xml version="1.0" encoding="UTF-8"?>'+
+  '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"'+
+  ' xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"'+
+  ' xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"'+
+  ' xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.2">'+
+  "<office:automatic-styles>"+styles+"</office:automatic-styles>"+
+  "<office:body><office:text>"+b+"</office:text></office:body></office:document-content>";
+
+  var manifest=
+  '<?xml version="1.0" encoding="UTF-8"?>'+
+  '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">'+
+  '<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/>'+
+  '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>'+
+  '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>'+
+  "</manifest:manifest>";
+
+  return zipBauen([
+    {name:"mimetype", bytes:enc("application/vnd.oasis.opendocument.text")},
+    {name:"META-INF/manifest.xml", bytes:enc(manifest)},
+    {name:"styles.xml", bytes:enc(ODT_STYLES)},
+    {name:"content.xml", bytes:enc(content)}
+  ]);
+}
+
+function odtLaden(){
+  var bytes=odtBauen();
+  var blob=new Blob([bytes],{type:"application/vnd.oasis.opendocument.text"});
+  var name="NTA_"+kat().titel+"_"+(S.stamm.name||"Vorlage")+".odt";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=name.replace(/[^A-Za-z0-9_.\-äöüÄÖÜß]/g,"_");
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+
+/* =========================================================================
+   6. Ereignisse
+   ========================================================================= */
+
+document.addEventListener("input", function(e){
+  var t=e.target;
+  if(t.dataset.f!==undefined){ S.stamm[t.dataset.f]=t.value;
+    if(t.dataset.f==="abstimmung") render(); return; }
+});
+document.addEventListener("change", function(e){
+  var t=e.target;
+  if(t.dataset.f!==undefined && t.tagName==="SELECT"){ S.stamm[t.dataset.f]=t.value;
+    if(t.dataset.f==="abstimmung") render(); return; }
+  if(t.dataset.k!==undefined){ S.krit[t.dataset.k]=t.value; S.regelAngewendet=false; return; }
+  if(t.dataset.m!==undefined){
+    var id=t.dataset.m;
+    if(!S.wahl[id]) S.wahl[id]={lern:false,pruefung:false};
+    S.wahl[id][t.dataset.feld]=t.checked;
+    renderStatus(); return;
+  }
+  if(t.id==="thema"){ S.thema=t.value; S.krit={}; S.wahl={}; S.regelAngewendet=false; S.schritt=0; render(); }
+});
+
+document.addEventListener("click", function(e){
+  var t=e.target.closest("button"); if(!t) return;
+
+  if(t.dataset.s!==undefined){ zuSchritt(parseInt(t.dataset.s,10)); return; }
+  if(t.dataset.modus){
+    S.modus=t.dataset.modus;
+    if(S.modus==="regel"){ regelnAnwenden(); } else { alleAbwaehlen(); }
+    render(); return;
+  }
+  if(t.id==="btn-neu"){ regelnAnwenden(); S.modus="regel"; render(); return; }
+  if(t.id==="btn-leer"){ alleAbwaehlen(); render(); return; }
+  if(t.id==="btn-print"){ window.print(); return; }
+  if(t.id==="btn-odt"){ odtLaden(); return; }
+  if(t.id==="btn-zurueck"){ zuSchritt(S.schritt-1); return; }
+  if(t.id==="btn-weiter"){
+    if(S.schritt===3){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    zuSchritt(S.schritt+1); return;
+  }
+});
+
+function zuSchritt(i){
+  if(i<0||i>3) return;
+  if(i===2 && S.modus==="regel" && !S.regelAngewendet){ regelnAnwenden(); S.regelAngewendet=true; }
+  S.schritt=i;
+  render();
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+/* Vorauswahl über die Adresse: …/Nachteilsausgleich Mathematik.html?thema=lrs
+   So verlinkt die Hauptseite „Nachteilsausgleiche“ die einzelnen Schwerpunkte. */
+(function vorauswahl(){
+  var m = /[?&]thema=([^&]+)/.exec(window.location.search);
+  if(!m) return;
+  var w = decodeURIComponent(m[1]).toLowerCase();
+  if(KATALOGE[w]) S.thema = w;
+})();
+
+renderThemen();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachteilsausgleiche · KGS - Digital</title>
+<meta name="description" content="Übersicht der Förderschwerpunkte: Dyskalkulie, LRS, AVWS, ADHS/ADS, Autismus-Spektrum, DaF/DaZ und selektiver Mutismus. Von hier aus startet die Arbeitshilfe mit dem passenden Maßnahmenkatalog.">
+
+<!-- =========================================================
+     NACHTEILSAUSGLEICHE – HAUPTSEITE (Inklusion) · KGS - Digital
+     Verlinkt die Arbeitshilfe mit vorausgewähltem Förderschwerpunkt
+     über Nachteilsausgleich.html?thema=<id>.
+
+     NEUEN FÖRDERSCHWERPUNKT AUFNEHMEN
+     Unten im Block SCHWERPUNKTE eine Zeile ergänzen. Die id muss
+     derselbe Schlüssel sein wie im Block KATALOGE der Arbeitshilfe.
+     ========================================================= -->
+
+<link rel="stylesheet" href="../../assets/kgs.css">
+<style>
+/* Ergänzungen dieser Seite */
+.kachel .symbol { font-size: 30px; }
+.kachel .umfang {
+  display: inline-block; margin-top: 10px; padding: 4px 12px;
+  background: var(--badge-bg); color: var(--indigo);
+  border-radius: 999px; font-size: 12.5px; font-weight: 700;
+}
+.spalten-hinweis { margin-top: 8px; font-size: 13px; color: var(--tinte-leise); }
+.ablauf { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-top: 4px; }
+@media (max-width: 720px) { .ablauf { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.ablauf div { padding-top: 10px; border-top: 2px solid var(--linie); }
+.ablauf .nr { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--indigo); }
+.ablauf .tx { font-size: 14px; color: var(--tinte-leise); margin-top: 2px; }
+.abschnitt { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #c9cbe8; }
+</style>
+</head>
+
+<body>
+<div class="huelle">
+
+  <div class="karte">
+    <h1 class="kopf-titel"><span class="symbol">⚖️</span> Nachteilsausgleiche</h1>
+    <p class="kopf-untertitel">Für jeden Förderschwerpunkt ein Katalog aus den Schulbögen: Kriterien erfassen, Maßnahmen festlegen, Konferenzbeschluss und Hilfenübersicht als Kopiervorlage ausgeben.</p>
+
+    <div class="buttonreihe" style="margin-top:18px">
+      <a class="knopf zurueck" href="../index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Inklusion
+      </a>
+      <a class="knopf" href="Nachteilsausgleich.html">Arbeitshilfe ohne Vorauswahl öffnen</a>
+    </div>
+
+    <hr class="trenner">
+
+    <div class="ablauf">
+      <div><p class="nr">Schritt 1</p><p class="tx">Schülerdaten und Geltungsdauer erfassen</p></div>
+      <div><p class="nr">Schritt 2</p><p class="tx">Kriterien aus der Unterrichtsbeobachtung einschätzen</p></div>
+      <div><p class="nr">Schritt 3</p><p class="tx">Vorgeschlagene Maßnahmen prüfen und anpassen</p></div>
+      <div><p class="nr">Schritt 4</p><p class="tx">Beschlussvorlage drucken oder als ODT laden</p></div>
+    </div>
+  </div>
+
+  <p class="abschnitt">Förderschwerpunkt wählen</p>
+  <div class="kachelraster" id="raster"></div>
+
+  <div class="karte" style="margin-top:22px">
+    <h2 style="margin:0 0 6px;font-size:17px;font-weight:700;color:var(--indigo)">Hinweise zur Nutzung</h2>
+    <p style="margin:0 0 8px;font-size:14.5px;color:var(--tinte-leise)">
+      Die Arbeitshilfe speichert nichts und überträgt nichts. Alle Eingaben bleiben im Browser
+      und sind nach dem Schließen des Fensters weg — ein Ausdruck oder die ODT-Datei ist die
+      einzige dauerhafte Form.
+    </p>
+    <p style="margin:0 0 8px;font-size:14.5px;color:var(--tinte-leise)">
+      Die Kriterienabfrage stützt sich auf Unterrichtsbeobachtung und ersetzt keine Diagnostik.
+      Der daraus erzeugte Vorschlag ist ein Entwurf: Über die Maßnahmen entscheidet die Konferenz.
+    </p>
+    <p style="margin:0;font-size:14.5px;color:var(--tinte-leise)">
+      Maßnahmen unter „Grundsätzliches“ und „Methodik“ gelten nach den Schulbögen generell und
+      sind nicht beschlusspflichtig; alle übrigen sind es.
+    </p>
+  </div>
+
+  <p class="fusszeile"><a href="../../">KGS - Digital</a></p>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   SCHWERPUNKTE — id muss dem Schlüssel im Block KATALOGE der
+   Arbeitshilfe entsprechen (Nachteilsausgleich.html).
+   ========================================================================= */
+var SCHWERPUNKTE = [
+  {id:"dyskalkulie", symbol:"🔢", titel:"Dyskalkulie",
+   text:"Rechenstörung. Zahl- und Stellenwertverständnis, Automatisierung, Textaufgaben, Geometrie.",
+   umfang:"34 Maßnahmen", spalten:2},
+
+  {id:"lrs", symbol:"📖", titel:"LRS / Legasthenie",
+   text:"Lese-Rechtschreib-Schwäche. Lesen, Rechtschreibung, Schreibtempo, Fremdsprachen.",
+   umfang:"34 Maßnahmen", spalten:2},
+
+  {id:"avws", symbol:"👂", titel:"AVWS",
+   text:"Auditive Verarbeitungs- und Wahrnehmungsstörung. Mit Teilkatalogen für Deutsch, MINT, Musik und Sport.",
+   umfang:"36 Maßnahmen", spalten:2},
+
+  {id:"adhs", symbol:"🎯", titel:"ADHS / ADS",
+   text:"Aufmerksamkeit, Ablenkbarkeit, Bewegungsdrang, Arbeitsorganisation.",
+   umfang:"28 Maßnahmen", spalten:1},
+
+  {id:"as", symbol:"🧩", titel:"Autismus-Spektrum",
+   text:"Reizempfindlichkeit, Struktur, soziale Arbeitsformen, Verschriftlichung, emotional-soziale Unterstützung.",
+   umfang:"41 Maßnahmen", spalten:1},
+
+  {id:"daf", symbol:"🌍", titel:"DaF / DaZ",
+   text:"Deutsch als Fremdsprache. Bearbeitungszeit, Arbeitsmittel, alternative Leistungsnachweise.",
+   umfang:"8 Maßnahmen", spalten:1},
+
+  {id:"mutismus", symbol:"🤫", titel:"Selektiver Mutismus",
+   text:"Lernumgebung, Kommunikation, Ersatzleistungen. Katalog aus den Textbausteinen — fachlich noch zu prüfen.",
+   umfang:"23 Maßnahmen", spalten:1}
+];
+
+(function aufbauen(){
+  var h="";
+  for(var i=0;i<SCHWERPUNKTE.length;i++){
+    var s=SCHWERPUNKTE[i];
+    h+='<a class="kachel" href="Nachteilsausgleich.html?thema='+encodeURIComponent(s.id)+'">'+
+         '<span class="symbol">'+s.symbol+"</span>"+
+         "<h2>"+s.titel+"</h2>"+
+         "<p>"+s.text+"</p>"+
+         '<p class="spalten-hinweis">'+(s.spalten===2
+            ? "Bogen mit zwei Spalten: Unterricht und Prüfung"
+            : "Bogen mit einer Spalte: „sollte beachtet werden“")+"</p>"+
+         '<span class="umfang">'+s.umfang+"</span>"+
+       "</a>";
+  }
+  document.getElementById("raster").innerHTML=h;
+})();
+</script>
+</body>
+</html>

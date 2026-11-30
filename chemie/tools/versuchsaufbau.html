@@ -1802,7 +1802,13 @@ var WZ_IC = {
   radierer: '<svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
   zu: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   ebene: '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" stroke-opacity=".45"/></svg>',
-  rgb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.8 4.5M12 12l-7.8 4.5"/></svg>'
+  rgb: '<svg viewBox="0 0 24 24" style="width:34px;height:34px"><defs>' +
+    '<linearGradient id="wfO" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset=".5" stop-color="#ffcc00"/><stop offset="1" stop-color="#ff9500"/></linearGradient>' +
+    '<linearGradient id="wfL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34c759"/><stop offset="1" stop-color="#00c7be"/></linearGradient>' +
+    '<linearGradient id="wfR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#007aff"/><stop offset="1" stop-color="#af52de"/></linearGradient></defs>' +
+    '<path d="M12 2.5 21 7.5 12 12.5 3 7.5Z" fill="url(#wfO)" stroke="#1f2430" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M3 7.5 12 12.5V22L3 17Z" fill="url(#wfL)" stroke="#1f2430" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M21 7.5 12 12.5V22l9-5Z" fill="url(#wfR)" stroke="#1f2430" stroke-width="1.4" stroke-linejoin="round"/></svg>',
 };
 var FESTE_FARBEN = [['#1f2430', 'Schwarz'], ['#d0261d', 'Rot'], ['#1459c7', 'Blau']];
 

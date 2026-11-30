@@ -139,10 +139,11 @@
     </span>
     <span class="gruppe">
       <button class="kb" id="zoomAus" title="Verkleinern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg></button>
-      <button class="kb" id="zoomFit" title="Ganze Fläche zeigen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="kb" id="zoomFit" title="Ganze Fläche zeigen"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="10" rx="1.5"/><path d="M2 12h2M20 12h2M12 2v2M12 20v2"/></svg></button>
       <button class="kb" id="zoomEin" title="Vergrößern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></button>
     </span>
     <button class="kb" id="rasterBtn" title="Raster ein/aus"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+    <button class="kb" id="vollBtn" title="Vollbild"><svg viewBox="0 0 24 24" id="vollIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="kb" id="exportBtn" title="Speichern und Ausgeben">
       <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="txt">Ausgabe</span>
     </button>
@@ -671,11 +672,11 @@ function sucheFang(eigene, ausgenommen) {
     var fremde = weltAnker(o);
     eigene.forEach(function (e) {
       var passt = PAAR[e.t]; if (!passt) return;
-      fremde.forEach(function (f) {
+      fremde.forEach(function (f, fi) {
         if (passt.indexOf(f.t) < 0) return;
         var z = f.linie ? naechsterAufStrecke(e.p, f.p1, f.p2) : f.p;
         var dx = z[0] - e.p[0], dy = z[1] - e.p[1], dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < radius && (!best || dist < best.dist)) best = { dist: dist, dx: dx, dy: dy, ziel: z };
+        if (dist < radius && (!best || dist < best.dist)) best = { dist: dist, dx: dx, dy: dy, ziel: z, oid: o.id, ai: fi };
       });
     });
   });
@@ -844,6 +845,7 @@ function vorAenderung() {
 }
 // nach jeder abgeschlossenen Änderung
 function festschreiben(ohneSync) {
+  verbindungenPruefen();
   letzterStand = zustand();
   try { localStorage.setItem(SPEICHER_KEY, letzterStand); } catch (e) {}
   if (!ohneSync) syncLokalGeaendert();
@@ -1044,7 +1046,38 @@ function bewegen(w) {
     }
   }
   geste.orig.forEach(function (it) { zeichneObjekt(obj(it.id)); });
+  verbindungenNachziehen(auswahl);
   zeichneOverlay();
+}
+// Schlauch- und Kabelenden, die an einem Gerät hängen, folgen dem Gerät
+function verbindungenNachziehen(ids) {
+  objs.forEach(function (l) {
+    if (l.typ !== 'linie' || !l.v) return;
+    var sx = 0, sy = 0, geaendert = false;
+    for (var i = 0; i < 2; i++) {
+      var b = l.v[i]; if (!b || ids.indexOf(b.id) < 0) continue;
+      var g = obj(b.id), an = g ? weltAnker(g)[b.a] : null;
+      if (!an || an.linie) { l.v[i] = null; continue; }
+      var dx = an.p[0] - l.p[i][0], dy = an.p[1] - l.p[i][1];
+      if (Math.abs(dx) + Math.abs(dy) < 0.05) continue;
+      l.p[i] = [r1(an.p[0]), r1(an.p[1])]; sx += dx / 2; sy += dy / 2; geaendert = true;
+    }
+    if (!geaendert) return;
+    if (l.c) l.c = [r1(l.c[0] + sx), r1(l.c[1] + sy)];
+    zeichneObjekt(l);
+  });
+}
+// löst Verbindungen, deren Ende nicht mehr am Gerät sitzt (Gerät gelöscht, Schlauch weggezogen)
+function verbindungenPruefen() {
+  objs.forEach(function (l) {
+    if (l.typ !== 'linie' || !l.v) return;
+    for (var i = 0; i < 2; i++) {
+      var b = l.v[i]; if (!b) continue;
+      var g = obj(b.id), an = g ? weltAnker(g)[b.a] : null;
+      if (!an || an.linie || Math.hypot(an.p[0] - l.p[i][0], an.p[1] - l.p[i][1]) > 1) l.v[i] = null;
+    }
+    if (!l.v[0] && !l.v[1]) delete l.v;
+  });
 }
 function verschiebe(o, orig, dx, dy) {
   if (!o) return;
@@ -1076,7 +1109,9 @@ function griffZiehen(w) {
     var i = g.h === 'p0' ? 0 : 1, p = [r1(w[0]), r1(w[1])];
     if (o.art !== 'pfeil' && o.art !== 'linie') {
       var fang = sucheFang([{ t: 'ende', p: p }], [o.id]);
-      if (fang) { p = [r1(fang.ziel[0]), r1(fang.ziel[1])]; fangMarke = fang.ziel; }
+      if (!o.v) o.v = [null, null];
+      o.v[i] = null;
+      if (fang) { p = [r1(fang.ziel[0]), r1(fang.ziel[1])]; fangMarke = fang.ziel; o.v[i] = { id: fang.oid, a: fang.ai }; }
     }
     o.p[i] = p;
   } else if (g.h === 'c') {
@@ -1085,6 +1120,7 @@ function griffZiehen(w) {
     o.leader = [r1(w[0]), r1(w[1])];
   }
   zeichneObjekt(o);
+  if (o.typ === 'geraet') verbindungenNachziehen([o.id]);
   zeichneOverlay();
 }
 
@@ -1249,16 +1285,20 @@ $('#kontext').addEventListener('click', function (e) {
     var d = DEV[o.g], i = d.opt.werte.indexOf(o[d.opt.k]);
     o[d.opt.k] = d.opt.werte[(i + 1) % d.opt.werte.length];
     geraetNeuZeichnen(o);
-  } else if (k === 'spiegel') { o.f = o.f ? 0 : 1; zeichneObjekt(o); }
-  else if (k === 'dreh90') { o.r = ((o.r + 90 + 180) % 360) - 180; zeichneObjekt(o); }
-  else if (k === 'reset') { o.r = 0; o.s = 1; zeichneObjekt(o); }
+  } else if (k === 'spiegel') { o.f = o.f ? 0 : 1; zeichneObjekt(o); verbindungenNachziehen([o.id]); }
+  else if (k === 'dreh90') { o.r = ((o.r + 90 + 180) % 360) - 180; zeichneObjekt(o); verbindungenNachziehen([o.id]); }
+  else if (k === 'reset') { o.r = 0; o.s = 1; zeichneObjekt(o); verbindungenNachziehen([o.id]); }
   else if (k === 'leader') {
     if (o.leader) o.leader = null;
     else { var t = textMasse(o); o.leader = [r1(o.x + t.w / 2 + 60), r1(o.y + t.h / 2 + 50)]; }
     zeichneObjekt(o);
   } else if (k === 'gerade') { o.c = null; zeichneObjekt(o); }
   else if (k === 'kopie') {
-    var neu = liste.map(function (x) { var c = klon(x); c.id = neueId(); verschiebe(c, x, 30, 30); return c; });
+    var zuordnung = {};
+    var neu = liste.map(function (x) { var c = klon(x); c.id = neueId(); zuordnung[x.id] = c.id; verschiebe(c, x, 30, 30); return c; });
+    neu.forEach(function (c) {
+      if (c.v) c.v = c.v.map(function (b) { return b && zuordnung[b.id] ? { id: zuordnung[b.id], a: b.a } : null; });
+    });
     objs = objs.concat(neu); auswahl = neu.map(function (c) { return c.id; });
     zeichneAlles();
   } else if (k === 'vor' || k === 'zur') {
@@ -1694,6 +1734,29 @@ klick('#redoBtn', wiederholen);
 klick('#zoomEin', function () { zoomUm(1.25); });
 klick('#zoomAus', function () { zoomUm(1 / 1.25); });
 klick('#zoomFit', einpassen);
+// Vollbild: Board (Chrome) und iPad (Safari, mit Präfix)
+function imVollbild() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+klick('#vollBtn', function () {
+  var el = document.documentElement;
+  try {
+    if (imVollbild()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      var f = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!f) { melde('Vollbild wird hier nicht unterstützt. Tipp: Seite zum Home-Bildschirm hinzufügen.', 4500); return; }
+      var r = f.call(el);
+      if (r && r.catch) r.catch(function () { melde('Vollbild wurde vom Browser abgelehnt.'); });
+    }
+  } catch (e) { melde('Vollbild wird hier nicht unterstützt.'); }
+});
+function vollbildAnzeige() {
+  var an = imVollbild();
+  $('#vollBtn').classList.toggle('an', an);
+  $('#vollIcon').innerHTML = an ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+  setTimeout(groesseGeaendert, 150);
+}
+document.addEventListener('fullscreenchange', vollbildAnzeige);
+document.addEventListener('webkitfullscreenchange', vollbildAnzeige);
 klick('#rasterBtn', function (b) { raster = !raster; b.classList.toggle('an', raster); $('#rasterFl').style.display = raster ? '' : 'none'; });
 klick('#bibBtn', function (b) {
   var zu = $('#bib').classList.toggle('zu'); b.classList.toggle('an', !zu);

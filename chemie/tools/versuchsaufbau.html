@@ -1379,11 +1379,8 @@ function zeigeFuellung(o, knopf) {
       var bg = f.id === 'fest' ? 'repeating-radial-gradient(circle at 3px 3px,#6b5b45 0 1.5px,#cfc4ad 1.6px 5px)' : f.f;
       return '<div class="farbe' + (o.fc === f.id ? ' an' : '') + '" data-f="' + f.id + '" title="' + esc(f.name) + '" style="background:' + bg + '"></div>';
     }).join('') + '</div>';
-  var kr = $('#kontext').getBoundingClientRect(), br = $('#buehne').getBoundingClientRect();
   el.classList.add('sicht');
-  var x = clamp(kr.left - br.left, 6, br.width - 312), y = kr.bottom - br.top + 6;
-  if (y + el.offsetHeight > br.height) y = kr.top - br.top - el.offsetHeight - 6;
-  el.style.left = x + 'px'; el.style.top = y + 'px';
+  fuellungPlatzieren(o);
   var start = true;
   $('#fuellStand').addEventListener('input', function () {
     if (start) { vorAenderung(); start = false; }
@@ -1400,6 +1397,27 @@ function zeigeFuellung(o, knopf) {
       el.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('an', x === f); });
     });
   });
+}
+// Das Feld darf weder das Gerät noch die Leiste verdecken: rechts, links, darunter oder darüber – was zuerst passt
+function fuellungPlatzieren(o) {
+  var el = $('#fuellung'), br = $('#buehne').getBoundingClientRect(), kr = $('#kontext').getBoundingClientRect();
+  var r = rahmen(o), w = el.offsetWidth, h = el.offsetHeight, abst = 30;
+  var g = { x: r.x * ansicht.s + ansicht.tx, y: r.y * ansicht.s + ansicht.ty, w: r.w * ansicht.s, h: r.h * ansicht.s };
+  var k = { x: kr.left - br.left, y: kr.top - br.top, w: kr.width, h: kr.height };
+  var my = clamp(g.y + g.h / 2 - h / 2, 6, br.height - h - 6), mx = clamp(g.x + g.w / 2 - w / 2, 6, br.width - w - 6);
+  var kandidaten = [
+    [g.x + g.w + abst, my], [g.x - w - abst, my],
+    [mx, g.y + g.h + abst], [mx, k.y - h - abst], [mx, g.y - h - abst]
+  ];
+  function frei(x, y) {
+    if (x < 4 || y < 4 || x + w > br.width - 4 || y + h > br.height - 4) return false;
+    function schneidet(q) { return x < q.x + q.w && x + w > q.x && y < q.y + q.h && y + h > q.y; }
+    return !schneidet(g) && !schneidet(k);
+  }
+  var wahl = null;
+  for (var i = 0; i < kandidaten.length && !wahl; i++) if (frei(kandidaten[i][0], kandidaten[i][1])) wahl = kandidaten[i];
+  if (!wahl) wahl = [g.x + g.w / 2 > br.width / 2 ? 6 : br.width - w - 6, 6];   // notfalls in die freie Ecke
+  el.style.left = wahl[0] + 'px'; el.style.top = wahl[1] + 'px';
 }
 function versteckeFuellung() { $('#fuellung').classList.remove('sicht'); }
 

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Grafik mehrfach</title>
+<meta name="description" content="Farbgrafik aus einer PDF oder einem Foto ausschneiden und 2-, 4-, 6- oder 8-mal auf eine A4-Seite setzen – mit Graustufen und Schnittmarken. Spart Farbkopien. Läuft im Browser, nichts wird hochgeladen.">
+<meta name="kgs-kategorie" content="Drucken & Kopieren">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+  :root{
+    --seite:#2a2c8e; --bg:#eef0f5; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280; --line:#e3e6ee;
+    --accent:#1e2a78; --accent-hover:#16205c; --accent-ink:#ffffff; --accent-soft:#e6e8fb; --indigo:#312e91; --radius:16px;
+  }
+  *{box-sizing:border-box;min-width:0}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--seite);color:var(--ink);
+    -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  header{display:flex;align-items:center;gap:14px;margin:12px 14px 0;padding:0 16px;background:var(--panel);border-radius:var(--radius);height:56px;box-shadow:0 1px 3px rgba(15,20,60,.12)}
+  header .zurueck{min-height:38px;padding:6px 12px;font-size:14px;color:var(--accent);background:transparent;border:1.5px solid var(--line);font-weight:600}
+  header .zurueck:hover{background:var(--bg)}
+  header h1{margin:0;font-size:21px;letter-spacing:-.01em;white-space:nowrap;color:var(--indigo)}
+  header span{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;height:calc(100% - 68px);transition:grid-template-columns .25s}
+  body.out main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+
+  .panel{background:var(--panel);border:0;border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;box-shadow:0 1px 3px rgba(15,20,60,.12)}
+  #left{padding:10px}
+  #right{padding:14px 16px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:14px}
+  body.out #right{grid-template-columns:290px minmax(0,1fr);align-content:stretch}
+
+  #cfg{display:flex;flex-direction:column;gap:8px}
+  #cfg > *{flex-shrink:0}
+  #pv{display:flex;flex-direction:column;gap:6px;min-height:0}
+  .pvbox{background:var(--bg);border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:center;height:340px}
+  body.out .pvbox{flex:1;height:auto;min-height:320px}
+  .pvbox canvas{display:block;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+
+  @media (max-width:900px){
+    main, body.out main{grid-template-columns:minmax(0,1fr);height:auto}
+    body.out #right{grid-template-columns:minmax(0,1fr)}
+    #viewer{height:60vh!important}
+    body.out .pvbox{height:420px;flex:none}
+  }
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .grp{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:12px;padding:3px}
+  .grp span{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+  button,.btn{font:inherit;font-size:15px;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+  .grp button{background:transparent;min-width:44px}
+  button:disabled{opacity:.4;cursor:default}
+  .primary{background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .primary:hover:not(:disabled){background:var(--accent-hover)}
+  .ghost{background:transparent;color:var(--accent);border:1px solid var(--accent-soft)}
+  .seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;background:transparent;padding:8px 6px}
+  .seg button.on{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+
+  #viewer{flex:1;min-height:0;overflow:auto;background:#dfe2ec;border-radius:10px;position:relative;-webkit-overflow-scrolling:touch}
+  #viewer.pan{cursor:grab}
+  #viewer.pan.dragging{cursor:grabbing}
+  #stage{position:relative;margin:12px auto;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+  #viewer.select #stage{touch-action:none;cursor:crosshair}
+  #pageCanvas{display:block;width:100%;height:100%}
+  #sel{position:absolute;border:2px solid var(--accent);background:rgba(30,42,120,.12);box-shadow:0 0 0 9999px rgba(0,0,0,.25);display:none;touch-action:none;cursor:move}
+  .h{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;display:flex;align-items:center;justify-content:center}
+  .h::after{content:"";width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+  .h[data-h=nw]{left:0;top:0;cursor:nwse-resize}.h[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+  .h[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.h[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+  #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px;gap:8px;pointer-events:none}
+  #empty b{font-size:20px;color:var(--ink)}
+  .hint{color:var(--muted);font-size:13px;margin:8px 4px 0}
+
+  h2{font-size:15px;margin:6px 0 0;display:flex;align-items:center;gap:8px}
+  h2 i{font-style:normal;background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .thumb{background:var(--bg);border-radius:10px;height:130px;display:flex;align-items:center;justify-content:center;padding:8px}
+  .thumb canvas{display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .small{font-size:13px;color:var(--muted);margin:0 2px}
+  .lbl{font-size:14px;margin-top:4px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer;padding:2px 0}
+  .switch{position:relative;width:52px;height:32px;flex:none}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:#c9cec9;border-radius:32px;transition:.2s}
+  .switch span::before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch input:checked+span{background:var(--accent)}
+  .switch input:checked+span::before{transform:translateX(20px)}
+  .switch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  #grayOpts{background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+  .slider{display:grid;grid-template-columns:78px minmax(0,1fr) 38px;align-items:center;gap:8px;font-size:14px}
+  .slider input{width:100%;height:32px;accent-color:var(--accent);margin:0}
+  .slider output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .small-btn{min-height:36px;padding:6px 10px;font-size:14px;align-self:flex-end}
+  #makePdf.done{background:var(--accent-soft);color:var(--accent);opacity:1}
+  #outBtns{display:flex;gap:8px}
+  #outBtns > *{flex:1}
+  #snapRow{display:flex;flex-direction:column;gap:8px}
+  #snapBtns{display:flex;flex-direction:column;gap:6px}
+  #backBtn{display:none}
+
+  /* Ausgabe-Ansicht: Schritt 1 kompakt, alles ohne Scrollen sichtbar */
+  body.out #cfg{gap:6px}
+  body.out h2{margin:2px 0 0}
+  body.out #snapRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+  body.out .thumb{height:78px;padding:4px}
+  body.out #snapBtns button{min-height:36px;padding:6px 10px;font-size:13.5px}
+  body.out #backBtn{display:inline-flex}
+  body.out #snapInfo{display:none}
+  body.out .seg button{min-height:38px;padding:6px}
+  body.out .row{padding:0}
+  body.out #grayOpts{padding:4px 10px;gap:0}
+  body.out .slider input{height:28px}
+  body.out .small-btn{min-height:28px;padding:2px 8px}
+  body.out #makePdf, body.out #outBtns > *{min-height:40px;padding:8px 10px}
+
+  #busy{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;font-weight:600;z-index:10}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:11}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn zurueck" href="../">← Werkzeuge</a>
+  <h1>🖨️ Grafik mehrfach</h1>
+  <span>Grafik ausschneiden · mehrfach auf eine Seite · Farbkosten sparen</span>
+</header>
+
+<main>
+  <section id="left" class="panel">
+    <div class="toolbar">
+      <label class="btn primary">📄 PDF / Foto öffnen<input type="file" id="file" accept="application/pdf,image/*" hidden></label>
+      <div class="grp"><button id="prev" disabled>◀</button><span id="pageInfo">–</span><button id="next" disabled>▶</button></div>
+      <div class="grp"><button id="zoomOut" disabled>−</button><span id="zoomInfo">–</span><button id="zoomIn" disabled>+</button></div>
+      <div class="seg" id="modeSeg">
+        <button data-val="select" class="on">⬚ Auswählen</button>
+        <button data-val="pan">✋ Blättern</button>
+      </div>
+    </div>
+    <div id="viewer" class="select">
+      <div id="stage" hidden>
+        <canvas id="pageCanvas"></canvas>
+        <div id="sel"><div class="h" data-h="nw"></div><div class="h" data-h="ne"></div><div class="h" data-h="sw"></div><div class="h" data-h="se"></div></div>
+      </div>
+      <div id="empty"><b>PDF oder Foto öffnen</b>z. B. eine eingescannte Buchseite oder ein Arbeitsblatt.<br>Die Datei bleibt auf deinem Gerät, es wird nichts hochgeladen.</div>
+    </div>
+    <p class="hint">Rahmen um die Grafik ziehen, verschieben oder an den Ecken anpassen. Mausrad: zoomen auf den Mauszeiger. Zum Verschieben der Seite auf „Blättern“ umschalten (oder mittlere Maustaste).</p>
+  </section>
+
+  <section id="right" class="panel">
+    <div id="cfg">
+      <h2><i>1</i>Ausschnitt</h2>
+      <div id="snapRow">
+        <div class="thumb"><canvas id="snapPrev" hidden></canvas><span id="snapEmpty" class="small">Noch kein Ausschnitt</span></div>
+        <div id="snapBtns">
+          <button id="snapBtn" class="primary" disabled>📸 Ausschnitt übernehmen</button>
+          <button id="backBtn" class="ghost">⇤ Auswahl vergrößern</button>
+        </div>
+      </div>
+      <p class="small" id="snapInfo"></p>
+
+      <h2><i>2</i>Anordnung</h2>
+      <div class="seg" id="nSeg">
+        <button data-val="2">2×</button><button data-val="4" class="on">4×</button><button data-val="6">6×</button><button data-val="8">8×</button>
+      </div>
+      <label class="row">Graustufen (Schwarz-Weiß)<span class="switch"><input type="checkbox" id="gray"><span></span></span></label>
+      <div id="grayOpts" hidden>
+        <label class="slider"><span>Helligkeit</span><input type="range" id="bright" min="-100" max="100" step="1" value="0"><output id="brightVal">0</output></label>
+        <label class="slider"><span>Kontrast</span><input type="range" id="contrast" min="-50" max="100" step="1" value="0"><output id="contrastVal">0</output></label>
+        <button id="grayReset" class="ghost small-btn">Regler zurücksetzen</button>
+      </div>
+      <div class="lbl">Schnittmarken</div>
+      <div class="seg" id="marksSeg">
+        <button data-val="none">Aus</button><button data-val="corners" class="on">Ecken</button><button data-val="lines">Linien</button>
+      </div>
+      <div class="seg" id="alignSeg">
+        <button data-val="graphic" class="on">An der Grafik</button><button data-val="even">Blatt gleich teilen</button>
+      </div>
+
+      <h2><i>3</i>PDF</h2>
+      <button id="makePdf" class="primary" disabled>PDF erstellen</button>
+      <div id="outBtns" hidden>
+        <button id="share" class="primary">⤴︎ Teilen / Drucken</button>
+        <a id="download" class="btn primary">⬇︎ Speichern</a>
+      </div>
+    </div>
+
+    <div id="pv">
+      <div class="pvbox" id="pvbox"><canvas id="layoutPrev"></canvas></div>
+      <p class="small" id="layoutInfo"></p>
+    </div>
+  </section>
+</main>
+
+<div id="busy">Bitte warten …</div>
+<div id="toast"></div>
+
+<script>
+{
+"use strict";
+const $ = id => document.getElementById(id);
+const MM = 72 / 25.4;
+const A4 = { w: 595.28, h: 841.89 };
+const LIBS_OK = typeof pdfjsLib !== "undefined" && typeof PDFLib !== "undefined";
+if (typeof pdfjsLib !== "undefined")
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const S = {
+  pdf: null, pdfPage: null, img: null, fileName: "grafik",
+  page: 1, pages: 0, pw: 0, ph: 0, zoom: 1, scale: 1,
+  sel: null, snap: null, out: null,
+  n: 4, gray: false, bright: 0, contrast: 0, marks: "corners", align: "graphic", mode: "select",
+  snapSmall: null, cache: {},
+  pdfBytes: null, pdfUrl: null, pdfName: ""
+};
+let renderTask = null, renderTimer = null;
+
+/* ---------- Hilfen ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 3000); }
+function busy(on, msg) { $("busy").textContent = msg || "Bitte warten …"; $("busy").style.display = on ? "flex" : "none"; }
+function segment(id, cb) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle("on", x === b));
+    cb(b.dataset.val);
+  });
+}
+const cm = pt => (pt / MM / 10).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+if (!LIBS_OK) toast("Bibliotheken nicht geladen – bitte Internetverbindung prüfen.");
+
+/* ---------- Datei öffnen ---------- */
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  busy(true, "Datei wird geöffnet …");
+  try {
+    S.fileName = f.name.replace(/\.[^.]+$/, "") || "grafik";
+    if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+      const buf = await f.arrayBuffer();
+      S.pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      S.img = null; S.pages = S.pdf.numPages;
+    } else {
+      S.img = await loadImage(f); S.pdf = null; S.pages = 1;
+    }
+    S.page = 1; S.zoom = 1;
+    await showPage();
+  } catch (err) {
+    console.error(err); toast("Die Datei konnte nicht geöffnet werden.");
+  }
+  busy(false);
+});
+function loadImage(f) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im); im.onerror = rej;
+    im.src = URL.createObjectURL(f);
+  });
+}
+async function showPage() {
+  if (S.pdf) {
+    S.pdfPage = await S.pdf.getPage(S.page);
+    const v = S.pdfPage.getViewport({ scale: 1 });
+    S.pw = v.width; S.ph = v.height;
+  } else {
+    S.pw = S.img.naturalWidth; S.ph = S.img.naturalHeight;
+  }
+  S.sel = null;
+  $("empty").hidden = true; $("stage").hidden = false;
+  $("pageInfo").textContent = `${S.page} / ${S.pages}`;
+  $("prev").disabled = S.page <= 1; $("next").disabled = S.page >= S.pages;
+  $("zoomIn").disabled = $("zoomOut").disabled = false;
+  const c = $("pageCanvas"); c.width = 1; c.height = 1;
+  renderView();
+  $("viewer").scrollTo(0, 0);
+}
+
+/* ---------- Seite darstellen ---------- */
+// Größe sofort setzen (altes Bild wird gestreckt), scharf neu zeichnen etwas später
+function layoutView() {
+  if (!S.pw) return;
+  const v = $("viewer");
+  const fit = Math.min((v.clientWidth - 24) / S.pw, (v.clientHeight - 24) / S.ph);
+  S.scale = fit * S.zoom;
+  const st = $("stage");
+  st.style.width = S.pw * S.scale + "px"; st.style.height = S.ph * S.scale + "px";
+  updateSel();
+  $("zoomInfo").textContent = Math.round(S.zoom * 100) + " %";
+}
+function scheduleRender(delay) { clearTimeout(renderTimer); renderTimer = setTimeout(drawPage, delay || 0); }
+function renderView() { layoutView(); scheduleRender(0); }
+
+async function drawPage() {
+  if (!S.pw) return;
+  const sc = S.scale, cssW = S.pw * sc, cssH = S.ph * sc;
+  let dpr = window.devicePixelRatio || 1;
+  const maxPx = 14e6;
+  if (cssW * cssH * dpr * dpr > maxPx) dpr = Math.sqrt(maxPx / (cssW * cssH));
+  const off = document.createElement("canvas");
+  off.width = Math.round(cssW * dpr); off.height = Math.round(cssH * dpr);
+  const octx = off.getContext("2d");
+  octx.fillStyle = "#fff"; octx.fillRect(0, 0, off.width, off.height);
+  if (S.pdf) {
+    if (renderTask) renderTask.cancel();
+    const task = renderTask = S.pdfPage.render({ canvasContext: octx, viewport: S.pdfPage.getViewport({ scale: sc * dpr }) });
+    try { await task.promise; } catch (e) { return; }      // abgebrochen
+    if (task !== renderTask) return;
+    renderTask = null;
+  } else {
+    octx.drawImage(S.img, 0, 0, off.width, off.height);
+  }
+  if (sc !== S.scale) return;                               // inzwischen weitergezoomt
+  const c = $("pageCanvas");
+  c.width = off.width; c.height = off.height;
+  c.getContext("2d").drawImage(off, 0, 0);
+}
+
+function zoomAt(z, cx, cy) {
+  if (!S.pw) return;
+  const v = $("viewer"), st = $("stage");
+  const r = st.getBoundingClientRect();
+  const px = (cx - r.left) / S.scale, py = (cy - r.top) / S.scale;
+  S.zoom = clamp(z, 0.5, 8);
+  layoutView();
+  const r2 = st.getBoundingClientRect();
+  v.scrollLeft += r2.left + px * S.scale - cx;
+  v.scrollTop += r2.top + py * S.scale - cy;
+  scheduleRender(150);
+}
+function zoomCenter(f) {
+  const r = $("viewer").getBoundingClientRect();
+  zoomAt(S.zoom * f, r.left + r.width / 2, r.top + r.height / 2);
+}
+$("zoomIn").onclick = () => zoomCenter(1.25);
+$("zoomOut").onclick = () => zoomCenter(1 / 1.25);
+$("viewer").addEventListener("wheel", e => {
+  if (!S.pw) return;
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  zoomAt(S.zoom * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
+}, { passive: false });
+
+$("prev").onclick = () => { if (S.page > 1) { S.page--; showPage(); } };
+$("next").onclick = () => { if (S.page < S.pages) { S.page++; showPage(); } };
+let rsT;
+window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { renderView(); refreshPreviews(); }, 200); });
+
+segment("modeSeg", v => {
+  S.mode = v;
+  $("viewer").classList.toggle("select", v === "select");
+  $("viewer").classList.toggle("pan", v === "pan");
+});
+
+/* ---------- Seite mit der Maus verschieben (Blättern-Modus oder mittlere Taste) ---------- */
+let pan = null;
+$("viewer").addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse") return;
+  if (!(e.button === 1 || (S.mode === "pan" && e.button === 0))) return;
+  e.preventDefault();
+  const v = $("viewer");
+  pan = { x: e.clientX, y: e.clientY, sl: v.scrollLeft, st: v.scrollTop };
+  v.setPointerCapture(e.pointerId); v.classList.add("dragging");
+}, true);
+$("viewer").addEventListener("pointermove", e => {
+  if (!pan) return;
+  const v = $("viewer");
+  v.scrollLeft = pan.sl - (e.clientX - pan.x); v.scrollTop = pan.st - (e.clientY - pan.y);
+});
+function endPan() { pan = null; $("viewer").classList.remove("dragging"); }
+$("viewer").addEventListener("pointerup", endPan);
+$("viewer").addEventListener("pointercancel", endPan);
+
+/* ---------- Auswahlrahmen ---------- */
+const stage = $("stage");
+let drag = null;
+function toPage(e) {
+  const r = stage.getBoundingClientRect();
+  return { x: clamp((e.clientX - r.left) / S.scale, 0, S.pw), y: clamp((e.clientY - r.top) / S.scale, 0, S.ph) };
+}
+function updateSel() {
+  const el = $("sel");
+  if (!S.sel || S.sel.w <= 0 || S.sel.h <= 0) { el.style.display = "none"; }
+  else {
+    el.style.display = "block";
+    el.style.left = S.sel.x * S.scale + "px"; el.style.top = S.sel.y * S.scale + "px";
+    el.style.width = S.sel.w * S.scale + "px"; el.style.height = S.sel.h * S.scale + "px";
+  }
+  $("snapBtn").disabled = !(S.sel && S.sel.w > 0);
+}
+stage.addEventListener("pointerdown", e => {
+  if (pan || S.mode !== "select" || !S.pw || e.button !== 0) return;
+  e.preventDefault();
+  const handle = e.target.dataset && e.target.dataset.h;
+  stage.setPointerCapture(e.pointerId);
+  const p = toPage(e), s = S.sel;
+  if (handle && s) drag = { type: "resize", h: handle, orig: { ...s } };
+  else if (s && p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h) drag = { type: "move", start: p, orig: { ...s } };
+  else { drag = { type: "new", start: p }; S.sel = { x: p.x, y: p.y, w: 0, h: 0 }; }
+  updateSel();
+});
+stage.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = toPage(e), o = drag.orig;
+  if (drag.type === "new") {
+    const a = drag.start;
+    S.sel = { x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.abs(p.x - a.x), h: Math.abs(p.y - a.y) };
+  } else if (drag.type === "move") {
+    S.sel = { ...o, x: clamp(o.x + p.x - drag.start.x, 0, S.pw - o.w), y: clamp(o.y + p.y - drag.start.y, 0, S.ph - o.h) };
+  } else {
+    let x1 = o.x, y1 = o.y, x2 = o.x + o.w, y2 = o.y + o.h;
+    if (drag.h.includes("w")) x1 = p.x;
+    if (drag.h.includes("e")) x2 = p.x;
+    if (drag.h.includes("n")) y1 = p.y;
+    if (drag.h.includes("s")) y2 = p.y;
+    S.sel = { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
+  }
+  updateSel();
+});
+function endDrag() {
+  if (!drag) return;
+  drag = null;
+  if (S.sel && (S.sel.w * S.scale < 10 || S.sel.h * S.scale < 10)) S.sel = null;
+  updateSel();
+}
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+
+/* ---------- Ausschnitt (Snapshot) ---------- */
+$("snapBtn").onclick = async () => {
+  if (!S.sel) return;
+  busy(true, "Ausschnitt wird erzeugt …");
+  try {
+    S.snap = await renderSnap(S.sel);
+    S.snapSmall = downscale(S.snap, 900);
+    S.cache = {}; invalidatePdf();
+    setOutMode(true);
+  } catch (e) { console.error(e); toast("Ausschnitt konnte nicht erzeugt werden."); }
+  busy(false);
+};
+async function renderSnap(s) {
+  let k = S.pdf ? 300 / 72 : 1;                       // PDF: 300 dpi
+  k = Math.min(k, Math.sqrt(12e6 / (s.w * s.h)), 5000 / Math.max(s.w, s.h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(s.w * k)); c.height = Math.max(1, Math.round(s.h * k));
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  if (S.pdf) {
+    await S.pdfPage.render({
+      canvasContext: ctx, viewport: S.pdfPage.getViewport({ scale: k }),
+      transform: [1, 0, 0, 1, -s.x * k, -s.y * k]
+    }).promise;
+  } else {
+    ctx.drawImage(S.img, s.x, s.y, s.w, s.h, 0, 0, c.width, c.height);
+  }
+  c.dataset.dpi = S.pdf ? Math.round(k * 72) : "";
+  return c;
+}
+function downscale(src, max) {
+  const k = Math.min(1, max / Math.max(src.width, src.height));
+  if (k === 1) return src;
+  const c = document.createElement("canvas");
+  c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+// small=true: verkleinerte Version für die Vorschau (schnell), sonst volle Auflösung fürs PDF
+function outputCanvas(small) {
+  if (!S.snap) return null;
+  const src = small ? S.snapSmall : S.snap;
+  if (!S.gray) return src;
+  const key = (small ? "s" : "f") + S.bright + "|" + S.contrast;
+  if (S.cache[key]) return S.cache[key];
+  // Nachschlagetabelle: Helligkeit verschiebt, Kontrast streckt um die Mitte
+  const lut = new Uint8ClampedArray(256), f = 1 + S.contrast / 100, b = S.bright * 1.28;
+  for (let i = 0; i < 256; i++) lut[i] = (i - 128) * f + 128 + b;
+  const c = document.createElement("canvas");
+  c.width = src.width; c.height = src.height;
+  const ctx = c.getContext("2d"); ctx.drawImage(src, 0, 0);
+  const d = ctx.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const l = lut[(0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]) | 0];
+    a[i] = a[i + 1] = a[i + 2] = l;
+  }
+  ctx.putImageData(d, 0, 0);
+  for (const k in S.cache) if (k[0] === key[0]) delete S.cache[k];   // nur eine Version je Größe behalten
+  return S.cache[key] = c;
+}
+
+/* ---------- Ansicht umschalten: Auswahl / Ausgabe ---------- */
+function setOutMode(on) {
+  document.body.classList.toggle("out", on);
+  setTimeout(() => { renderView(); refreshPreviews(); }, 280);   // nach der Breitenanimation
+  refreshPreviews();
+}
+$("backBtn").onclick = () => setOutMode(false);
+
+/* ---------- Anordnung ---------- */
+// align "graphic": Abstände 10 mm Rand / 8 mm Lücke, Marken an der Grafik
+// align "even":    Blatt in gleich große Felder geteilt, Grafik mittig im Feld, Marken auf den Feldgrenzen
+function computeLayout(n, aspect, align) {
+  const even = align === "even";
+  const m = 10 * MM, g = 8 * MM, pad = 7 * MM;
+  let best = null;
+  for (const portrait of [true, false]) {
+    const pw = portrait ? A4.w : A4.h, ph = portrait ? A4.h : A4.w;
+    for (let cols = 1; cols <= n; cols++) {
+      if (n % cols) continue;
+      const rows = n / cols;
+      let cw, ch, aw, ah;
+      if (even) { cw = pw / cols; ch = ph / rows; aw = cw - 2 * pad; ah = ch - 2 * pad; }
+      else { cw = (pw - 2 * m - (cols - 1) * g) / cols; ch = (ph - 2 * m - (rows - 1) * g) / rows; aw = cw; ah = ch; }
+      let iw = aw, ih = iw / aspect;
+      if (ih > ah) { ih = ah; iw = ih * aspect; }
+      if (!best || iw * ih > best.iw * best.ih + 0.01) best = { portrait, pw, ph, cols, rows, cw, ch, iw, ih, even };
+    }
+  }
+  const L = best; L.rects = [];
+  for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) {
+    const x0 = even ? c * L.cw : m + c * (L.cw + g);
+    const y0 = even ? r * L.ch : m + r * (L.ch + g);
+    L.rects.push({ x: x0 + (L.cw - L.iw) / 2, y: y0 + (L.ch - L.ih) / 2, w: L.iw, h: L.ih });
+  }
+  L.xs = []; L.ys = [];                                  // innere Feldgrenzen (nur "even")
+  for (let c = 1; c < L.cols; c++) L.xs.push(c * L.cw);
+  for (let r = 1; r < L.rows; r++) L.ys.push(r * L.ch);
+  return L;
+}
+// Liefert Liniensegmente [x1,y1,x2,y2] (Koordinaten von oben links) und ob gestrichelt
+function markGeometry(L, marks) {
+  const segs = [];
+  if (marks === "none") return { segs, dashed: false };
+  if (!L.even) {
+    if (marks === "lines") {
+      for (const r of L.rects) {
+        const x2 = r.x + r.w, y2 = r.y + r.h;
+        segs.push([r.x, r.y, x2, r.y], [x2, r.y, x2, y2], [x2, y2, r.x, y2], [r.x, y2, r.x, r.y]);
+      }
+    } else {
+      const off = 1.5 * MM, len = 4 * MM;
+      for (const r of L.rects)
+        for (const [cx, sx] of [[r.x, -1], [r.x + r.w, 1]])
+          for (const [cy, sy] of [[r.y, -1], [r.y + r.h, 1]]) {
+            segs.push([cx + sx * off, cy, cx + sx * (off + len), cy]);
+            segs.push([cx, cy + sy * off, cx, cy + sy * (off + len)]);
+          }
+    }
+    return { segs, dashed: marks === "lines" };
+  }
+  if (marks === "lines") {
+    for (const x of L.xs) segs.push([x, 0, x, L.ph]);
+    for (const y of L.ys) segs.push([0, y, L.pw, y]);
+  } else {
+    const a = 4 * MM, b = 9 * MM, k = 3 * MM;           // Randstriche 4–9 mm, Kreuze ±3 mm
+    for (const x of L.xs) { segs.push([x, a, x, b], [x, L.ph - b, x, L.ph - a]); }
+    for (const y of L.ys) { segs.push([a, y, b, y], [L.pw - b, y, L.pw - a, y]); }
+    for (const x of L.xs) for (const y of L.ys) segs.push([x - k, y, x + k, y], [x, y - k, x, y + k]);
+  }
+  return { segs, dashed: marks === "lines" };
+}
+
+function refreshPreviews() {
+  const out = outputCanvas(true);
+  // Ausschnitt-Vorschau (klein)
+  const sp = $("snapPrev");
+  if (out) {
+    const box = sp.parentElement;
+    const W = Math.max(60, box.clientWidth - 12), H = Math.max(40, box.clientHeight - 12);
+    const k = Math.min(W / out.width, H / out.height, 1);
+    const w = out.width * k, h = out.height * k;
+    sp.width = Math.round(w * 2); sp.height = Math.round(h * 2);
+    sp.style.width = w + "px"; sp.style.height = h + "px";
+    sp.getContext("2d").drawImage(out, 0, 0, sp.width, sp.height);
+    sp.hidden = false; $("snapEmpty").hidden = true;
+    const dpi = S.snap.dataset.dpi;
+    $("snapInfo").textContent = `${S.snap.width} × ${S.snap.height} Pixel` + (dpi ? ` · ${dpi} dpi` : "");
+  }
+  // Seiten-Vorschau (füllt den verfügbaren Platz)
+  const L = computeLayout(S.n, S.snap ? S.snap.width / S.snap.height : 4 / 3, S.align);
+  const box = $("pvbox");
+  const W = Math.max(100, box.clientWidth - 20), H = Math.max(100, box.clientHeight - 20);
+  const k = Math.min(W / L.pw, H / L.ph);
+  const lp = $("layoutPrev"), cssW = L.pw * k, cssH = L.ph * k, px = 2;
+  lp.width = Math.round(cssW * px); lp.height = Math.round(cssH * px);
+  lp.style.width = cssW + "px"; lp.style.height = cssH + "px";
+  const ctx = lp.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, lp.width, lp.height);
+  ctx.save(); ctx.scale(k * px, k * px);
+  for (const r of L.rects) {
+    if (out) ctx.drawImage(out, r.x, r.y, r.w, r.h);
+    else { ctx.fillStyle = "#e6e8fb"; ctx.fillRect(r.x, r.y, r.w, r.h); }
+  }
+  const mg = markGeometry(L, S.marks);
+  ctx.strokeStyle = "#555"; ctx.lineWidth = 0.6;
+  if (mg.dashed) ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  for (const [a, b, c, d] of mg.segs) { ctx.moveTo(a, b); ctx.lineTo(c, d); }
+  ctx.stroke();
+  ctx.restore();
+  $("layoutInfo").textContent = `Vorschau · A4 ${L.portrait ? "hoch" : "quer"} · ${L.cols} × ${L.rows} · je ${cm(L.iw)} × ${cm(L.ih)} cm`;
+  $("makePdf").disabled = !out || !!S.pdfBytes;
+}
+
+segment("nSeg", v => { S.n = +v; invalidatePdf(); refreshPreviews(); });
+segment("marksSeg", v => { S.marks = v; invalidatePdf(); refreshPreviews(); });
+segment("alignSeg", v => { S.align = v; invalidatePdf(); refreshPreviews(); });
+$("gray").addEventListener("change", e => {
+  S.gray = e.target.checked; $("grayOpts").hidden = !S.gray;
+  invalidatePdf(); refreshPreviews();
+});
+let sliderRaf = 0;
+function onSlider() {
+  S.bright = +$("bright").value; S.contrast = +$("contrast").value;
+  $("brightVal").textContent = S.bright; $("contrastVal").textContent = S.contrast;
+  invalidatePdf();
+  cancelAnimationFrame(sliderRaf); sliderRaf = requestAnimationFrame(refreshPreviews);
+}
+$("bright").addEventListener("input", onSlider);
+$("contrast").addEventListener("input", onSlider);
+$("grayReset").onclick = () => { $("bright").value = 0; $("contrast").value = 0; onSlider(); };
+
+/* ---------- PDF erzeugen ---------- */
+function invalidatePdf() {
+  S.pdfBytes = null; $("outBtns").hidden = true;
+  const b = $("makePdf"); b.disabled = !S.snap; b.classList.remove("done"); b.textContent = "PDF erstellen";
+  if (S.pdfUrl) { URL.revokeObjectURL(S.pdfUrl); S.pdfUrl = null; }
+}
+$("makePdf").onclick = async () => {
+  const out = outputCanvas(false); if (!out) return;
+  busy(true, "PDF wird erstellt …");
+  try {
+    const L = computeLayout(S.n, out.width / out.height, S.align);
+    const blob = await new Promise(r => out.toBlob(r, "image/jpeg", 0.92));
+    const jpg = new Uint8Array(await blob.arrayBuffer());
+    const { PDFDocument, rgb } = PDFLib;
+    const doc = await PDFDocument.create();
+    doc.setTitle(`${S.fileName} – ${S.n}× Grafik`);
+    doc.setCreator("Grafik mehrfach – KGS Schwarmstedt");
+    const page = doc.addPage([L.pw, L.ph]);
+    const img = await doc.embedJpg(jpg);
+    const col = rgb(0.33, 0.33, 0.33);
+    for (const r of L.rects) page.drawImage(img, { x: r.x, y: L.ph - r.y - r.h, width: r.w, height: r.h });
+    const mg = markGeometry(L, S.marks);
+    for (const [a, b, c, d] of mg.segs) {
+      const opt = { start: { x: a, y: L.ph - b }, end: { x: c, y: L.ph - d }, thickness: 0.5, color: col };
+      if (mg.dashed) opt.dashArray = [3, 3];
+      page.drawLine(opt);
+    }
+    S.pdfBytes = await doc.save();
+    S.pdfName = `${S.fileName}_${S.n}x${S.gray ? "_sw" : ""}.pdf`;
+    S.pdfUrl = URL.createObjectURL(new Blob([S.pdfBytes], { type: "application/pdf" }));
+    const a = $("download"); a.href = S.pdfUrl; a.download = S.pdfName;
+    $("outBtns").hidden = false;
+    const mb = $("makePdf"); mb.disabled = true; mb.classList.add("done"); mb.textContent = "✓ PDF erstellt";
+    toast(`1 Seite reicht für ${S.n} Schüler:innen${S.gray ? " – in Schwarz-Weiß" : ""}. Danke! 🌱`);
+  } catch (e) { console.error(e); toast("PDF konnte nicht erstellt werden."); }
+  busy(false);
+};
+$("share").onclick = async () => {
+  if (!S.pdfBytes) return;
+  const file = new File([S.pdfBytes], S.pdfName, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: S.pdfName }); }
+    catch (e) { if (e.name !== "AbortError") window.open(S.pdfUrl, "_blank"); }
+  } else {
+    window.open(S.pdfUrl, "_blank");
+  }
+};
+
+refreshPreviews();
+}
+</script>
+</body>
+</html>

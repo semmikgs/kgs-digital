@@ -9,7 +9,7 @@
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Struktolab – Scratch-Blöcke mit Struktogramm</title>
-<meta name="description" content="Programmieren mit Scratch-Blöcken, dazu entsteht live das Struktogramm. Mit Bühne, Rover und neun Übungs-Levels zu Sequenz, Schleifen, Verzweigung, Variablen und Sensoren. Läuft offline.">
+<meta name="description" content="Programmieren mit Scratch-Blöcken, dazu entsteht live das Struktogramm. Freies Programmieren mit eigenen Figuren, Kostümen, Hintergründen und Bühnenobjekten oder neun Übungs-Levels zu Sequenz, Schleifen, Verzweigung, Variablen und Sensoren. Läuft offline.">
 <style>
 
   :root {
@@ -370,6 +370,72 @@
   @media (max-width: 1100px) { .menubar .hint { display: none; } }
   .modalActions[hidden] { display: none; }
   .menuSep { height: 1px; background: rgba(255,255,255,.3); margin: 4px 0; }
+
+  /* ---------- Modus ---------- */
+  .modeSwitch { display: flex; background: rgba(0,0,0,.14); border-radius: 18px; padding: 3px; margin-left: 8px; }
+  .modeSwitch button { height: 30px; padding: 0 16px; border: 0; border-radius: 15px; background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .modeSwitch button[aria-pressed="true"] { background: #fff; color: #3373CC; }
+  body.modeFree .onlyLevel, body.modeLevel .onlyFree { display: none !important; }
+  .modal.wide { width: min(640px, calc(100vw - 32px)); }
+
+  /* ---------- Figuren & Bühne (freier Modus) ---------- */
+  .freeCard { padding: 0 0 12px; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabBtn { flex: 1; height: 38px; border: 0; background: #F7F9FC; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--ink-soft); border-bottom: 3px solid transparent; }
+  .tabBtn[aria-selected="true"] { background: #fff; color: var(--menu); border-bottom-color: var(--menu); }
+  .tabPanel { padding: 10px 12px 0; display: grid; gap: 10px; }
+  .tabPanel[hidden] { display: none; }
+  .spriteGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+  .spriteTile {
+    border: 2px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; padding: 4px 2px 3px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0;
+  }
+  .spriteTile canvas { width: 44px; height: 44px; }
+  .spriteTile span { font-size: 11px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spriteTile:hover { border-color: #9CC2FF; }
+  .spriteTile.current { border-color: var(--menu); background: #EEF4FF; }
+  .spriteTile.hiddenSprite canvas { opacity: .35; }
+  .addTile { border-style: dashed; color: var(--menu); justify-content: center; }
+  .addTile b { font-size: 26px; line-height: 44px; }
+  .spriteProps { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px 8px; font-size: 12px; font-weight: 600; }
+  .spriteProps label { display: flex; flex-direction: column; gap: 2px; }
+  .spriteProps input[type=text], .spriteProps input[type=number] { height: 28px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font: inherit; font-weight: 500; color: var(--ink); min-width: 0; }
+  .spriteProps input:focus { outline: none; border-color: var(--menu); box-shadow: 0 0 0 3px rgba(76,151,255,.25); }
+  .propWide { grid-column: 1 / -1; }
+  .checkLabel { flex-direction: row !important; align-items: center; gap: 6px !important; align-self: end; height: 28px; }
+  .checkLabel input { width: 16px; height: 16px; accent-color: var(--menu); }
+  .costumeWrap { display: flex; align-items: center; gap: 8px; }
+  .costumeRow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .costumeBtn { border: 2px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; padding: 2px; display: flex; flex-direction: column; align-items: center; }
+  .costumeBtn canvas { width: 32px; height: 32px; }
+  .costumeBtn small { font-size: 10px; color: var(--ink-soft); }
+  .costumeBtn.current { border-color: #9966FF; background: #F4EEFF; }
+  .propActions { display: flex; gap: 6px; justify-content: flex-end; }
+  .textBtn.danger { color: #B3261E; }
+  .textBtn.danger:hover { background: #FDECEC; }
+
+  .toolHead { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: -4px; }
+  .backdropGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+  .bdItem { border: 2px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .bdItem canvas { width: 100%; height: auto; border-radius: 4px; }
+  .bdItem small { font-size: 10px; font-weight: 600; }
+  .bdItem.current { border-color: var(--menu); background: #EEF4FF; }
+  .toolRow { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .toolLabel { font-size: 12px; font-weight: 700; }
+  .toolBtn, .zoneBtn { height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink); }
+  .toolBtn:hover, .zoneBtn:hover { background: #F2F7FF; }
+  .toolBtn.current { background: var(--menu); border-color: var(--menu); color: #fff; }
+  .zoneBtn { border-color: var(--c); color: var(--c); }
+  .zoneBtn.current { background: var(--c); color: #fff; }
+  #clearObjects { justify-self: start; }
+
+  /* Figurenbibliothek */
+  .libGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; max-height: 60vh; overflow-y: auto; margin-bottom: 14px; }
+  .libItem { border: 2px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .libItem canvas { width: 64px; height: 64px; }
+  .libItem b { font-size: 13px; }
+  .libItem small { font-size: 11px; color: var(--ink-soft); }
+  .libItem:hover { border-color: var(--menu); background: #F2F7FF; }
 </style>
 </head>
 <body>
@@ -389,7 +455,7 @@
       <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
     </button>
     <div id="fileMenu" class="menu" role="menu" hidden>
-      <button type="button" role="menuitem" data-action="new">Neu (Level von vorn)</button>
+      <button type="button" role="menuitem" data-action="new">Neu / von vorn</button>
       <button type="button" role="menuitem" data-action="open">Von deinem Computer laden <span class="shortcut">Strg+O</span></button>
       <button type="button" role="menuitem" data-action="save">Auf deinem Computer speichern <span class="shortcut">Strg+S</span></button>
       <div class="menuSep" role="separator"></div>
@@ -397,7 +463,11 @@
       <button type="button" role="menuitem" data-action="png">Struktogramm als PNG speichern</button>
     </div>
   </div>
-  <button id="levelBtn" class="menuBtn levelBtn" type="button" title="Level wählen">Level</button>
+  <div class="modeSwitch" role="group" aria-label="Modus">
+    <button id="modeFree" type="button" aria-pressed="true">Frei</button>
+    <button id="modeLevel" type="button" aria-pressed="false">Level</button>
+  </div>
+  <button id="levelBtn" class="menuBtn levelBtn onlyLevel" type="button" title="Level wählen">Level</button>
   <input id="fileInput" type="file" accept=".json,application/json" hidden>
   <div class="hint">Tipp: Ein Struktogramm-Feld anklicken zeigt den passenden Block.</div>
   <div class="viewToggles" role="group" aria-label="Ansicht">
@@ -426,7 +496,7 @@
 
   <section class="pane structoPane" aria-label="Struktogramm">
     <div class="paneHead">
-      Struktogramm <span class="grow"></span>
+      <span id="structoTitle">Struktogramm</span> <span class="grow"></span>
       <button id="snSmaller" class="smallIcon" type="button" title="Kleiner" aria-label="Struktogramm kleiner">−</button>
       <button id="snBigger" class="smallIcon" type="button" title="Größer" aria-label="Struktogramm größer">+</button>
       <button id="snSvg" class="textBtn" type="button" title="Struktogramm als SVG-Datei speichern">SVG</button>
@@ -467,12 +537,55 @@
         </form>
       </div>
       <div class="coords">
-        <span>Rover <b id="spritePos">x 0 · y 0 · Richtung 90</b></span>
+        <span><span id="spriteLabel">Rover</span> <b id="spritePos">x 0 · y 0 · Richtung 90</b></span>
         <span>Maus <b id="mousePos">–</b></span>
       </div>
     </div>
 
-    <div class="stageCard levelCard" id="levelCard">
+    <div class="stageCard freeCard onlyFree" id="freeCard">
+      <div class="tabs" role="tablist">
+        <button class="tabBtn" type="button" role="tab" data-tab="tabSprites" aria-selected="true">Figuren</button>
+        <button class="tabBtn" type="button" role="tab" data-tab="tabStage" aria-selected="false">Bühne</button>
+      </div>
+      <div id="tabSprites" class="tabPanel" role="tabpanel">
+        <div id="spriteGrid" class="spriteGrid"></div>
+        <div id="spriteProps" class="spriteProps">
+          <label class="propWide">Name <input id="propName" type="text" maxlength="24"></label>
+          <label>x <input id="propX" type="number" step="10"></label>
+          <label>y <input id="propY" type="number" step="10"></label>
+          <label>Richtung <input id="propDir" type="number" step="15"></label>
+          <label>Größe <input id="propSize" type="number" step="10" min="10" max="400"></label>
+          <label class="checkLabel"><input id="propVisible" type="checkbox"> sichtbar</label>
+          <div class="propWide costumeWrap"><span>Kostüme</span><div id="costumeRow" class="costumeRow"></div></div>
+          <div class="propWide propActions">
+            <button id="dupSprite" class="textBtn" type="button">Duplizieren</button>
+            <button id="delSprite" class="textBtn danger" type="button">Löschen</button>
+          </div>
+        </div>
+      </div>
+      <div id="tabStage" class="tabPanel" role="tabpanel" hidden>
+        <div class="toolHead">Hintergrund</div>
+        <div id="backdropGrid" class="backdropGrid"></div>
+        <div class="toolHead">Objekte auf die Bühne setzen</div>
+        <div class="toolRow">
+          <button class="toolBtn" type="button" data-tool="move" title="Figuren verschieben und anklicken">✋ Verschieben</button>
+          <button class="toolBtn" type="button" data-tool="wall" title="Rechteck aufziehen">▬ Wand</button>
+          <button class="toolBtn" type="button" data-tool="goal" title="Klicken setzt eine Zielfahne">⚑ Ziel</button>
+          <button class="toolBtn" type="button" data-tool="coin" title="Klicken setzt eine Münze">● Münze</button>
+          <button class="toolBtn" type="button" data-tool="erase" title="Objekt anklicken zum Entfernen">✕ Radierer</button>
+        </div>
+        <div class="toolRow">
+          <span class="toolLabel">Farbfeld:</span>
+          <button class="zoneBtn" type="button" data-zone="red" style="--c:#E5383B" title="rotes Feld aufziehen">Rot</button>
+          <button class="zoneBtn" type="button" data-zone="green" style="--c:#2BA84A" title="grünes Feld aufziehen">Grün</button>
+          <button class="zoneBtn" type="button" data-zone="blue" style="--c:#3373CC" title="blaues Feld aufziehen">Blau</button>
+          <button class="zoneBtn" type="button" data-zone="yellow" style="--c:#D9A400" title="gelbes Feld aufziehen">Gelb</button>
+        </div>
+        <button id="clearObjects" class="textBtn" type="button">Alle Objekte löschen</button>
+      </div>
+    </div>
+
+    <div class="stageCard levelCard onlyLevel" id="levelCard">
       <div class="levelTop">
         <span id="levelChip" class="chip">Sequenz</span>
         <span id="levelTitle" class="levelTitle"></span>
@@ -2811,6 +2924,248 @@ return Blockly.Msg;
 
 </script>
 <script>
+/* src/library.js */
+/* Figuren- und Hintergrund-Bibliothek – alles selbst gezeichnet, Blickrichtung nach rechts.
+   Eine Figur: { id, name, r (Berührungsradius bei 100 %), costumes: [{ name, draw(g) }] } */
+(function () {
+  const TAU = Math.PI * 2;
+  const circle = (g, x, y, r, fill, stroke, lw) => {
+    g.beginPath(); g.arc(x, y, r, 0, TAU);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); }
+  };
+  const poly = (g, pts, fill, stroke, lw) => {
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.lineJoin = 'round'; g.stroke(); }
+  };
+  const rrect = (g, x, y, w, h, r, fill, stroke, lw) => {
+    g.beginPath(); g.roundRect(x, y, w, h, r);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); }
+  };
+  const eye = (g, x, y, r, look) => { circle(g, x, y, r, '#fff'); circle(g, x + (look || r * 0.35), y, r * 0.48, '#2F3338'); };
+
+  /* ---------- Figuren ---------- */
+  function rover(body, edge) {
+    return g => {
+      g.fillStyle = '#2F3338';
+      g.fillRect(-12, -15, 9, 5); g.fillRect(3, -15, 9, 5); g.fillRect(-12, 10, 9, 5); g.fillRect(3, 10, 9, 5);
+      poly(g, [[-13, -11], [8, -11], [16, 0], [8, 11], [-13, 11]], body, edge);
+      eye(g, 4, -4.5, 3.6, 1.2); eye(g, 4, 4.5, 3.6, 1.2);
+    };
+  }
+  function robot(antennaOn) {
+    return g => {
+      rrect(g, -14, -16, 26, 32, 6, '#9AA5B8', '#5E6A80');
+      rrect(g, -9, -11, 17, 22, 4, '#DDE5F2', '#5E6A80', 1.5);
+      eye(g, 2, -5, 3.4, 1); eye(g, 2, 5, 3.4, 1);
+      g.strokeStyle = '#5E6A80'; g.lineWidth = 2; g.beginPath(); g.moveTo(-14, 0); g.lineTo(-20, 0); g.stroke();
+      circle(g, -21, 0, 3, antennaOn ? '#FF5A5A' : '#C9CFD9', '#5E6A80', 1.2);
+      rrect(g, 12, -10, 5, 6, 2, '#5E6A80'); rrect(g, 12, 4, 5, 6, 2, '#5E6A80');
+    };
+  }
+  function rocket(flame) {
+    return g => {
+      if (flame) {
+        poly(g, [[-16, -6], [-30, 0], [-16, 6]], '#FFB020');
+        poly(g, [[-16, -3], [-24, 0], [-16, 3]], '#FFF0A0');
+      }
+      poly(g, [[-16, -8], [-22, -15], [-8, -9]], '#E5383B', '#A82326', 1.5);
+      poly(g, [[-16, 8], [-22, 15], [-8, 9]], '#E5383B', '#A82326', 1.5);
+      g.beginPath(); g.moveTo(-16, -9); g.lineTo(8, -9); g.quadraticCurveTo(22, -6, 26, 0); g.quadraticCurveTo(22, 6, 8, 9); g.lineTo(-16, 9); g.closePath();
+      g.fillStyle = '#EEF1F6'; g.fill(); g.strokeStyle = '#7A8496'; g.lineWidth = 2; g.stroke();
+      circle(g, 6, 0, 4.5, '#7FD4E8', '#3E7F9A', 1.6);
+    };
+  }
+  function ball(c1, c2) {
+    return g => {
+      circle(g, 0, 0, 15, c1, c2, 2);
+      g.strokeStyle = c2; g.lineWidth = 2;
+      g.beginPath(); g.arc(0, 0, 15, -0.6, 0.6); g.moveTo(-15, 0); g.quadraticCurveTo(0, 8, 15, 0); g.stroke();
+      circle(g, -5, -6, 3.5, 'rgba(255,255,255,.55)');
+    };
+  }
+  function fish(tailUp) {
+    return g => {
+      const t = tailUp ? -4 : 4;
+      poly(g, [[-12, 0], [-24, -10 + t], [-24, 10 + t]], '#FF8C1A', '#C8650A', 1.8);
+      g.beginPath(); g.ellipse(0, 0, 16, 11, 0, 0, TAU); g.fillStyle = '#FFAB19'; g.fill(); g.strokeStyle = '#C8650A'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-3, -10); g.lineTo(-3, 10); g.stroke();
+      eye(g, 8, -3, 3.4, 1);
+      poly(g, [[-2, -10], [6, -16], [8, -9]], '#FF8C1A', '#C8650A', 1.4);
+    };
+  }
+  function bird(wingUp) {
+    return g => {
+      g.beginPath(); g.ellipse(-2, 0, 15, 11, 0, 0, TAU); g.fillStyle = '#4C97FF'; g.fill(); g.strokeStyle = '#2F6FCC'; g.lineWidth = 2; g.stroke();
+      poly(g, [[-14, 0], [-24, -6], [-22, 4]], '#2F6FCC');
+      poly(g, [[12, -3], [21, 0], [12, 4]], '#FFAB19', '#C8650A', 1.4);
+      eye(g, 6, -4, 3.4, 1);
+      if (wingUp) poly(g, [[-8, -2], [4, -4], [-6, -20]], '#7FB5FF', '#2F6FCC', 1.6);
+      else poly(g, [[-8, 2], [4, 3], [-6, 18]], '#7FB5FF', '#2F6FCC', 1.6);
+    };
+  }
+  function beetle(step) {
+    return g => {
+      g.strokeStyle = '#2F3338'; g.lineWidth = 2; g.lineCap = 'round';
+      [-7, 0, 7].forEach((x, i) => {
+        const o = ((i + step) % 2 ? 3 : -3);
+        g.beginPath(); g.moveTo(x, -8); g.lineTo(x + o, -17); g.moveTo(x, 8); g.lineTo(x - o, 17); g.stroke();
+      });
+      g.beginPath(); g.moveTo(16, -3); g.lineTo(24, -8); g.moveTo(16, 3); g.lineTo(24, 8); g.stroke();
+      circle(g, 13, 0, 6, '#2F3338');
+      g.beginPath(); g.ellipse(-2, 0, 14, 12, 0, 0, TAU); g.fillStyle = '#E5383B'; g.fill(); g.strokeStyle = '#2F3338'; g.stroke();
+      g.beginPath(); g.moveTo(-16, 0); g.lineTo(12, 0); g.stroke();
+      [[-7, -5], [3, -6], [-7, 5], [3, 6]].forEach(([x, y]) => circle(g, x, y, 2.4, '#2F3338'));
+    };
+  }
+  function car(colour, edge, lights) {
+    return g => {
+      g.fillStyle = '#2F3338'; g.fillRect(-14, -15, 9, 4); g.fillRect(6, -15, 9, 4); g.fillRect(-14, 11, 9, 4); g.fillRect(6, 11, 9, 4);
+      rrect(g, -20, -12, 40, 24, 7, colour, edge);
+      rrect(g, -6, -9, 14, 18, 3, '#BFE3F2', edge, 1.4);
+      circle(g, 18, -8, 2.4, lights ? '#FFF27A' : '#E9EEF5');
+      circle(g, 18, 8, 2.4, lights ? '#FFF27A' : '#E9EEF5');
+      if (lights) { g.fillStyle = 'rgba(255,242,122,.35)'; poly(g, [[20, -10], [40, -18], [40, 18], [20, 10]], 'rgba(255,242,122,.3)'); }
+    };
+  }
+  function star(fill, edge) {
+    return g => {
+      const pts = [];
+      for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 17, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+      poly(g, pts, fill, edge, 2);
+      circle(g, -3, -2, 1.6, '#2F3338'); circle(g, 3, -2, 1.6, '#2F3338');
+      g.strokeStyle = '#2F3338'; g.lineWidth = 1.4; g.beginPath(); g.arc(0, 1, 3.4, 0.2, Math.PI - 0.2); g.stroke();
+    };
+  }
+  function apple(bitten) {
+    return g => {
+      g.beginPath(); g.moveTo(0, -10);
+      g.bezierCurveTo(10, -18, 20, -6, 14, 8); g.bezierCurveTo(10, 18, 2, 16, 0, 13);
+      g.bezierCurveTo(-2, 16, -10, 18, -14, 8); g.bezierCurveTo(-20, -6, -10, -18, 0, -10); g.closePath();
+      g.fillStyle = '#E5383B'; g.fill(); g.strokeStyle = '#A82326'; g.lineWidth = 2; g.stroke();
+      if (bitten) { circle(g, 15, 2, 6, '#FFF6E5'); circle(g, 15, 2, 6, null, '#A82326', 1); }
+      g.strokeStyle = '#6B4A2B'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -10); g.lineTo(2, -18); g.stroke();
+      g.beginPath(); g.ellipse(7, -16, 5, 2.4, -0.4, 0, TAU); g.fillStyle = '#4CBF56'; g.fill();
+      circle(g, -6, -4, 3, 'rgba(255,255,255,.45)');
+    };
+  }
+  function ghost(happy) {
+    return g => {
+      g.beginPath(); g.moveTo(-14, 16); g.lineTo(-14, -4); g.arc(0, -4, 14, Math.PI, 0); g.lineTo(14, 16);
+      for (let i = 0; i < 4; i++) g.quadraticCurveTo(14 - i * 7 - 3.5, 10, 14 - (i + 1) * 7, 16);
+      g.closePath(); g.fillStyle = '#F4F6FB'; g.fill(); g.strokeStyle = '#9AA5B8'; g.lineWidth = 2; g.stroke();
+      circle(g, -4, -5, 2.6, '#2F3338'); circle(g, 6, -5, 2.6, '#2F3338');
+      g.strokeStyle = '#2F3338'; g.lineWidth = 1.6; g.beginPath();
+      if (happy) g.arc(1, 2, 4, 0.2, Math.PI - 0.2); else { g.arc(1, 6, 3, 0, TAU); }
+      g.stroke();
+    };
+  }
+
+  const SPRITES = [
+    { id: 'rover', name: 'Rover', r: 14, costumes: [{ name: 'orange', draw: rover('#FF8C1A', '#DB6E00') }, { name: 'blau', draw: rover('#4C97FF', '#2F6FCC') }] },
+    { id: 'robot', name: 'Roboter', r: 16, costumes: [{ name: 'an', draw: robot(true) }, { name: 'aus', draw: robot(false) }] },
+    { id: 'rocket', name: 'Rakete', r: 15, costumes: [{ name: 'Flamme', draw: rocket(true) }, { name: 'aus', draw: rocket(false) }] },
+    { id: 'ball', name: 'Ball', r: 15, costumes: [{ name: 'rot', draw: ball('#FF6B6B', '#B83B3B') }, { name: 'gelb', draw: ball('#FFD43B', '#C99A00') }, { name: 'blau', draw: ball('#74B3FF', '#2F6FCC') }] },
+    { id: 'fish', name: 'Fisch', r: 14, rotation: 'leftright', costumes: [{ name: 'Flosse 1', draw: fish(false) }, { name: 'Flosse 2', draw: fish(true) }] },
+    { id: 'bird', name: 'Vogel', r: 14, rotation: 'leftright', costumes: [{ name: 'Flügel oben', draw: bird(true) }, { name: 'Flügel unten', draw: bird(false) }] },
+    { id: 'beetle', name: 'Käfer', r: 14, costumes: [{ name: 'Schritt 1', draw: beetle(0) }, { name: 'Schritt 2', draw: beetle(1) }] },
+    { id: 'car', name: 'Auto', r: 16, costumes: [{ name: 'grün', draw: car('#4CBF56', '#2E8B3A', false) }, { name: 'Licht an', draw: car('#4CBF56', '#2E8B3A', true) }, { name: 'violett', draw: car('#9966FF', '#6B45C2', false) }] },
+    { id: 'star', name: 'Stern', r: 14, costumes: [{ name: 'gelb', draw: star('#FFD43B', '#C99A00') }, { name: 'rosa', draw: star('#FF8FC8', '#C2508A') }] },
+    { id: 'apple', name: 'Apfel', r: 14, rotation: 'none', costumes: [{ name: 'ganz', draw: apple(false) }, { name: 'angebissen', draw: apple(true) }] },
+    { id: 'ghost', name: 'Geist', r: 14, rotation: 'leftright', costumes: [{ name: 'fröhlich', draw: ghost(true) }, { name: 'erschrocken', draw: ghost(false) }] }
+  ];
+  const BY_ID = Object.fromEntries(SPRITES.map(s => [s.id, s]));
+
+  /* ---------- Hintergründe (Bühnenkoordinaten 480 × 360, Ursprung oben links) ---------- */
+  const seeded = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const BACKDROPS = [
+    { id: 'raster', name: 'Raster', draw: g => {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360);
+      g.strokeStyle = '#EEF1F6'; g.lineWidth = 1;
+      for (let x = 0; x <= 480; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 360); g.stroke(); }
+      for (let y = 0; y <= 360; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(480, y); g.stroke(); }
+      g.strokeStyle = '#DCE2EC'; g.beginPath(); g.moveTo(240, 0); g.lineTo(240, 360); g.moveTo(0, 180); g.lineTo(480, 180); g.stroke();
+    } },
+    { id: 'weiss', name: 'Weiß', draw: g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360); } },
+    { id: 'weltraum', name: 'Weltraum', draw: g => {
+      const gr = g.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, '#0B1030'); gr.addColorStop(1, '#27185A');
+      g.fillStyle = gr; g.fillRect(0, 0, 480, 360);
+      const r = seeded(7);
+      for (let i = 0; i < 90; i++) circle(g, r() * 480, r() * 360, r() * 1.4 + 0.3, `rgba(255,255,255,${0.4 + r() * 0.6})`);
+      circle(g, 400, 70, 34, '#E7B36A'); circle(g, 390, 60, 8, '#D49A4C'); circle(g, 412, 84, 5, '#D49A4C');
+      g.strokeStyle = 'rgba(255,220,160,.6)'; g.lineWidth = 3; g.beginPath(); g.ellipse(400, 70, 54, 12, -0.3, 0, TAU); g.stroke();
+    } },
+    { id: 'wiese', name: 'Wiese', draw: g => {
+      const sky = g.createLinearGradient(0, 0, 0, 250); sky.addColorStop(0, '#8FD0FF'); sky.addColorStop(1, '#DDF2FF');
+      g.fillStyle = sky; g.fillRect(0, 0, 480, 360);
+      circle(g, 70, 60, 26, '#FFE066');
+      [[300, 60], [380, 90]].forEach(([x, y]) => { circle(g, x, y, 16, '#fff'); circle(g, x + 18, y - 6, 20, '#fff'); circle(g, x + 38, y, 15, '#fff'); });
+      g.fillStyle = '#7ACB5C'; g.beginPath(); g.moveTo(0, 250); g.quadraticCurveTo(120, 200, 260, 240); g.quadraticCurveTo(380, 270, 480, 230); g.lineTo(480, 360); g.lineTo(0, 360); g.fill();
+      g.fillStyle = '#5DB043'; g.fillRect(0, 290, 480, 70);
+      const r = seeded(3);
+      for (let i = 0; i < 26; i++) { const x = r() * 480, y = 260 + r() * 95; circle(g, x, y, 3, ['#FF6B6B', '#FFD43B', '#fff'][i % 3]); circle(g, x, y, 1.2, '#FF9F1C'); }
+    } },
+    { id: 'unterwasser', name: 'Unterwasser', draw: g => {
+      const gr = g.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, '#4FC3F7'); gr.addColorStop(1, '#0B5A8C');
+      g.fillStyle = gr; g.fillRect(0, 0, 480, 360);
+      g.fillStyle = '#E8D29A'; g.beginPath(); g.moveTo(0, 320); g.quadraticCurveTo(240, 290, 480, 325); g.lineTo(480, 360); g.lineTo(0, 360); g.fill();
+      g.strokeStyle = '#2E9E5B'; g.lineWidth = 5; g.lineCap = 'round';
+      [40, 70, 410, 440].forEach((x, i) => { g.beginPath(); g.moveTo(x, 330); g.quadraticCurveTo(x + (i % 2 ? 14 : -14), 280, x, 230 + i * 8); g.stroke(); });
+      const r = seeded(11);
+      for (let i = 0; i < 18; i++) circle(g, r() * 480, r() * 280, r() * 5 + 2, null, 'rgba(255,255,255,.5)', 1.4);
+    } },
+    { id: 'nacht', name: 'Stadt bei Nacht', draw: g => {
+      const gr = g.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, '#141A3A'); gr.addColorStop(1, '#3B2F6B');
+      g.fillStyle = gr; g.fillRect(0, 0, 480, 360);
+      circle(g, 390, 60, 22, '#FFF4C2'); circle(g, 400, 54, 20, '#1F2550');
+      const r = seeded(5);
+      let x = 0;
+      while (x < 480) {
+        const w = 40 + r() * 40, h = 90 + r() * 140;
+        g.fillStyle = '#1C1F38'; g.fillRect(x, 360 - h, w - 4, h);
+        for (let wy = 370 - h; wy < 350; wy += 16) for (let wx = x + 6; wx < x + w - 12; wx += 12) if (r() < 0.45) { g.fillStyle = '#FFD86B'; g.fillRect(wx, wy, 5, 7); }
+        x += w;
+      }
+    } },
+    { id: 'strasse', name: 'Rennstrecke', draw: g => {
+      g.fillStyle = '#6DBE45'; g.fillRect(0, 0, 480, 360);
+      g.strokeStyle = '#5A6070'; g.lineWidth = 70; g.lineJoin = 'round';
+      g.beginPath(); g.roundRect(70, 60, 340, 240, 90); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([16, 14]);
+      g.beginPath(); g.roundRect(70, 60, 340, 240, 90); g.stroke(); g.setLineDash([]);
+      for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#fff' : '#222'; g.fillRect(238, 265 + i * 12, 10, 12); g.fillStyle = i % 2 ? '#222' : '#fff'; g.fillRect(248, 265 + i * 12, 10, 12); }
+    } }
+  ];
+  const BACKDROP_BY_ID = Object.fromEntries(BACKDROPS.map(b => [b.id, b]));
+
+  /* kleines Vorschaubild einer Figur */
+  function thumb(kind, costume, size) {
+    const c = document.createElement('canvas');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = c.height = size * dpr;
+    const g = c.getContext('2d');
+    g.scale(dpr * size / 56, dpr * size / 56);
+    g.translate(28, 28);
+    (BY_ID[kind] || SPRITES[0]).costumes[costume || 0].draw(g);
+    return c;
+  }
+  function backdropThumb(id, w) {
+    const c = document.createElement('canvas');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = w * dpr; c.height = w * 0.75 * dpr;
+    const g = c.getContext('2d');
+    g.scale(c.width / 480, c.height / 360);
+    (BACKDROP_BY_ID[id] || BACKDROPS[0]).draw(g);
+    return c;
+  }
+
+  window.SlLibrary = { SPRITES, BY_ID, BACKDROPS, BACKDROP_BY_ID, thumb, backdropThumb };
+})();
+
+</script>
+<script>
 /* src/blocks.js */
 /* Blöcke, Theme und Toolbox im Scratch-Stil (Grundlage: Scratchiope) */
 (function () {
@@ -2875,7 +3230,7 @@ return Blockly.Msg;
   const KEYS = [['Leertaste', 'space'], ['Pfeil nach oben', 'ArrowUp'], ['Pfeil nach unten', 'ArrowDown'],
     ['Pfeil nach rechts', 'ArrowRight'], ['Pfeil nach links', 'ArrowLeft'], ['beliebige', 'any'],
     ...'abcdefghijklmnopqrstuvwxyz'.split('').map(c => [c, c])];
-  const TOUCH = [['Rand', 'EDGE'], ['Wand', 'WALL'], ['Ziel', 'GOAL']];
+  const TOUCH = [['Rand', 'EDGE'], ['Wand', 'WALL'], ['Ziel', 'GOAL'], ['Münze', 'COIN'], ['Mauszeiger', 'MOUSE']];
   const COLOURS = [['Rot', 'red'], ['Grün', 'green'], ['Blau', 'blue'], ['Gelb', 'yellow']];
   const PEN_COLOURS = [['Blau', '#3373CC'], ['Rot', '#E5383B'], ['Grün', '#2BA84A'], ['Orange', '#FF8C1A'],
     ['Violett', '#8E5BE8'], ['Schwarz', '#222222']];
@@ -2971,22 +3326,44 @@ return Blockly.Msg;
       previousStatement: null, style: 'control_blocks', tooltip: 'Hält Skripte an.' },
 
     /* Fühlen */
-    { type: 'sl_touching', message0: 'wird %1 berührt?',
-      args0: [{ type: 'field_dropdown', name: 'WHAT', options: TOUCH }],
-      output: 'Boolean', style: 'sensing_blocks', tooltip: 'Wahr, wenn die Figur das Gewählte berührt.' },
     { type: 'sl_wall_ahead', message0: 'Wand voraus?', output: 'Boolean', style: 'sensing_blocks',
       tooltip: 'Wahr, wenn direkt vor der Figur eine Wand ist.' },
     { type: 'sl_on_colour', message0: 'steht auf Farbe %1 ?',
       args0: [{ type: 'field_dropdown', name: 'COLOUR', options: COLOURS }],
       output: 'Boolean', style: 'sensing_blocks', tooltip: 'Wahr, wenn unter der Figur ein Feld dieser Farbe liegt.' },
-    { type: 'sl_distance_goal', message0: 'Abstand zum Ziel', output: 'Value', style: 'sensing_blocks',
-      tooltip: 'Abstand von der Figur zum Ziel in Schritten.' },
     { type: 'sl_key_pressed', message0: 'Taste %1 gedrückt?',
       args0: [{ type: 'field_dropdown', name: 'KEY', options: KEYS }],
       output: 'Boolean', style: 'sensing_blocks', tooltip: 'Wahr, solange die Taste gedrückt ist.' },
     S({ type: 'sl_ask', message0: 'frage %1 und warte', args0: [inp('TEXT')],
       tooltip: 'Stellt eine Frage. Die Eingabe steht danach in „Antwort“.' }, 'sensing_blocks'),
     { type: 'sl_answer', message0: 'Antwort', output: 'Value', style: 'sensing_blocks', tooltip: 'Die letzte Eingabe.' },
+
+
+    /* Erweiterungen für den freien Modus */
+    S({ type: 'sl_rotation', message0: 'setze Drehtyp auf %1',
+      args0: [{ type: 'field_dropdown', name: 'STYLE', options: [['rundherum', 'all'], ['links-rechts', 'leftright'], ['nicht drehen', 'none']] }],
+      tooltip: 'Wie sich die Figur beim Drehen zeigt.' }, 'motion_blocks'),
+    S({ type: 'sl_costume', message0: 'wechsle zu Kostüm %1', args0: [inp('NO')], tooltip: 'Kostüm mit dieser Nummer anziehen.' }, 'looks_blocks'),
+    S({ type: 'sl_next_costume', message0: 'wechsle zum nächsten Kostüm', tooltip: 'Nächstes Kostüm anziehen.' }, 'looks_blocks'),
+    S({ type: 'sl_backdrop', message0: 'wechsle zu Hintergrund %1',
+      args0: [{ type: 'field_dropdown', name: 'BG', options: SlLibrary.BACKDROPS.map(b => [b.name, b.id]) }],
+      tooltip: 'Wechselt das Bühnenbild.' }, 'looks_blocks'),
+    S({ type: 'sl_size_change', message0: 'ändere Größe um %1', args0: [inp('SIZE')], tooltip: 'Macht die Figur größer oder kleiner.' }, 'looks_blocks'),
+    S({ type: 'sl_size_set', message0: 'setze Größe auf %1 %%', args0: [inp('SIZE')], tooltip: '100 % ist die normale Größe.' }, 'looks_blocks'),
+    S({ type: 'sl_show', message0: 'zeige dich', tooltip: 'Macht die Figur sichtbar.' }, 'looks_blocks'),
+    S({ type: 'sl_hide', message0: 'verstecke dich', tooltip: 'Macht die Figur unsichtbar.' }, 'looks_blocks'),
+    { type: 'sl_costume_no', message0: 'Kostümnummer', output: 'Value', style: 'looks_blocks' },
+    { type: 'sl_size', message0: 'Größe', output: 'Value', style: 'looks_blocks' },
+    { type: 'sl_when_clicked', message0: 'Wenn diese Figur angeklickt wird', nextStatement: null, style: 'event_blocks',
+      tooltip: 'Läuft los, wenn die Figur auf der Bühne angeklickt wird.' },
+    { type: 'sl_when_receive', message0: 'Wenn ich %1 empfange', args0: [{ type: 'field_input', name: 'MSG', text: 'Nachricht1' }],
+      nextStatement: null, style: 'event_blocks', tooltip: 'Läuft los, wenn eine Figur diese Nachricht sendet.' },
+    S({ type: 'sl_broadcast', message0: 'sende %1 an alle', args0: [inp('MSG')],
+      tooltip: 'Startet bei allen Figuren die Skripte „Wenn ich … empfange“.' }, 'event_blocks'),
+    S({ type: 'sl_collect', message0: 'sammle Münze ein', tooltip: 'Nimmt eine Münze, die die Figur gerade berührt.' }, 'sensing_blocks'),
+    { type: 'sl_coins', message0: 'Münzen gesammelt', output: 'Value', style: 'sensing_blocks' },
+    { type: 'sl_mouse_x', message0: 'Maus x', output: 'Value', style: 'sensing_blocks' },
+    { type: 'sl_mouse_y', message0: 'Maus y', output: 'Value', style: 'sensing_blocks' },
 
     /* Operatoren */
     binop('sl_add', '%1 + %2', 'Addiert zwei Zahlen.'),
@@ -3019,6 +3396,29 @@ return Blockly.Msg;
       tooltip: 'Zählt die Zahl zur Variable dazu.' }, 'variable_blocks')
   ]);
 
+
+  /* Blöcke mit Auswahllisten, die die Figuren des Projekts enthalten */
+  let spriteOptions = () => [];
+  const withSprites = base => function () { const o = base.concat(spriteOptions()); return o.length ? o : [['–', '']]; };
+  function dynBlock(type, before, name, base, after, opts) {
+    Blockly.Blocks[type] = {
+      init() {
+        const inp = this.appendDummyInput();
+        if (before) inp.appendField(before);
+        inp.appendField(new Blockly.FieldDropdown(withSprites(base)), name);
+        if (after) inp.appendField(after);
+        if (opts.output) this.setOutput(true, opts.output); else { this.setPreviousStatement(true); this.setNextStatement(true); }
+        this.setStyle(opts.style);
+        this.setTooltip(opts.tooltip);
+        this.setInputsInline(true);
+      }
+    };
+  }
+  dynBlock('sl_touching', 'wird', 'WHAT', TOUCH, 'berührt?', { output: 'Boolean', style: 'sensing_blocks', tooltip: 'Wahr, wenn die Figur das Gewählte berührt.' });
+  dynBlock('sl_distance_goal', 'Abstand zu', 'WHAT', [['Ziel', 'GOAL'], ['Mauszeiger', 'MOUSE']], '', { output: 'Value', style: 'sensing_blocks', tooltip: 'Abstand in Schritten.' });
+  dynBlock('sl_goto_target', 'gehe zu', 'WHAT', [['Zufallsposition', 'RANDOM'], ['Mauszeiger', 'MOUSE'], ['Ziel', 'GOAL']], '', { style: 'motion_blocks', tooltip: 'Springt zu dieser Stelle.' });
+  dynBlock('sl_point_towards', 'drehe dich zu', 'WHAT', [['Mauszeiger', 'MOUSE'], ['Ziel', 'GOAL']], '', { style: 'motion_blocks', tooltip: 'Dreht die Figur in diese Richtung.' });
+
   const num = (name, n) => ({ [name]: { shadow: { type: 'sl_num', fields: { NUM: n } } } });
   const txt = (name, t) => ({ [name]: { shadow: { type: 'sl_txt', fields: { TEXT: t } } } });
   const inputs = (...parts) => Object.assign({}, ...parts);
@@ -3030,23 +3430,34 @@ return Blockly.Msg;
       block('sl_turn_right', { inputs: num('DEG', 90) }),
       block('sl_turn_left', { inputs: num('DEG', 90) }),
       block('sl_goto', { inputs: inputs(num('X', 0), num('Y', 0)) }),
+      block('sl_goto_target'),
       block('sl_point', { inputs: num('DIR', 90) }),
+      block('sl_point_towards'),
       block('sl_change_x', { inputs: num('DX', 10) }),
       block('sl_set_x', { inputs: num('X', 0) }),
       block('sl_change_y', { inputs: num('DY', 10) }),
       block('sl_set_y', { inputs: num('Y', 0) }),
       block('sl_bounce'),
+      block('sl_rotation'),
       block('sl_xpos'), block('sl_ypos'), block('sl_direction')
     ] },
     { kind: 'category', name: 'Aussehen', categorystyle: 'looks', contents: [
       block('sl_say_for', { inputs: inputs(txt('TEXT', 'Hallo!'), num('SECS', 2)) }),
-      block('sl_say', { inputs: txt('TEXT', 'Hallo!') })
+      block('sl_say', { inputs: txt('TEXT', 'Hallo!') }),
+      block('sl_costume', { inputs: num('NO', 2) }),
+      block('sl_next_costume'),
+      block('sl_backdrop'),
+      block('sl_size_change', { inputs: num('SIZE', 10) }),
+      block('sl_size_set', { inputs: num('SIZE', 100) }),
+      block('sl_show'), block('sl_hide'),
+      block('sl_costume_no'), block('sl_size')
     ] },
     { kind: 'category', name: 'Malstift', categorystyle: 'pen', contents: [
       block('sl_pen_down'), block('sl_pen_up'), block('sl_pen_colour'), block('sl_pen_clear')
     ] },
     { kind: 'category', name: 'Ereignisse', categorystyle: 'events', contents: [
-      block('sl_when_flag'), block('sl_when_key')
+      block('sl_when_flag'), block('sl_when_key'), block('sl_when_clicked'),
+      block('sl_when_receive'), block('sl_broadcast', { inputs: txt('MSG', 'Nachricht1') })
     ] },
     { kind: 'category', name: 'Steuerung', categorystyle: 'control', contents: [
       block('sl_wait', { inputs: num('SECS', 1) }),
@@ -3060,6 +3471,7 @@ return Blockly.Msg;
     ] },
     { kind: 'category', name: 'Fühlen', categorystyle: 'sensing', contents: [
       block('sl_touching'), block('sl_wall_ahead'), block('sl_on_colour'), block('sl_distance_goal'), block('sl_key_pressed'),
+      block('sl_collect'), block('sl_coins'), block('sl_mouse_x'), block('sl_mouse_y'),
       block('sl_ask', { inputs: txt('TEXT', 'Wie heißt du?') }), block('sl_answer')
     ] },
     { kind: 'category', name: 'Operatoren', categorystyle: 'operators', contents: [
@@ -3104,44 +3516,68 @@ return Blockly.Msg;
     blocks: { languageVersion: 0, blocks: [{ type: 'sl_when_flag', x: 40, y: 40 }] }
   });
 
-  const HATS = new Set(['sl_when_flag', 'sl_when_key']);
+  const HATS = new Set(['sl_when_flag', 'sl_when_key', 'sl_when_clicked', 'sl_when_receive']);
 
-  window.SlBlocks = { theme, toolbox, toolboxWithoutVariables, variablesFlyout, starter, HATS };
+  window.SlBlocks = { theme, toolbox, toolboxWithoutVariables, variablesFlyout, starter, HATS, setSpriteOptions: fn => { spriteOptions = fn; } };
 })();
 
 </script>
 <script>
 /* src/stage.js */
-/* Bühne wie in Scratch: 480 × 360, Mitte (0|0), Figur mit Malstift, Wände, Ziele, Farbfelder */
+/* Bühne wie in Scratch: 480 × 360, Mitte (0|0). Mehrere Figuren, Malstift, Hintergründe,
+   Wände, Ziele, Farbfelder und Münzen. */
 (function () {
-  const W = 480, H = 360, R = 14;
+  const W = 480, H = 360;
   const ZONE_FILL = { red: '#F8C9C9', green: '#C7EBC9', blue: '#C9DBF8', yellow: '#FBEFB0' };
   const ZONE_EDGE = { red: '#E5383B', green: '#2BA84A', blue: '#3373CC', yellow: '#D9A400' };
   const ZONE_NAME = { red: 'Rot', green: 'Grün', blue: 'Blau', yellow: 'Gelb' };
 
   const norm = d => { d = ((d % 360) + 360) % 360; return d > 180 ? d - 360 : d; };
   const rad = d => d * Math.PI / 180;
+  let nextId = 1;
+  const uid = () => 's' + Date.now().toString(36) + (nextId++);
 
-  /* Abstand Punkt – Rechteck (Rechteck als x1,y1,x2,y2 in Bühnenkoordinaten) */
   function distRect(px, py, r) {
     const dx = Math.max(r.x1 - px, 0, px - r.x2);
     const dy = Math.max(r.y1 - py, 0, py - r.y2);
     return Math.hypot(dx, dy);
   }
 
+  function makeSprite(o) {
+    const lib = SlLibrary.BY_ID[o.kind] || SlLibrary.SPRITES[0];
+    return {
+      id: o.id || uid(), name: o.name || lib.name, kind: lib.id,
+      costume: Math.min(o.costume || 0, lib.costumes.length - 1),
+      x: o.x || 0, y: o.y || 0, dir: o.dir === undefined ? 90 : o.dir,
+      size: o.size || 100, visible: o.visible !== false,
+      rotation: o.rotation || lib.rotation || 'all',
+      say: '', penDown: false, penColour: '#3373CC'
+    };
+  }
+  const spriteData = s => ({ id: s.id, name: s.name, kind: s.kind, costume: s.costume, x: Math.round(s.x * 100) / 100, y: Math.round(s.y * 100) / 100, dir: s.dir, size: s.size, visible: s.visible, rotation: s.rotation });
+  const radius = s => (SlLibrary.BY_ID[s.kind] || SlLibrary.SPRITES[0]).r * s.size / 100;
+
   class Stage {
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.pen = document.createElement('canvas');
+      this.bg = null;
       this.dirty = true;
       this.listeners = [];
-      this.setWorld({});
+      this.sprites = [];
+      this.strokes = [];
+      this.backdrop = 'raster';
+      this.mouse = { x: 0, y: 0 };
+      this.draft = null;
+      this.world = { walls: [], goals: [], zones: [], coins: [] };
       this.resize();
       new ResizeObserver(() => this.resize()).observe(canvas);
       const loop = () => { if (this.dirty) { this.dirty = false; this.draw(); } requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
+
+    get sprite() { return this.sprites[0]; }
 
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3155,140 +3591,194 @@ return Blockly.Msg;
       pen.width = this.canvas.width; pen.height = this.canvas.height;
       if (oldPen.width) pen.getContext('2d').drawImage(oldPen, 0, 0, pen.width, pen.height);
       this.pen = pen;
+      this.bg = null;
       this.dirty = true;
     }
 
-    /* Welt eines Levels: Wände, Ziele, Farbfelder, Start */
+    /* Level-Welt: genau eine Figur (der Rover) an der Startposition */
     setWorld(world) {
-      this.world = Object.assign({ walls: [], goals: [], zones: [], start: { x: 0, y: 0, dir: 90 } }, world);
-      this.reset();
+      this.world = Object.assign({ walls: [], goals: [], zones: [], coins: [], start: { x: 0, y: 0, dir: 90 } }, world);
+      this.world.coins = this.world.coins.map(c => Object.assign({}, c, { taken: false }));
+      this.setBackdrop(world.backdrop || 'raster');
+      const s = this.world.start;
+      this.sprites = [makeSprite({ id: 'rover', kind: 'rover', x: s.x, y: s.y, dir: s.dir })];
+      this.resetRun();
     }
 
-    reset() {
-      const s = this.world.start;
-      this.sprite = { x: s.x, y: s.y, dir: s.dir, penDown: false, penColour: '#3373CC', say: '' };
+    /* Freier Modus: Figuren und Objekte aus dem Projekt */
+    setProject(p) {
+      const o = p.objects || {};
+      this.world = { walls: o.walls || [], goals: o.goals || [], zones: o.zones || [], coins: (o.coins || []).map(c => ({ x: c.x, y: c.y, taken: false })) };
+      this.sprites = (p.sprites || []).map(makeSprite);
+      this.setBackdrop(p.backdrop || 'raster');
+      this.resetRun(true);
+    }
+    objectsData() {
+      return { walls: this.world.walls, goals: this.world.goals, zones: this.world.zones, coins: this.world.coins.map(c => ({ x: c.x, y: c.y })) };
+    }
+
+    /* vor jedem Start: Zähler, Sprechblasen, Münzen; Positionen nur im Level-Modus zurück */
+    resetRun(keepPositions) {
+      if (!keepPositions && this.world.start && this.sprites[0]) {
+        const s = this.world.start;
+        Object.assign(this.sprites[0], { x: s.x, y: s.y, dir: s.dir, costume: 0, size: 100, visible: true });
+      }
+      this.sprites.forEach(sp => { sp.say = ''; sp.penDown = false; sp.penColour = '#3373CC'; });
+      this.world.coins.forEach(c => { c.taken = false; });
+      this.coinsTaken = 0;
       this.clearPen();
       this.moves = 0;
       this.goalHit = false;
-      this.question = null;
-      this.dirty = true;
-      this.emit();
+      this.touch();
+    }
+    reset() { this.resetRun(!this.world.start); }
+
+    setBackdrop(id) {
+      if (!SlLibrary.BACKDROP_BY_ID[id]) id = 'raster';
+      if (this.backdrop !== id) { this.backdrop = id; this.bg = null; this.touch(); }
     }
 
     onChange(fn) { this.listeners.push(fn); }
     emit() { this.listeners.forEach(fn => fn()); }
+    touch() { this.dirty = true; this.emit(); }
 
     clearPen() {
-      const g = this.pen.getContext('2d');
-      g.clearRect(0, 0, this.pen.width, this.pen.height);
+      this.pen.getContext('2d').clearRect(0, 0, this.pen.width, this.pen.height);
       this.strokes = [];
-      if (this.sprite && this.sprite.penDown) this.strokes.push([[this.sprite.x, this.sprite.y]]);
+      this.sprites.forEach(sp => { if (sp.penDown) this.strokes.push({ sp, pts: [[sp.x, sp.y]] }); });
       this.dirty = true;
     }
 
     /* ---------- Bewegung ---------- */
-    blocked(x, y) {
-      return this.world.walls.some(w => distRect(x, y, w) < R);
+    blocked(sp, x, y) {
+      const r = radius(sp);
+      return this.world.walls.some(w => distRect(x, y, w) < r);
     }
-    fence(x, y) {
-      return [Math.max(-W / 2 + R, Math.min(W / 2 - R, x)), Math.max(-H / 2 + R, Math.min(H / 2 - R, y))];
+    fence(sp, x, y) {
+      const r = Math.min(radius(sp), 30);
+      return [Math.max(-W / 2 + r, Math.min(W / 2 - r, x)), Math.max(-H / 2 + r, Math.min(H / 2 - r, y))];
     }
-
-    /* fährt in Teilschritten, bis eine Wand im Weg ist */
-    moveTo(tx, ty) {
-      const s = this.sprite;
-      [tx, ty] = this.fence(tx, ty);
-      const dist = Math.hypot(tx - s.x, ty - s.y);
-      const n = Math.max(1, Math.ceil(dist));
-      let x = s.x, y = s.y;
-      for (let i = 1; i <= n; i++) {
-        const nx = s.x + (tx - s.x) * i / n, ny = s.y + (ty - s.y) * i / n;
-        if (this.blocked(nx, ny)) break;
-        x = nx; y = ny;
+    moveTo(sp, tx, ty) {
+      [tx, ty] = this.fence(sp, tx, ty);
+      let x = tx, y = ty;
+      if (this.world.walls.length) {
+        const n = Math.max(1, Math.ceil(Math.hypot(tx - sp.x, ty - sp.y)));
+        x = sp.x; y = sp.y;
+        for (let i = 1; i <= n; i++) {
+          const nx = sp.x + (tx - sp.x) * i / n, ny = sp.y + (ty - sp.y) * i / n;
+          if (this.blocked(sp, nx, ny)) break;
+          x = nx; y = ny;
+        }
       }
-      this.lineTo(x, y);
+      this.lineTo(sp, x, y);
     }
-
-    lineTo(x, y) {
-      const s = this.sprite;
-      if (s.penDown && (x !== s.x || y !== s.y)) {
+    lineTo(sp, x, y) {
+      if (sp.penDown && (x !== sp.x || y !== sp.y)) {
         const g = this.pen.getContext('2d'), k = this.scale;
-        g.strokeStyle = s.penColour; g.lineWidth = 3 * k; g.lineCap = 'round';
-        g.beginPath(); g.moveTo((s.x + W / 2) * k, (H / 2 - s.y) * k); g.lineTo((x + W / 2) * k, (H / 2 - y) * k); g.stroke();
-        this.addPoint(x, y);
+        g.strokeStyle = sp.penColour; g.lineWidth = 3 * k; g.lineCap = 'round';
+        g.beginPath(); g.moveTo((sp.x + W / 2) * k, (H / 2 - sp.y) * k); g.lineTo((x + W / 2) * k, (H / 2 - y) * k); g.stroke();
+        this.addPoint(sp, x, y);
       }
-      s.x = Math.round(x * 1000) / 1000; s.y = Math.round(y * 1000) / 1000;
-      if (this.touching('GOAL')) this.goalHit = true;
-      this.dirty = true;
-      this.emit();
+      sp.x = Math.round(x * 1000) / 1000; sp.y = Math.round(y * 1000) / 1000;
+      if (this.touching(sp, 'GOAL')) this.goalHit = true;
+      this.touch();
     }
-
-    /* Spur als Linienzug merken – gerade Fortsetzungen werden zusammengefasst */
-    addPoint(x, y) {
-      let st = this.strokes[this.strokes.length - 1];
-      if (!st) { st = [[this.sprite.x, this.sprite.y]]; this.strokes.push(st); }
-      const n = st.length;
+    addPoint(sp, x, y) {
+      let st = null;
+      for (let i = this.strokes.length - 1; i >= 0; i--) if (this.strokes[i].sp === sp) { st = this.strokes[i]; break; }
+      if (!st) { st = { sp, pts: [[sp.x, sp.y]] }; this.strokes.push(st); }
+      const p = st.pts, n = p.length;
       if (n >= 2) {
-        const [ax, ay] = st[n - 2], [bx, by] = st[n - 1];
+        const [ax, ay] = p[n - 2], [bx, by] = p[n - 1];
         const cross = (bx - ax) * (y - by) - (by - ay) * (x - bx);
         const dot = (bx - ax) * (x - bx) + (by - ay) * (y - by);
-        if (Math.abs(cross) < 0.5 * Math.hypot(bx - ax, by - ay) && dot > 0) { st[n - 1] = [x, y]; return; }
+        if (Math.abs(cross) < 0.5 * Math.hypot(bx - ax, by - ay) && dot > 0) { p[n - 1] = [x, y]; return; }
       }
-      st.push([x, y]);
+      p.push([x, y]);
+    }
+    get paths() { return this.strokes.map(s => s.pts); }
+
+    move(sp, steps) { this.moves++; this.moveTo(sp, sp.x + Math.sin(rad(sp.dir)) * steps, sp.y + Math.cos(rad(sp.dir)) * steps); }
+    turn(sp, deg) { sp.dir = norm(sp.dir + deg); this.touch(); }
+    point(sp, deg) { sp.dir = norm(deg); this.touch(); }
+    goto(sp, x, y) { const [fx, fy] = this.fence(sp, x, y); this.lineTo(sp, fx, fy); }
+    gotoTarget(sp, what) {
+      if (what === 'RANDOM') return this.goto(sp, Math.round(Math.random() * 440 - 220), Math.round(Math.random() * 320 - 160));
+      const p = this.targetPos(what);
+      if (p) this.goto(sp, p.x, p.y);
+    }
+    pointTowards(sp, what) {
+      const p = this.targetPos(what);
+      if (!p || (p.x === sp.x && p.y === sp.y)) return;
+      this.point(sp, Math.atan2(p.x - sp.x, p.y - sp.y) * 180 / Math.PI);
+    }
+    targetPos(what) {
+      if (what === 'MOUSE') return this.mouse;
+      if (what === 'GOAL') return this.world.goals[0] || null;
+      if (what && what.startsWith('S:')) return this.sprites.find(s => s.id === what.slice(2)) || null;
+      return null;
+    }
+    bounce(sp) {
+      const r = Math.min(radius(sp), 30);
+      const hitX = Math.abs(sp.x) >= W / 2 - r - 0.5, hitY = Math.abs(sp.y) >= H / 2 - r - 0.5;
+      if (hitX) sp.dir = norm(-sp.dir);
+      if (hitY) sp.dir = norm(180 - sp.dir);
+      [sp.x, sp.y] = this.fence(sp, sp.x, sp.y);
+      this.touch();
     }
 
-    move(steps) {
-      const s = this.sprite;
-      this.moves++;
-      this.moveTo(s.x + Math.sin(rad(s.dir)) * steps, s.y + Math.cos(rad(s.dir)) * steps);
+    setPen(sp, down) { sp.penDown = down; if (down) this.strokes.push({ sp, pts: [[sp.x, sp.y]] }); }
+    setPenColour(sp, c) { sp.penColour = c; if (sp.penDown) this.setPen(sp, true); }
+    say(sp, text) { sp.say = text; this.touch(); }
+    costumeCount(sp) { return (SlLibrary.BY_ID[sp.kind] || SlLibrary.SPRITES[0]).costumes.length; }
+    setCostume(sp, v) {
+      const n = this.costumeCount(sp);
+      sp.costume = ((Math.round(v) - 1) % n + n) % n;
+      this.touch();
     }
-    turn(deg) { this.sprite.dir = norm(this.sprite.dir + deg); this.dirty = true; this.emit(); }
-    point(deg) { this.sprite.dir = norm(deg); this.dirty = true; this.emit(); }
-    goto(x, y) {
-      const [fx, fy] = this.fence(x, y);
-      this.lineTo(fx, fy);
-    }
-    bounce() {
-      const s = this.sprite;
-      const [fx, fy] = this.fence(s.x, s.y);
-      const hitX = Math.abs(s.x) >= W / 2 - R - 0.5, hitY = Math.abs(s.y) >= H / 2 - R - 0.5;
-      if (hitX) s.dir = norm(-s.dir);
-      if (hitY) s.dir = norm(180 - s.dir);
-      s.x = fx; s.y = fy;
-      this.dirty = true; this.emit();
-    }
-
-    setPen(down) {
-      this.sprite.penDown = down;
-      if (down) this.strokes.push([[this.sprite.x, this.sprite.y]]);
-    }
-    setPenColour(c) { this.sprite.penColour = c; if (this.sprite.penDown) this.setPen(true); }
-    say(text) { this.sprite.say = text; this.dirty = true; this.emit(); }
+    setSize(sp, v) { sp.size = Math.max(10, Math.min(400, Math.round(v))); this.touch(); }
 
     /* ---------- Fühlen ---------- */
-    touching(what) {
-      const s = this.sprite;
-      if (what === 'EDGE') return Math.abs(s.x) >= W / 2 - R - 0.5 || Math.abs(s.y) >= H / 2 - R - 0.5;
-      if (what === 'WALL') return this.world.walls.some(w => distRect(s.x, s.y, w) <= R + 1.5);
-      if (what === 'GOAL') return this.world.goals.some(g => Math.hypot(g.x - s.x, g.y - s.y) <= R + g.r);
+    touching(sp, what) {
+      if (!sp.visible) return false;
+      const r = radius(sp);
+      if (what === 'EDGE') { const rr = Math.min(r, 30); return Math.abs(sp.x) >= W / 2 - rr - 0.5 || Math.abs(sp.y) >= H / 2 - rr - 0.5; }
+      if (what === 'WALL') return this.world.walls.some(w => distRect(sp.x, sp.y, w) <= r + 1.5);
+      if (what === 'GOAL') return this.world.goals.some(g => Math.hypot(g.x - sp.x, g.y - sp.y) <= r + g.r);
+      if (what === 'COIN') return this.world.coins.some(c => !c.taken && Math.hypot(c.x - sp.x, c.y - sp.y) <= r + 9);
+      if (what === 'MOUSE') return Math.hypot(this.mouse.x - sp.x, this.mouse.y - sp.y) <= r;
+      if (what && what.startsWith('S:')) {
+        const o = this.sprites.find(s => s.id === what.slice(2));
+        return !!o && o !== sp && o.visible && Math.hypot(o.x - sp.x, o.y - sp.y) <= r + radius(o);
+      }
       return false;
     }
-    wallAhead() {
-      const s = this.sprite, d = 8;
-      return this.blocked(s.x + Math.sin(rad(s.dir)) * d, s.y + Math.cos(rad(s.dir)) * d);
+    collectCoin(sp) {
+      const c = this.world.coins.find(c => !c.taken && Math.hypot(c.x - sp.x, c.y - sp.y) <= radius(sp) + 9);
+      if (c) { c.taken = true; this.coinsTaken++; this.touch(); }
+      return !!c;
     }
-    goalTouched() {
-      const s = this.sprite;
-      return this.world.goals.find(g => Math.hypot(g.x - s.x, g.y - s.y) <= R + g.r) || null;
+    wallAhead(sp) {
+      const d = 8;
+      return this.blocked(sp, sp.x + Math.sin(rad(sp.dir)) * d, sp.y + Math.cos(rad(sp.dir)) * d);
     }
-    onColour(c) {
-      const s = this.sprite;
-      return this.world.zones.some(z => z.colour === c && s.x >= z.x1 && s.x <= z.x2 && s.y >= z.y1 && s.y <= z.y2);
+    goalTouched(sp) {
+      sp = sp || this.sprite;
+      return this.world.goals.find(g => Math.hypot(g.x - sp.x, g.y - sp.y) <= radius(sp) + g.r) || null;
     }
-    distanceGoal() {
-      const g = this.world.goals[0];
-      if (!g) return 0;
-      return Math.round(Math.hypot(g.x - this.sprite.x, g.y - this.sprite.y));
+    onColour(sp, c) {
+      return this.world.zones.some(z => z.colour === c && sp.x >= z.x1 && sp.x <= z.x2 && sp.y >= z.y1 && sp.y <= z.y2);
+    }
+    distanceTo(sp, what) {
+      const p = this.targetPos(what || 'GOAL');
+      return p ? Math.round(Math.hypot(p.x - sp.x, p.y - sp.y)) : 0;
+    }
+    spriteAt(x, y) {
+      for (let i = this.sprites.length - 1; i >= 0; i--) {
+        const s = this.sprites[i];
+        if (s.visible && Math.hypot(s.x - x, s.y - y) <= Math.max(radius(s), 10) + 3) return s;
+      }
+      return null;
     }
 
     /* ---------- Zeichnen ---------- */
@@ -3296,15 +3786,14 @@ return Blockly.Msg;
       const g = this.ctx, k = this.scale;
       const X = x => (x + W / 2) * k, Y = y => (H / 2 - y) * k;
       g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      g.fillStyle = '#fff'; g.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-      /* Raster als Orientierung (alle 40 Schritte) */
-      g.strokeStyle = '#EEF1F6'; g.lineWidth = 1;
-      for (let x = -240; x <= 240; x += 40) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H * k); g.stroke(); }
-      for (let y = -180; y <= 180; y += 40) { g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W * k, Y(y)); g.stroke(); }
-      g.strokeStyle = '#DCE2EC';
-      g.beginPath(); g.moveTo(X(0), 0); g.lineTo(X(0), H * k); g.moveTo(0, Y(0)); g.lineTo(W * k, Y(0)); g.stroke();
+      if (!this.bg) {
+        this.bg = document.createElement('canvas');
+        this.bg.width = this.canvas.width; this.bg.height = this.canvas.height;
+        const b = this.bg.getContext('2d');
+        b.scale(k, k);
+        SlLibrary.BACKDROP_BY_ID[this.backdrop].draw(b);
+      }
+      g.drawImage(this.bg, 0, 0);
 
       for (const z of this.world.zones) {
         g.fillStyle = ZONE_FILL[z.colour]; g.strokeStyle = ZONE_EDGE[z.colour]; g.lineWidth = 1.5 * k;
@@ -3317,62 +3806,66 @@ return Blockly.Msg;
         g.fillStyle = 'rgba(255,255,255,.12)';
         for (let yy = w.y1; yy < w.y2; yy += 10) g.fillRect(X(w.x1), Y(yy + 1), (w.x2 - w.x1) * k, 1.2 * k);
       }
-      for (const goal of this.world.goals) {
-        g.save();
-        g.translate(X(goal.x), Y(goal.y));
-        g.fillStyle = goal.colour ? ZONE_FILL[goal.colour] : '#FFF4C2';
-        g.strokeStyle = goal.colour ? ZONE_EDGE[goal.colour] : '#E6AC00';
-        g.lineWidth = 2 * k; g.setLineDash([5 * k, 4 * k]);
-        g.beginPath(); g.arc(0, 0, goal.r * k, 0, Math.PI * 2); g.fill(); g.stroke();
-        g.setLineDash([]);
-        /* Fahne */
-        g.strokeStyle = '#575E75'; g.lineWidth = 2 * k;
-        g.beginPath(); g.moveTo(-4 * k, 10 * k); g.lineTo(-4 * k, -12 * k); g.stroke();
-        g.fillStyle = goal.colour ? ZONE_EDGE[goal.colour] : '#4CBF56';
-        g.beginPath(); g.moveTo(-4 * k, -12 * k); g.lineTo(9 * k, -7 * k); g.lineTo(-4 * k, -2 * k); g.fill();
-        if (goal.label) {
-          g.fillStyle = '#575E75'; g.font = `700 ${11 * k}px Helvetica, Arial, sans-serif`; g.textAlign = 'center';
-          g.fillText(goal.label, 0, (goal.r + 13) * k);
-        }
+      for (const goal of this.world.goals) this.drawGoal(g, goal, X(goal.x), Y(goal.y), k);
+      for (const c of this.world.coins) {
+        if (c.taken) continue;
+        g.save(); g.translate(X(c.x), Y(c.y)); g.scale(k, k);
+        g.beginPath(); g.arc(0, 0, 8, 0, Math.PI * 2); g.fillStyle = '#FFD43B'; g.fill(); g.strokeStyle = '#C99A00'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = '#C99A00'; g.font = '700 9px Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1', 0, 0.5);
+        g.textBaseline = 'alphabetic';
         g.restore();
       }
-      if (this.world.labels) {
-        g.fillStyle = '#8A91A6'; g.font = `600 ${11 * k}px Helvetica, Arial, sans-serif`; g.textAlign = 'center';
-        this.world.labels.forEach(l => g.fillText(l.text, X(l.x), Y(l.y)));
+      if (this.draft) {
+        const d = this.draft;
+        g.setLineDash([6 * k, 4 * k]); g.strokeStyle = '#3373CC'; g.lineWidth = 2 * k;
+        g.strokeRect(X(Math.min(d.x1, d.x2)), Y(Math.max(d.y1, d.y2)), Math.abs(d.x2 - d.x1) * k, Math.abs(d.y2 - d.y1) * k);
+        g.setLineDash([]);
       }
 
       g.drawImage(this.pen, 0, 0);
-      this.drawSprite(g, X(this.sprite.x), Y(this.sprite.y), k);
-      if (this.sprite.say !== '') this.drawBubble(g, X(this.sprite.x), Y(this.sprite.y), k);
+      for (const sp of this.sprites) if (sp.visible) this.drawSprite(g, sp, X(sp.x), Y(sp.y), k);
+      for (const sp of this.sprites) if (sp.visible && sp.say !== '') this.drawBubble(g, sp, X(sp.x), Y(sp.y), k);
     }
 
-    /* eigene Figur: kleiner Rover, die Nase zeigt die Richtung */
-    drawSprite(g, cx, cy, k) {
+    drawGoal(g, goal, cx, cy, k) {
       g.save();
       g.translate(cx, cy);
-      g.rotate(rad(this.sprite.dir - 90));
-      g.scale(k, k);
-      g.fillStyle = '#2F3338';
-      g.fillRect(-12, -15, 9, 5); g.fillRect(3, -15, 9, 5);
-      g.fillRect(-12, 10, 9, 5); g.fillRect(3, 10, 9, 5);
-      g.fillStyle = '#FF8C1A'; g.strokeStyle = '#DB6E00'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(-13, -11); g.lineTo(8, -11); g.lineTo(16, 0); g.lineTo(8, 11); g.lineTo(-13, 11); g.closePath();
-      g.fill(); g.stroke();
-      g.fillStyle = '#fff';
-      g.beginPath(); g.arc(4, -4.5, 3.6, 0, Math.PI * 2); g.arc(4, 4.5, 3.6, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#2F3338';
-      g.beginPath(); g.arc(5.2, -4.5, 1.7, 0, Math.PI * 2); g.arc(5.2, 4.5, 1.7, 0, Math.PI * 2); g.fill();
-      if (this.sprite.penDown) { g.fillStyle = this.sprite.penColour; g.beginPath(); g.arc(-7, 0, 3, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = goal.colour ? ZONE_FILL[goal.colour] : '#FFF4C2';
+      g.strokeStyle = goal.colour ? ZONE_EDGE[goal.colour] : '#E6AC00';
+      g.lineWidth = 2 * k; g.setLineDash([5 * k, 4 * k]);
+      g.beginPath(); g.arc(0, 0, goal.r * k, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.setLineDash([]);
+      g.strokeStyle = '#575E75'; g.lineWidth = 2 * k;
+      g.beginPath(); g.moveTo(-4 * k, 10 * k); g.lineTo(-4 * k, -12 * k); g.stroke();
+      g.fillStyle = goal.colour ? ZONE_EDGE[goal.colour] : '#4CBF56';
+      g.beginPath(); g.moveTo(-4 * k, -12 * k); g.lineTo(9 * k, -7 * k); g.lineTo(-4 * k, -2 * k); g.fill();
+      if (goal.label) {
+        g.fillStyle = '#575E75'; g.font = `700 ${11 * k}px Helvetica, Arial, sans-serif`; g.textAlign = 'center';
+        g.fillText(goal.label, 0, (goal.r + 13) * k);
+      }
       g.restore();
     }
 
-    drawBubble(g, cx, cy, k) {
-      const text = this.sprite.say;
+    drawSprite(g, sp, cx, cy, k) {
+      const lib = SlLibrary.BY_ID[sp.kind] || SlLibrary.SPRITES[0];
+      g.save();
+      g.translate(cx, cy);
+      if (sp.rotation === 'all') g.rotate(rad(sp.dir - 90));
+      else if (sp.rotation === 'leftright' && sp.dir < 0) g.scale(-1, 1);
+      g.scale(k * sp.size / 100, k * sp.size / 100);
+      lib.costumes[sp.costume].draw(g);
+      if (sp.penDown) { g.beginPath(); g.arc(0, 0, 3, 0, Math.PI * 2); g.fillStyle = sp.penColour; g.fill(); }
+      g.restore();
+    }
+
+    drawBubble(g, sp, cx, cy, k) {
+      const text = sp.say;
       g.font = `600 ${13 * k}px Helvetica, Arial, sans-serif`;
       const w = Math.min(200 * k, g.measureText(text).width + 20 * k), h = 28 * k;
-      let bx = cx + 14 * k, by = cy - 30 * k - h;
-      if (bx + w > this.canvas.width - 4) bx = cx - 14 * k - w;
-      if (by < 4) by = cy + 22 * k;
+      const r = radius(sp) * k;
+      let bx = cx + r, by = cy - r - 16 * k - h;
+      if (bx + w > this.canvas.width - 4) bx = cx - r - w;
+      if (by < 4) by = cy + r + 8 * k;
       g.fillStyle = '#fff'; g.strokeStyle = '#B7BCC8'; g.lineWidth = 1.5 * k;
       g.beginPath(); g.roundRect(bx, by, w, h, 12 * k); g.fill(); g.stroke();
       g.fillStyle = '#575E75'; g.textAlign = 'left'; g.textBaseline = 'middle';
@@ -3381,20 +3874,20 @@ return Blockly.Msg;
       g.textBaseline = 'alphabetic';
     }
 
-    /* Bühnenkoordinate unter dem Mauszeiger */
     toStage(clientX, clientY) {
       const r = this.canvas.getBoundingClientRect();
       return [Math.round((clientX - r.left) / r.width * W - W / 2), Math.round(H / 2 - (clientY - r.top) / r.height * H)];
     }
   }
 
-  window.SlStage = { Stage, W, H, R, ZONE_NAME };
+  window.SlStage = { Stage, W, H, ZONE_NAME, ZONE_EDGE, makeSprite, spriteData, radius };
 })();
 
 </script>
 <script>
 /* src/runtime.js */
-/* Block-Interpreter (Grundlage: Scratchiope), mit Zeitlupe und Schritt-Anzeige fürs Struktogramm */
+/* Block-Interpreter (Grundlage: Scratchiope) für mehrere Figuren.
+   Jede Figur ist ein „Target“: { sprite, ws() } – ws() liefert die Arbeitsfläche mit ihrem Code. */
 (function () {
   const STOP = Symbol('stop');
   const STOP_SCRIPT = Symbol('stopScript');
@@ -3426,11 +3919,11 @@ return Blockly.Msg;
     const sa = toText(a).toLowerCase(), sb = toText(b).toLowerCase();
     return sa < sb ? -1 : sa > sb ? 1 : 0;
   };
-
+  const msgKey = s => String(s).trim().toLowerCase();
   const frame = () => new Promise(res => requestAnimationFrame(() => res()));
 
   class Thread {
-    constructor(root) { this.root = root; this.rootId = root.id; this.stopped = false; this.cancelSleep = null; this.current = null; }
+    constructor(target, root) { this.target = target; this.root = root; this.rootId = root.id; this.stopped = false; this.cancelSleep = null; this.current = null; }
     check() { if (this.stopped) throw STOP; }
     sleep(ms) {
       return new Promise(res => {
@@ -3438,19 +3931,19 @@ return Blockly.Msg;
         this.cancelSleep = () => { clearTimeout(id); this.cancelSleep = null; res(); };
       }).then(() => this.check());
     }
-    /* wie Scratch: am Ende eines Schleifendurchlaufs auf das nächste Bild warten */
     tick() { return frame().then(() => this.check()); }
     stop() { this.stopped = true; if (this.cancelSleep) this.cancelSleep(); }
   }
 
   class Runtime {
-    constructor(workspace, stage) {
-      this.ws = workspace;
+    constructor(stage) {
       this.stage = stage;
+      this.targets = [];
+      this.visible = null;            // Target, dessen Code gerade auf der Arbeitsfläche liegt
       this.threads = new Set();
       this.listeners = [];
       this.stepListeners = [];
-      this.vars = new Map();
+      this.vars = new Map();          // Variablen gelten für alle Figuren (Schlüssel: Name)
       this.varListeners = [];
       this.keys = new Set();
       this.answer = '';
@@ -3459,54 +3952,69 @@ return Blockly.Msg;
       this.stats = { used: new Set() };
     }
 
+    setTargets(targets, visible) { this.stopAll(); this.targets = targets; this.visible = visible || targets[0] || null; }
+
     onChange(fn) { this.listeners.push(fn); }
     onStep(fn) { this.stepListeners.push(fn); }
     onVars(fn) { this.varListeners.push(fn); }
     emitVars() { this.varListeners.forEach(fn => fn()); }
 
     emit() {
-      const running = this.runningRootIds();
-      for (const b of this.ws.getTopBlocks(false)) {
-        const svg = b.getSvgRoot && b.getSvgRoot();
-        if (svg) svg.classList.toggle('slRunning', running.has(b.id));
+      if (this.visible) {
+        const running = new Set();
+        this.threads.forEach(t => { if (!t.stopped && t.target === this.visible) running.add(t.rootId); });
+        for (const b of this.visible.ws().getTopBlocks(false)) {
+          const svg = b.getSvgRoot && b.getSvgRoot();
+          if (svg) svg.classList.toggle('slRunning', running.has(b.id));
+        }
       }
-      this.listeners.forEach(fn => fn(running.size > 0));
+      this.listeners.forEach(fn => fn(this.running));
       this.emitStep();
     }
     emitStep() {
       const ids = new Set();
-      this.threads.forEach(t => { if (!t.stopped && t.current) ids.add(t.current); });
+      this.threads.forEach(t => { if (!t.stopped && t.current && t.target === this.visible) ids.add(t.current); });
       this.stepListeners.forEach(fn => fn(ids));
     }
 
-    getVar(id) { return this.vars.has(id) ? this.vars.get(id) : 0; }
-    setVar(id, v) { this.vars.set(id, v); this.emitVars(); }
-    forgetVar(id) { this.vars.delete(id); this.emitVars(); }
+    varKey(b) { return b.getField('VAR').getText(); }
+    getVar(name) { return this.vars.has(name) ? this.vars.get(name) : 0; }
+    setVar(name, v) { this.vars.set(name, v); this.emitVars(); }
+    forgetVar(name) { this.vars.delete(name); this.emitVars(); }
     varByName(name) {
-      const v = this.ws.getVariableMap().getAllVariables().find(x => x.getName().toLowerCase() === name.toLowerCase());
-      return v ? this.getVar(v.getId()) : undefined;
+      for (const [k, v] of this.vars) if (k.toLowerCase() === name.toLowerCase()) return v;
+      const known = this.targets.some(t => t.ws().getVariableMap().getAllVariables().some(x => x.getName().toLowerCase() === name.toLowerCase()));
+      return known ? 0 : undefined;
     }
 
-    runningRootIds() {
-      const ids = new Set();
-      this.threads.forEach(t => { if (!t.stopped) ids.add(t.rootId); });
-      return ids;
-    }
-    isRunning(root) { return this.runningRootIds().has(root.id); }
-    get running() { return this.runningRootIds().size > 0; }
+    get running() { return [...this.threads].some(t => !t.stopped); }
+    isRunning(target, root) { return [...this.threads].some(t => !t.stopped && t.target === target && t.rootId === root.id); }
 
-    start(root) {
-      const t = new Thread(root);
+    start(target, root) {
+      const t = new Thread(target, root);
       this.threads.add(t);
       this.emit();
       this.runThread(t);
       return t;
     }
-    stopRoot(root) { this.threads.forEach(t => { if (t.rootId === root.id) t.stop(); }); this.emit(); }
+    stopRoot(target, root) { this.threads.forEach(t => { if (t.target === target && t.rootId === root.id) t.stop(); }); this.emit(); }
     stopAll() {
       this.threads.forEach(t => t.stop());
       if (this.askHandler) this.askHandler(null);
       this.emit();
+    }
+
+    /* alle Kopfblöcke eines Typs bei allen Figuren starten */
+    fire(type, match, restart) {
+      let n = 0;
+      for (const tg of this.targets) {
+        for (const b of tg.ws().getTopBlocks(true)) {
+          if (b.type !== type || !b.isEnabled() || (match && !match(b))) continue;
+          if (this.isRunning(tg, b)) { if (!restart) continue; this.stopRoot(tg, b); }
+          this.start(tg, b); n++;
+        }
+      }
+      return n;
     }
 
     greenFlag() {
@@ -3516,27 +4024,29 @@ return Blockly.Msg;
       this.stats = { used: new Set() };
       this.emitVars();
       this.stage.reset();
-      let started = 0;
-      for (const b of this.ws.getTopBlocks(true)) {
-        if (b.type === 'sl_when_flag' && b.isEnabled()) { this.start(b); started++; }
-      }
-      return started;
+      return this.fire('sl_when_flag');
     }
-
     keyDown(key) {
       this.keys.add(key);
-      for (const b of this.ws.getTopBlocks(true)) {
-        if (b.type !== 'sl_when_key' || !b.isEnabled() || this.isRunning(b)) continue;
-        const want = b.getFieldValue('KEY');
-        if (want === key || want === 'any') this.start(b);
-      }
+      this.fire('sl_when_key', b => { const w = b.getFieldValue('KEY'); return w === key || w === 'any'; });
     }
     keyUp(key) { this.keys.delete(key); }
+    clickSprite(sprite) {
+      const tg = this.targets.find(t => t.sprite === sprite);
+      if (!tg) return;
+      for (const b of tg.ws().getTopBlocks(true)) {
+        if (b.type === 'sl_when_clicked' && b.isEnabled()) { if (this.isRunning(tg, b)) this.stopRoot(tg, b); this.start(tg, b); }
+      }
+    }
+    broadcast(msg) {
+      const k = msgKey(msg);
+      return this.fire('sl_when_receive', b => msgKey(b.getFieldValue('MSG')) === k, true);
+    }
 
     async runThread(t) {
       try {
         if (t.root.outputConnection) {
-          if (this.bubbleHandler) this.bubbleHandler(t.root, toText(this.evaluate(t.root)));
+          if (this.bubbleHandler) this.bubbleHandler(t.root, toText(this.evaluate(t.root, t)));
         } else {
           const first = SlBlocks.HATS.has(t.root.type) ? t.root.getNextBlock() : t.root;
           await this.runStack(first, t);
@@ -3557,64 +4067,69 @@ return Blockly.Msg;
         if (!b.isEnabled()) continue;
         t.current = b.id;
         this.stats.used.add(b.type);
-        if (this.stepDelay) { this.emitStep(); await t.sleep(this.stepDelay); }
+        if (this.stepDelay && t.target === this.visible) { this.emitStep(); await t.sleep(this.stepDelay); }
         await this.exec(b, t);
       }
     }
 
-    input(b, name) {
+    input(b, name, t) {
       const target = b.getInputTargetBlock(name);
-      return target ? this.evaluate(target) : '';
+      return target ? this.evaluate(target, t) : '';
     }
-    num(b, name) { return toNum(this.input(b, name)); }
-    bool(b, name) {
+    num(b, name, t) { return toNum(this.input(b, name, t)); }
+    bool(b, name, t) {
       const target = b.getInputTargetBlock(name);
-      return target ? toBool(this.evaluate(target)) : false;
+      return target ? toBool(this.evaluate(target, t)) : false;
     }
 
-    evaluate(b) {
-      const st = this.stage, s = st.sprite;
+    evaluate(b, t) {
+      const st = this.stage, s = t.target.sprite;
       switch (b.type) {
         case 'sl_num': { const v = b.getFieldValue('NUM'); return v === '' ? '' : toNum(v); }
         case 'sl_txt': return b.getFieldValue('TEXT');
         case 'sl_xpos': return Math.round(s.x * 100) / 100;
         case 'sl_ypos': return Math.round(s.y * 100) / 100;
         case 'sl_direction': return s.dir;
-        case 'sl_touching': return st.touching(b.getFieldValue('WHAT'));
-        case 'sl_wall_ahead': return st.wallAhead();
-        case 'sl_on_colour': return st.onColour(b.getFieldValue('COLOUR'));
-        case 'sl_distance_goal': return st.distanceGoal();
+        case 'sl_costume_no': return s.costume + 1;
+        case 'sl_size': return s.size;
+        case 'sl_touching': return st.touching(s, b.getFieldValue('WHAT'));
+        case 'sl_wall_ahead': return st.wallAhead(s);
+        case 'sl_on_colour': return st.onColour(s, b.getFieldValue('COLOUR'));
+        case 'sl_distance_goal': return st.distanceTo(s, b.getFieldValue('WHAT'));
+        case 'sl_coins': return st.coinsTaken;
+        case 'sl_mouse_x': return st.mouse.x;
+        case 'sl_mouse_y': return st.mouse.y;
         case 'sl_key_pressed': {
           const k = b.getFieldValue('KEY');
           return k === 'any' ? this.keys.size > 0 : this.keys.has(k);
         }
         case 'sl_answer': return this.answer;
-        case 'sl_add': return this.num(b, 'A') + this.num(b, 'B');
-        case 'sl_sub': return this.num(b, 'A') - this.num(b, 'B');
-        case 'sl_mul': return this.num(b, 'A') * this.num(b, 'B');
-        case 'sl_div': return this.num(b, 'A') / this.num(b, 'B');
+        case 'sl_add': return this.num(b, 'A', t) + this.num(b, 'B', t);
+        case 'sl_sub': return this.num(b, 'A', t) - this.num(b, 'B', t);
+        case 'sl_mul': return this.num(b, 'A', t) * this.num(b, 'B', t);
+        case 'sl_div': return this.num(b, 'A', t) / this.num(b, 'B', t);
         case 'sl_mod': {
-          const n = this.num(b, 'A'), m = this.num(b, 'B');
+          const n = this.num(b, 'A', t), m = this.num(b, 'B', t);
           let r = n % m; if (r / m < 0) r += m; return r;
         }
         case 'sl_random': {
-          const fromRaw = this.input(b, 'FROM'), toRaw = this.input(b, 'TO');
+          const fromRaw = this.input(b, 'FROM', t), toRaw = this.input(b, 'TO', t);
           let lo = toNum(fromRaw), hi = toNum(toRaw);
           if (lo > hi) [lo, hi] = [hi, lo];
           const isInt = v => Number.isInteger(toNum(v)) && !String(v).includes('.');
           if (isInt(fromRaw) && isInt(toRaw)) return lo + Math.floor(Math.random() * (hi - lo + 1));
           return lo + Math.random() * (hi - lo);
         }
-        case 'sl_gt': return compare(this.input(b, 'A'), this.input(b, 'B')) > 0;
-        case 'sl_lt': return compare(this.input(b, 'A'), this.input(b, 'B')) < 0;
-        case 'sl_eq': return compare(this.input(b, 'A'), this.input(b, 'B')) === 0;
-        case 'sl_and': return this.bool(b, 'A') && this.bool(b, 'B');
-        case 'sl_or': return this.bool(b, 'A') || this.bool(b, 'B');
-        case 'sl_not': return !this.bool(b, 'A');
-        case 'sl_join': return toText(this.input(b, 'A')) + toText(this.input(b, 'B'));
-        case 'sl_round': return Math.round(this.num(b, 'A'));
+        case 'sl_gt': return compare(this.input(b, 'A', t), this.input(b, 'B', t)) > 0;
+        case 'sl_lt': return compare(this.input(b, 'A', t), this.input(b, 'B', t)) < 0;
+        case 'sl_eq': return compare(this.input(b, 'A', t), this.input(b, 'B', t)) === 0;
+        case 'sl_and': return this.bool(b, 'A', t) && this.bool(b, 'B', t);
+        case 'sl_or': return this.bool(b, 'A', t) || this.bool(b, 'B', t);
+        case 'sl_not': return !this.bool(b, 'A', t);
+        case 'sl_join': return toText(this.input(b, 'A', t)) + toText(this.input(b, 'B', t));
+        case 'sl_round': return Math.round(this.num(b, 'A', t));
         case 'sl_mathop': {
-          const n = this.num(b, 'A');
+          const n = this.num(b, 'A', t);
           switch (b.getFieldValue('OP')) {
             case 'abs': return Math.abs(n);
             case 'floor': return Math.floor(n);
@@ -3623,7 +4138,7 @@ return Blockly.Msg;
           }
           return 0;
         }
-        case 'sl_var_get': return this.getVar(b.getFieldValue('VAR'));
+        case 'sl_var_get': return this.getVar(this.varKey(b));
         default: return '';
       }
     }
@@ -3636,74 +4151,88 @@ return Blockly.Msg;
     }
 
     async exec(b, t) {
-      const st = this.stage;
+      const st = this.stage, s = t.target.sprite;
+      const n = name => this.num(b, name, t);
       switch (b.type) {
-        case 'sl_move': st.move(this.num(b, 'STEPS')); break;
-        case 'sl_turn_right': st.turn(this.num(b, 'DEG')); break;
-        case 'sl_turn_left': st.turn(-this.num(b, 'DEG')); break;
-        case 'sl_goto': st.goto(this.num(b, 'X'), this.num(b, 'Y')); break;
-        case 'sl_point': st.point(this.num(b, 'DIR')); break;
-        case 'sl_change_x': st.goto(st.sprite.x + this.num(b, 'DX'), st.sprite.y); break;
-        case 'sl_set_x': st.goto(this.num(b, 'X'), st.sprite.y); break;
-        case 'sl_change_y': st.goto(st.sprite.x, st.sprite.y + this.num(b, 'DY')); break;
-        case 'sl_set_y': st.goto(st.sprite.x, this.num(b, 'Y')); break;
-        case 'sl_bounce': st.bounce(); break;
+        case 'sl_move': st.move(s, n('STEPS')); break;
+        case 'sl_turn_right': st.turn(s, n('DEG')); break;
+        case 'sl_turn_left': st.turn(s, -n('DEG')); break;
+        case 'sl_goto': st.goto(s, n('X'), n('Y')); break;
+        case 'sl_goto_target': st.gotoTarget(s, b.getFieldValue('WHAT')); break;
+        case 'sl_point': st.point(s, n('DIR')); break;
+        case 'sl_point_towards': st.pointTowards(s, b.getFieldValue('WHAT')); break;
+        case 'sl_change_x': st.goto(s, s.x + n('DX'), s.y); break;
+        case 'sl_set_x': st.goto(s, n('X'), s.y); break;
+        case 'sl_change_y': st.goto(s, s.x, s.y + n('DY')); break;
+        case 'sl_set_y': st.goto(s, s.x, n('Y')); break;
+        case 'sl_bounce': st.bounce(s); break;
+        case 'sl_rotation': s.rotation = b.getFieldValue('STYLE'); st.touch(); break;
 
         case 'sl_say_for':
-          st.say(toText(this.input(b, 'TEXT')));
-          await t.sleep(this.num(b, 'SECS') * 1000);
-          st.say('');
+          st.say(s, toText(this.input(b, 'TEXT', t)));
+          await t.sleep(n('SECS') * 1000);
+          st.say(s, '');
           break;
-        case 'sl_say': st.say(toText(this.input(b, 'TEXT'))); break;
+        case 'sl_say': st.say(s, toText(this.input(b, 'TEXT', t))); break;
+        case 'sl_costume': st.setCostume(s, n('NO')); break;
+        case 'sl_next_costume': st.setCostume(s, s.costume + 2); break;
+        case 'sl_backdrop': st.setBackdrop(b.getFieldValue('BG')); break;
+        case 'sl_size_set': st.setSize(s, n('SIZE')); break;
+        case 'sl_size_change': st.setSize(s, s.size + n('SIZE')); break;
+        case 'sl_show': s.visible = true; st.touch(); break;
+        case 'sl_hide': s.visible = false; st.touch(); break;
 
-        case 'sl_pen_down': st.setPen(true); break;
-        case 'sl_pen_up': st.setPen(false); break;
-        case 'sl_pen_colour': st.setPenColour(b.getFieldValue('COLOUR')); break;
+        case 'sl_pen_down': st.setPen(s, true); break;
+        case 'sl_pen_up': st.setPen(s, false); break;
+        case 'sl_pen_colour': st.setPenColour(s, b.getFieldValue('COLOUR')); break;
         case 'sl_pen_clear': st.clearPen(); break;
 
-        case 'sl_wait': await t.sleep(this.num(b, 'SECS') * 1000); break;
+        case 'sl_broadcast': this.broadcast(toText(this.input(b, 'MSG', t))); await t.tick(); break;
+
+        case 'sl_wait': await t.sleep(n('SECS') * 1000); break;
         case 'sl_repeat': {
-          const n = Math.round(this.num(b, 'TIMES'));
-          for (let i = 0; i < n; i++) await this.loopBody(b, t);
+          const times = Math.round(n('TIMES'));
+          for (let i = 0; i < times; i++) await this.loopBody(b, t);
           break;
         }
         case 'sl_forever':
           for (;;) await this.loopBody(b, t);
         case 'sl_if':
-          if (this.bool(b, 'COND')) {
+          if (this.bool(b, 'COND', t)) {
             const body = b.getInputTargetBlock('DO');
             if (body) await this.runStack(body, t);
           }
           break;
         case 'sl_if_else': {
-          const body = b.getInputTargetBlock(this.bool(b, 'COND') ? 'DO' : 'ELSE');
+          const body = b.getInputTargetBlock(this.bool(b, 'COND', t) ? 'DO' : 'ELSE');
           if (body) await this.runStack(body, t);
           break;
         }
         case 'sl_wait_until':
-          while (!this.bool(b, 'COND')) await t.tick();
+          while (!this.bool(b, 'COND', t)) await t.tick();
           break;
         case 'sl_repeat_until':
-          while (!this.bool(b, 'COND')) await this.loopBody(b, t);
+          while (!this.bool(b, 'COND', t)) await this.loopBody(b, t);
           break;
         case 'sl_stop':
           if (b.getFieldValue('WHAT') === 'ALL') { this.stopAll(); throw STOP; }
           throw STOP_SCRIPT;
 
+        case 'sl_collect': st.collectCoin(s); break;
         case 'sl_ask': {
-          const q = toText(this.input(b, 'TEXT'));
-          st.say(q);
+          const q = toText(this.input(b, 'TEXT', t));
+          st.say(s, q);
           const a = await new Promise(res => { this.askHandler = v => { this.askHandler = null; res(v); }; if (this.onAsk) this.onAsk(q); });
-          st.say('');
+          st.say(s, '');
           t.check();
           if (a !== null) this.answer = a;
           break;
         }
 
-        case 'sl_var_set': this.setVar(b.getFieldValue('VAR'), this.input(b, 'VALUE')); break;
+        case 'sl_var_set': this.setVar(this.varKey(b), this.input(b, 'VALUE', t)); break;
         case 'sl_var_change': {
-          const id = b.getFieldValue('VAR');
-          this.setVar(id, toNum(this.getVar(id)) + this.num(b, 'VALUE'));
+          const k = this.varKey(b);
+          this.setVar(k, toNum(this.getVar(k)) + n('VALUE'));
           break;
         }
       }
@@ -3978,7 +4507,7 @@ return Blockly.Msg;
 
   /* Prüft, ob die Spur ein geschlossenes Vieleck mit n gleich langen Seiten ist */
   function polygon(stage, n, len) {
-    for (const st of stage.strokes) {
+    for (const st of stage.paths) {
       if (st.length < n + 1) continue;
       const pts = st.slice();
       const [fx, fy] = pts[0], [lx, ly] = pts[pts.length - 1];
@@ -4046,7 +4575,7 @@ return Blockly.Msg;
       world: () => { const x = rnd(-20, 170); return { start: { x: -200, y: 0, dir: 90 }, walls: [{ x1: x, y1: -80, x2: x + 14, y2: 80 }] }; },
       check: c => {
         if (!c.uses('sl_repeat_until')) return { ok: false, msg: 'Benutze „wiederhole bis …“ mit einem Fühlen-Block.' };
-        return c.stage.touching('WALL') ? { ok: true } : { ok: false, msg: 'Der Rover steht noch nicht an der Wand.' };
+        return c.stage.touching(c.stage.sprite, 'WALL') ? { ok: true } : { ok: false, msg: 'Der Rover steht noch nicht an der Wand.' };
       }
     },
     {
@@ -4078,7 +4607,7 @@ return Blockly.Msg;
       check: c => {
         const v = c.runtime.varByName('Schritte');
         if (v === undefined) return { ok: false, msg: 'Es gibt noch keine Variable „Schritte“.' };
-        if (!c.stage.touching('WALL')) return { ok: false, msg: 'Der Rover steht noch nicht an der Wand.' };
+        if (!c.stage.touching(c.stage.sprite, 'WALL')) return { ok: false, msg: 'Der Rover steht noch nicht an der Wand.' };
         if (Number(v) !== c.stage.moves) return { ok: false, msg: `Die Variable zeigt ${SlRuntime.toText(v)}, gegangen wurde aber ${c.stage.moves}-mal.` };
         if (!c.ran('sl_say') && !c.ran('sl_say_for')) return { ok: false, msg: 'Lass den Rover am Ende die Zahl sagen.' };
         return { ok: true };
@@ -4134,13 +4663,17 @@ return Blockly.Msg;
 </script>
 <script>
 /* src/main.js */
-/* Start der Anwendung: Arbeitsfläche, Bühne, Struktogramm, Level, Ansicht */
+/* Start der Anwendung: Arbeitsfläche, Bühne, Struktogramm, Modi (frei / Level), Figuren, Ansicht */
 (function () {
   const $ = id => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); kids.forEach(k => k != null && e.append(k)); return e; };
   const STORE = 'struktolab.v1';
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
-  const state = Object.assign({ level: SlLevels.LEVELS[0].id, solved: [], ws: {}, wStructo: 380, wStage: 400, snZoom: 1, hide: {} }, load());
+  const state = Object.assign({ mode: 'free', level: SlLevels.LEVELS[0].id, solved: [], ws: {}, free: null,
+    wStructo: 380, wStage: 400, snZoom: 1, hide: {} }, load());
+  let saveTimer = null;
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* Speicher voll oder gesperrt */ } };
+  const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { storeCurrent(); save(); }, 600); };
 
   /* ---------- Kategorien wie in Scratch ---------- */
   class ScratchCategory extends ContinuousCategory {
@@ -4157,9 +4690,10 @@ return Blockly.Msg;
   const modal = $('modal'), modalTitle = $('modalTitle'), modalBody = $('modalBody');
   const modalOk = $('modalOk'), modalCancel = $('modalCancel'), modalActions = modal.querySelector('.modalActions');
   let modalClose = null;
-  function openModal({ title, body, okText = 'OK', cancelText = 'Abbrechen', cancel = true, buttons = true, onOk, onCancel, focus }) {
+  function openModal({ title, body, okText = 'OK', cancelText = 'Abbrechen', cancel = true, buttons = true, onOk, onCancel, focus, wide }) {
     modalTitle.textContent = title;
     modalBody.replaceChildren(...body);
+    modal.querySelector('.modal').classList.toggle('wide', !!wide);
     modalOk.textContent = okText; modalCancel.textContent = cancelText;
     modalActions.hidden = !buttons; modalCancel.hidden = !cancel;
     modal.hidden = false;
@@ -4179,13 +4713,11 @@ return Blockly.Msg;
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); modalClose && modalClose(true); }
   });
   modal.addEventListener('mousedown', e => { if (e.target === modal) modalClose && modalClose(false); });
-  const para = text => { const p = document.createElement('p'); p.textContent = text; return p; };
+  const para = text => el('p', { textContent: text });
 
   Blockly.dialog.setPrompt((message, defaultValue, callback) => {
-    const input = Object.assign(document.createElement('input'), { type: 'text', value: defaultValue || '', className: 'modalInput' });
-    const label = document.createElement('label');
-    label.className = 'modalLabel';
-    label.append(message, input);
+    const input = el('input', { type: 'text', value: defaultValue || '', className: 'modalInput' });
+    const label = el('label', { className: 'modalLabel' }, message, input);
     const title = /neuen Variable/i.test(message) ? 'Neue Variable' : /umbenennen/i.test(message) ? 'Variable umbenennen' : 'Eingabe';
     openModal({ title, body: [label], focus: input, onOk: () => callback(input.value.trim() || null), onCancel: () => callback(null) });
     input.select();
@@ -4209,20 +4741,19 @@ return Blockly.Msg;
   const refreshToolbox = () => { const tb = workspace.getToolbox(); if (tb) tb.refreshSelection(); };
 
   const stage = new SlStage.Stage($('stageCanvas'));
-  const runtime = new SlRuntime.Runtime(workspace, stage);
+  const runtime = new SlRuntime.Runtime(stage);
+  SlBlocks.setSpriteOptions(() => state.mode === 'free' ? stage.sprites.map(s => [s.name, 'S:' + s.id]) : []);
 
-  /* ---------- Variablen auf der Bühne ---------- */
+  /* ---------- Variablen auf der Bühne (gelten für alle Figuren) ---------- */
+  function allVarNames() {
+    const names = new Set();
+    runtime.targets.forEach(t => t.ws().getVariableMap().getAllVariables().forEach(v => names.add(v.getName())));
+    return [...names].sort((a, b) => a.localeCompare(b, 'de'));
+  }
   function renderMonitors() {
-    const rows = workspace.getVariableMap().getAllVariables()
-      .slice().sort((a, b) => a.getName().localeCompare(b.getName(), 'de'))
-      .map(v => {
-        const row = document.createElement('div'); row.className = 'monitor';
-        const n = document.createElement('span'); n.className = 'monitorName'; n.textContent = v.getName();
-        const val = document.createElement('span'); val.className = 'monitorValue'; val.textContent = SlRuntime.toText(runtime.getVar(v.getId()));
-        row.append(n, val);
-        return row;
-      });
-    $('monitors').replaceChildren(...rows);
+    $('monitors').replaceChildren(...allVarNames().map(n => el('div', { className: 'monitor' },
+      el('span', { className: 'monitorName', textContent: n }),
+      el('span', { className: 'monitorValue', textContent: SlRuntime.toText(runtime.getVar(n)) }))));
   }
   let monQueued = false;
   runtime.onVars(() => { if (!monQueued) { monQueued = true; requestAnimationFrame(() => { monQueued = false; renderMonitors(); }); } });
@@ -4234,23 +4765,21 @@ return Blockly.Msg;
   function renderStructo() {
     lastDiagrams = SlStructo.fromBlockly(workspace, SlBlocks.HATS);
     idMaps = [];
+    const vis = runtime.visible;
+    $('structoTitle').textContent = state.mode === 'free' && vis ? 'Struktogramm · ' + vis.sprite.name : 'Struktogramm';
     if (!lastDiagrams.length) {
-      const p = document.createElement('p');
-      p.className = 'structoEmpty';
-      p.textContent = 'Noch kein Programm. Ziehe Blöcke auf die Arbeitsfläche – das Struktogramm entsteht hier sofort mit.';
-      list.replaceChildren(p);
+      list.replaceChildren(el('p', { className: 'structoEmpty', textContent: 'Noch kein Programm. Ziehe Blöcke auf die Arbeitsfläche – das Struktogramm entsteht hier sofort mit.' }));
       return;
     }
     const z = state.snZoom;
     const avail = Math.max(160, (scroll.clientWidth - 26) / z);
-    const nodes = lastDiagrams.map(d => {
+    list.replaceChildren(...lastDiagrams.map(d => {
       const r = SlStructo.renderDiagram(d, avail);
       r.svg.setAttribute('width', (r.width + 2) * z);
       r.svg.setAttribute('height', (r.height + 2) * z);
       idMaps.push(r.idMap);
       return r.svg;
-    });
-    list.replaceChildren(...nodes);
+    }));
     markSelected(); markActive();
   }
   const forEachEl = (id, fn) => idMaps.forEach(m => (m[id] || []).forEach(fn));
@@ -4262,7 +4791,6 @@ return Blockly.Msg;
     list.querySelectorAll('.sn.active').forEach(e => e.classList.remove('active'));
     activeIds.forEach(id => forEachEl(id, e => e.classList.add('active')));
   }
-
   let structoQueued = false;
   const queueStructo = () => {
     if (structoQueued) return;
@@ -4270,8 +4798,6 @@ return Blockly.Msg;
     requestAnimationFrame(() => { structoQueued = false; renderStructo(); });
   };
   new ResizeObserver(queueStructo).observe(scroll);
-
-  /* Klick ins Struktogramm: passenden Block zeigen */
   list.addEventListener('click', e => {
     const g = e.target.closest('[data-id]');
     if (!g) return;
@@ -4280,68 +4806,337 @@ return Blockly.Msg;
     b.select();
     workspace.centerOnBlock(b.id);
   });
-
-  /* Laufende Blöcke im Struktogramm hervorheben (nur in der Zeitlupe gut sichtbar) */
   runtime.onStep(ids => { activeIds = ids; markActive(); });
 
   /* ---------- Änderungen der Arbeitsfläche ---------- */
-  let loading = false, saveTimer = null;
+  let loading = false;
   workspace.addChangeListener(e => {
     if (e.type === Blockly.Events.SELECTED) { selectedId = e.newElementId || null; markSelected(); return; }
     if (e.type === Blockly.Events.VAR_CREATE || e.type === Blockly.Events.VAR_DELETE || e.type === Blockly.Events.VAR_RENAME) {
-      if (e.type === Blockly.Events.VAR_DELETE && !workspace.getVariableMap().getVariableById(e.varId)) runtime.forgetVar(e.varId);
+      if (e.type === Blockly.Events.VAR_CREATE && !loading) shareVariable(e.varName);
       refreshToolbox(); renderMonitors();
     }
     if (e.isUiEvent) return;
     queueStructo();
     if (e.type === Blockly.Events.BLOCK_MOVE || e.type === Blockly.Events.BLOCK_DELETE) runtime.emit();
-    if (!loading) { clearTimeout(saveTimer); saveTimer = setTimeout(storeWorkspace, 400); }
+    if (!loading) saveSoon();
   });
 
-  function storeWorkspace() {
-    state.ws[state.level] = Blockly.serialization.workspaces.save(workspace);
-    save();
-  }
   function loadWorkspace(json) {
     loading = true;
-    runtime.stopAll();
     workspace.clear();
     try { Blockly.serialization.workspaces.load(json || SlBlocks.starter(), workspace); }
     catch (e) { console.error(e); workspace.clear(); Blockly.serialization.workspaces.load(SlBlocks.starter(), workspace); }
     loading = false;
     refreshToolbox(); renderMonitors(); queueStructo();
   }
+  const wsJson = ws => Blockly.serialization.workspaces.save(ws);
+
+  /* ---------- Freier Modus: Projekt mit Figuren ---------- */
+  let project = null;          // { sprites: [...], code: {id: json}, selected, objects, backdrop }
+  let targets = [];
+  const defaultProject = () => {
+    const sp = SlStage.makeSprite({ kind: 'rover', x: 0, y: 0 });
+    return { sprites: [SlStage.spriteData(sp)], code: { [sp.id]: SlBlocks.starter() }, selected: sp.id, objects: {}, backdrop: 'raster' };
+  };
+  function headless(json) {
+    const ws = new Blockly.Workspace();
+    try { Blockly.serialization.workspaces.load(json || SlBlocks.starter(), ws); } catch (e) { console.error(e); }
+    return ws;
+  }
+  function makeTarget(sprite) {
+    const tg = { sprite, hws: null, ws() { return runtime.visible === tg ? workspace : tg.hws; } };
+    tg.hws = headless(project.code[sprite.id]);
+    return tg;
+  }
+  /* neue Variablen allen Figuren bekannt machen */
+  function shareVariable(name) {
+    if (state.mode !== 'free' || !name) return;
+    targets.forEach(t => { if (t !== runtime.visible && !t.hws.getVariable(name)) t.hws.createVariable(name); });
+  }
+  function ensureVariables() {
+    const names = new Set();
+    targets.forEach(t => t.hws.getVariableMap().getAllVariables().forEach(v => names.add(v.getName())));
+    loading = true;
+    names.forEach(n => { if (!workspace.getVariable(n)) workspace.createVariable(n); });
+    loading = false;
+  }
+
+  function enterFree() {
+    levelLoaded = false;
+    project = state.free || defaultProject();
+    if (!project.sprites.length) project = defaultProject();
+    stage.setProject(project);
+    targets = stage.sprites.map(makeTarget);
+    const sel = targets.find(t => t.sprite.id === project.selected) || targets[0];
+    runtime.setTargets(targets, sel);
+    loadWorkspace(project.code[sel.sprite.id]);
+    ensureVariables();
+    renderSpriteList(); renderBackdrops(); renderTools();
+  }
+  function selectSprite(id) {
+    const tg = targets.find(t => t.sprite.id === id);
+    if (!tg || tg === runtime.visible) { renderSpriteList(); return; }
+    runtime.stopAll();
+    const old = runtime.visible;
+    if (old) {
+      const json = wsJson(workspace);
+      project.code[old.sprite.id] = json;
+      old.hws.dispose();
+      old.hws = headless(json);
+    }
+    runtime.visible = tg;
+    project.selected = id;
+    loadWorkspace(project.code[id]);
+    ensureVariables();
+    renderSpriteList();
+    saveSoon();
+  }
+  function addSprite(kind) {
+    storeCurrent();
+    const lib = SlLibrary.BY_ID[kind];
+    let name = lib.name, i = 2;
+    while (stage.sprites.some(s => s.name === name)) name = lib.name + ' ' + (i++);
+    const sp = SlStage.makeSprite({ kind, name, x: Math.round(Math.random() * 240 - 120), y: Math.round(Math.random() * 160 - 80) });
+    stage.sprites.push(sp);
+    project.code[sp.id] = SlBlocks.starter();
+    const tg = makeTarget(sp);
+    targets.push(tg);
+    runtime.targets = targets;
+    stage.touch();
+    selectSprite(sp.id);
+  }
+  function duplicateSprite() {
+    storeCurrent();
+    const src = runtime.visible.sprite;
+    const sp = SlStage.makeSprite(Object.assign({}, SlStage.spriteData(src), { id: null, name: src.name + ' 2', x: src.x + 30, y: src.y - 20 }));
+    stage.sprites.push(sp);
+    project.code[sp.id] = JSON.parse(JSON.stringify(project.code[src.id]));
+    targets.push(makeTarget(sp));
+    runtime.targets = targets;
+    stage.touch();
+    selectSprite(sp.id);
+  }
+  function deleteSprite() {
+    if (targets.length < 2) { openModal({ title: 'Hinweis', body: [para('Eine Figur muss bleiben.')], cancel: false }); return; }
+    const tg = runtime.visible;
+    openModal({
+      title: 'Figur löschen', body: [para(`„${tg.sprite.name}“ und ihr Programm werden gelöscht.`)], okText: 'Löschen',
+      onOk: () => {
+        runtime.stopAll();
+        targets = targets.filter(t => t !== tg);
+        stage.sprites = stage.sprites.filter(s => s !== tg.sprite);
+        delete project.code[tg.sprite.id];
+        runtime.visible = null;
+        runtime.targets = targets;
+        const next = targets[0];
+        runtime.visible = next;
+        project.selected = next.sprite.id;
+        loadWorkspace(project.code[next.sprite.id]);
+        stage.touch();
+        renderSpriteList();
+        saveSoon();
+      }
+    });
+  }
+
+  /* aktuellen Stand ins Projekt bzw. Level schreiben */
+  function storeCurrent() {
+    if (state.mode === 'free' && project) {
+      if (runtime.visible) project.code[runtime.visible.sprite.id] = wsJson(workspace);
+      targets.forEach(t => { if (t !== runtime.visible) project.code[t.sprite.id] = wsJson(t.hws); });
+      project.sprites = stage.sprites.map(SlStage.spriteData);
+      project.objects = stage.objectsData();
+      project.backdrop = stage.backdrop;
+      state.free = project;
+    } else if (state.mode === 'level' && level && levelLoaded) {
+      state.ws[level.id] = wsJson(workspace);
+    }
+  }
+
+  /* ---------- Figuren-Bereich ---------- */
+  function renderSpriteList() {
+    if (state.mode !== 'free') return;
+    const grid = $('spriteGrid');
+    const tiles = stage.sprites.map(sp => {
+      const b = el('button', { type: 'button', className: 'spriteTile' + (runtime.visible && runtime.visible.sprite === sp ? ' current' : '') + (sp.visible ? '' : ' hiddenSprite'), title: sp.name },
+        SlLibrary.thumb(sp.kind, sp.costume, 44), el('span', { textContent: sp.name }));
+      b.addEventListener('click', () => selectSprite(sp.id));
+      return b;
+    });
+    const add = el('button', { type: 'button', className: 'spriteTile addTile', title: 'Figur hinzufügen' }, el('b', { textContent: '+' }), el('span', { textContent: 'Figur' }));
+    add.addEventListener('click', openSpriteLibrary);
+    grid.replaceChildren(...tiles, add);
+    renderProps();
+  }
+  function renderProps() {
+    const sp = runtime.visible && runtime.visible.sprite;
+    if (!sp) return;
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#spriteProps')) {
+      ['propX', 'propY', 'propDir', 'propSize'].forEach(id => { if (document.activeElement.id !== id) setPropValues(sp, id); });
+      return;
+    }
+    $('propName').value = sp.name;
+    ['propX', 'propY', 'propDir', 'propSize'].forEach(id => setPropValues(sp, id));
+    $('propVisible').checked = sp.visible;
+    const cs = (SlLibrary.BY_ID[sp.kind] || SlLibrary.SPRITES[0]).costumes;
+    $('costumeRow').replaceChildren(...cs.map((c, i) => {
+      const b = el('button', { type: 'button', className: 'costumeBtn' + (i === sp.costume ? ' current' : ''), title: `Kostüm ${i + 1}: ${c.name}` },
+        SlLibrary.thumb(sp.kind, i, 32), el('small', { textContent: i + 1 }));
+      b.addEventListener('click', () => { sp.costume = i; stage.touch(); renderSpriteList(); saveSoon(); });
+      return b;
+    }));
+  }
+  function setPropValues(sp, id) {
+    const v = { propX: Math.round(sp.x), propY: Math.round(sp.y), propDir: Math.round(sp.dir), propSize: Math.round(sp.size) }[id];
+    if (String($(id).value) !== String(v)) $(id).value = v;
+  }
+  $('propName').addEventListener('change', () => {
+    const sp = runtime.visible.sprite, v = $('propName').value.trim();
+    if (v && !stage.sprites.some(s => s !== sp && s.name === v)) sp.name = v;
+    renderSpriteList(); queueStructo(); saveSoon();
+  });
+  const numProp = (id, fn) => $(id).addEventListener('change', () => { const v = Number($(id).value); if (Number.isFinite(v)) fn(runtime.visible.sprite, v); stage.touch(); renderProps(); saveSoon(); });
+  numProp('propX', (sp, v) => { sp.x = Math.max(-240, Math.min(240, v)); });
+  numProp('propY', (sp, v) => { sp.y = Math.max(-180, Math.min(180, v)); });
+  numProp('propDir', (sp, v) => stage.point(sp, v));
+  numProp('propSize', (sp, v) => stage.setSize(sp, v));
+  $('propVisible').addEventListener('change', () => { runtime.visible.sprite.visible = $('propVisible').checked; stage.touch(); renderSpriteList(); saveSoon(); });
+  $('dupSprite').addEventListener('click', duplicateSprite);
+  $('delSprite').addEventListener('click', deleteSprite);
+  let propsQueued = false;
+  stage.onChange(() => { if (state.mode === 'free' && !propsQueued) { propsQueued = true; requestAnimationFrame(() => { propsQueued = false; renderProps(); }); } });
+
+  function openSpriteLibrary() {
+    let dlg;
+    const grid = el('div', { className: 'libGrid' }, ...SlLibrary.SPRITES.map(s => {
+      const b = el('button', { type: 'button', className: 'libItem' }, SlLibrary.thumb(s.id, 0, 64), el('b', { textContent: s.name }),
+        el('small', { textContent: s.costumes.length + ' Kostüme' }));
+      b.addEventListener('click', () => { dlg.close(); addSprite(s.id); });
+      return b;
+    }));
+    dlg = openModal({ title: 'Figur wählen', body: [grid], buttons: false, wide: true });
+  }
+
+  /* ---------- Bühnen-Bereich: Hintergründe und Objekte ---------- */
+  let tool = 'move', zoneColour = 'green';
+  function renderBackdrops() {
+    $('backdropGrid').replaceChildren(...SlLibrary.BACKDROPS.map(b => {
+      const btn = el('button', { type: 'button', className: 'bdItem' + (stage.backdrop === b.id ? ' current' : ''), title: b.name },
+        SlLibrary.backdropThumb(b.id, 72), el('small', { textContent: b.name }));
+      btn.addEventListener('click', () => { stage.setBackdrop(b.id); renderBackdrops(); saveSoon(); });
+      return btn;
+    }));
+  }
+  function renderTools() {
+    document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('current', b.dataset.tool === tool));
+    document.querySelectorAll('[data-zone]').forEach(b => b.classList.toggle('current', b.dataset.zone === zoneColour));
+    $('stageCanvas').style.cursor = tool === 'move' ? '' : 'crosshair';
+  }
+  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; renderTools(); }));
+  document.querySelectorAll('[data-zone]').forEach(b => b.addEventListener('click', () => { zoneColour = b.dataset.zone; tool = 'zone'; renderTools(); }));
+  $('clearObjects').addEventListener('click', () => openModal({
+    title: 'Objekte löschen', body: [para('Alle Wände, Ziele, Farbfelder und Münzen werden entfernt.')], okText: 'Löschen',
+    onOk: () => { Object.assign(stage.world, { walls: [], goals: [], zones: [], coins: [] }); stage.touch(); saveSoon(); }
+  }));
+  document.querySelectorAll('.tabBtn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabBtn').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('.tabPanel').forEach(p => { p.hidden = p.id !== b.dataset.tab; });
+  }));
+
+  function eraseAt(x, y) {
+    const w = stage.world;
+    const inRect = r => x >= Math.min(r.x1, r.x2) && x <= Math.max(r.x1, r.x2) && y >= Math.min(r.y1, r.y2) && y <= Math.max(r.y1, r.y2);
+    let i = w.coins.findIndex(c => Math.hypot(c.x - x, c.y - y) <= 10);
+    if (i >= 0) { w.coins.splice(i, 1); return true; }
+    i = w.goals.findIndex(g => Math.hypot(g.x - x, g.y - y) <= g.r); if (i >= 0) { w.goals.splice(i, 1); return true; }
+    i = w.walls.findIndex(inRect); if (i >= 0) { w.walls.splice(i, 1); return true; }
+    i = w.zones.findIndex(inRect); if (i >= 0) { w.zones.splice(i, 1); return true; }
+    return false;
+  }
+
+  /* Zeigen und Ziehen auf der Bühne */
+  const canvas = $('stageCanvas');
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => {
+    const [x, y] = stage.toStage(e.clientX, e.clientY);
+    stage.mouse = { x, y };
+    canvas.setPointerCapture(e.pointerId);
+    const free = state.mode === 'free';
+    if (!free || tool === 'move') {
+      const sp = stage.spriteAt(x, y);
+      drag = sp ? { kind: 'sprite', sp, x0: x, y0: y, sx: sp.x, sy: sp.y, moved: false } : null;
+      return;
+    }
+    if (tool === 'wall' || tool === 'zone') { drag = { kind: tool, x0: x, y0: y }; stage.draft = { x1: x, y1: y, x2: x, y2: y }; stage.touch(); return; }
+    if (tool === 'goal') stage.world.goals.push({ x, y, r: 20 });
+    if (tool === 'coin') stage.world.coins.push({ x, y, taken: false });
+    if (tool === 'erase') eraseAt(x, y);
+    stage.touch(); saveSoon();
+  });
+  canvas.addEventListener('pointermove', e => {
+    const [x, y] = stage.toStage(e.clientX, e.clientY);
+    stage.mouse = { x, y };
+    $('mousePos').textContent = `x ${x} · y ${y}`;
+    if (!drag) return;
+    if (drag.kind === 'sprite') {
+      if (Math.hypot(x - drag.x0, y - drag.y0) > 3) drag.moved = true;
+      if (drag.moved && state.mode === 'free') {
+        drag.sp.x = Math.max(-240, Math.min(240, drag.sx + x - drag.x0));
+        drag.sp.y = Math.max(-180, Math.min(180, drag.sy + y - drag.y0));
+        stage.touch();
+      }
+    } else { stage.draft.x2 = x; stage.draft.y2 = y; stage.touch(); }
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.kind === 'sprite') {
+      if (!d.moved) runtime.clickSprite(d.sp);
+      else saveSoon();
+      return;
+    }
+    const r = stage.draft; stage.draft = null;
+    const box = { x1: Math.min(r.x1, r.x2), y1: Math.min(r.y1, r.y2), x2: Math.max(r.x1, r.x2), y2: Math.max(r.y1, r.y2) };
+    if (box.x2 - box.x1 < 6 && box.y2 - box.y1 < 6) {
+      /* nur geklickt: kleines Standardstück */
+      if (d.kind === 'wall') Object.assign(box, { x1: box.x1 - 30, x2: box.x1 + 30, y1: box.y1 - 5, y2: box.y1 + 5 });
+      else Object.assign(box, { x1: box.x1 - 30, x2: box.x1 + 30, y1: box.y1 - 30, y2: box.y1 + 30 });
+    }
+    if (d.kind === 'wall') { if (box.x2 - box.x1 < 8) box.x2 = box.x1 + 8; if (box.y2 - box.y1 < 8) box.y2 = box.y1 + 8; stage.world.walls.push(box); }
+    else stage.world.zones.push(Object.assign(box, { colour: zoneColour }));
+    stage.touch(); saveSoon();
+  });
+  canvas.addEventListener('pointerleave', () => { $('mousePos').textContent = '–'; });
 
   /* ---------- Level ---------- */
-  const ALL = SlLevels.LEVELS.concat([SlLevels.FREE]);
-  const levelById = id => ALL.find(l => l.id === id) || ALL[0];
-  let level = levelById(state.level);
+  const LEVELS = SlLevels.LEVELS;
+  let level = LEVELS.find(l => l.id === state.level) || LEVELS[0];
   const result = $('result');
-
   function showResult(kind, text, withNext) {
     result.hidden = !text;
     result.className = 'result ' + kind;
     result.replaceChildren(document.createTextNode(text));
     if (withNext) {
-      const idx = ALL.indexOf(level);
-      if (idx < ALL.length - 1) {
-        const b = Object.assign(document.createElement('button'), { type: 'button', className: 'textBtn', textContent: 'Nächstes Level ›' });
-        b.addEventListener('click', () => setLevel(ALL[idx + 1].id));
+      const idx = LEVELS.indexOf(level);
+      if (idx < LEVELS.length - 1) {
+        const b = el('button', { type: 'button', className: 'textBtn', textContent: 'Nächstes Level ›' });
+        b.addEventListener('click', () => setLevel(LEVELS[idx + 1].id));
         result.appendChild(b);
       }
     }
   }
-
-  let ready = false;
+  function levelTarget() {
+    const tg = { sprite: stage.sprites[0], ws: () => workspace };
+    runtime.setTargets([tg], tg);
+  }
+  let levelLoaded = false;
   function setLevel(id) {
-    if (ready) storeWorkspace();
-    ready = true;
-    level = levelById(id);
+    storeCurrent();
+    level = LEVELS.find(l => l.id === id) || LEVELS[0];
     state.level = level.id;
-    save();
-    const idx = ALL.indexOf(level);
-    const no = level === SlLevels.FREE ? '' : (idx + 1) + ' · ';
-    $('levelBtn').textContent = 'Level: ' + no + level.title + ' ▾';
+    const idx = LEVELS.indexOf(level);
+    $('levelBtn').textContent = (idx + 1) + ' · ' + level.title + ' ▾';
     $('levelChip').textContent = level.topic;
     $('levelTitle').textContent = level.title;
     $('levelTask').textContent = level.task;
@@ -4349,32 +5144,27 @@ return Blockly.Msg;
     $('levelHintBox').hidden = !level.hint;
     $('levelHintBox').open = false;
     $('prevLevel').disabled = idx === 0;
-    $('nextLevel').disabled = idx === ALL.length - 1;
+    $('nextLevel').disabled = idx === LEVELS.length - 1;
     stage.setWorld(level.world());
+    levelTarget();
     loadWorkspace(state.ws[level.id]);
+    levelLoaded = true;
     if (state.solved.includes(level.id)) showResult('ok', 'Dieses Level hast du schon geschafft.', true);
-    else showResult('info', level.check ? 'Klicke auf die grüne Flagge – dann wird geprüft.' : '', false);
+    else showResult('info', 'Klicke auf die grüne Flagge – dann wird geprüft.', false);
+    save();
   }
-  $('prevLevel').addEventListener('click', () => setLevel(ALL[Math.max(0, ALL.indexOf(level) - 1)].id));
-  $('nextLevel').addEventListener('click', () => setLevel(ALL[Math.min(ALL.length - 1, ALL.indexOf(level) + 1)].id));
-
+  $('prevLevel').addEventListener('click', () => setLevel(LEVELS[Math.max(0, LEVELS.indexOf(level) - 1)].id));
+  $('nextLevel').addEventListener('click', () => setLevel(LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)].id));
   function openLevelDialog() {
-    const grid = document.createElement('div');
-    grid.className = 'levelGrid';
     let dlg;
-    ALL.forEach((l, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'levelItem' + (state.solved.includes(l.id) ? ' solved' : '') + (l === level ? ' current' : '');
-      const no = Object.assign(document.createElement('span'), { className: 'levelNo', textContent: l === SlLevels.FREE ? '∞' : (state.solved.includes(l.id) ? '✓' : i + 1) });
-      const txt = document.createElement('span');
-      const t = Object.assign(document.createElement('b'), { textContent: l.title });
-      const s = Object.assign(document.createElement('small'), { textContent: l.topic });
-      txt.append(t, s);
-      b.append(no, txt, document.createElement('span'));
-      b.addEventListener('click', () => { dlg.close(); setLevel(l.id); });
-      grid.appendChild(b);
-    });
+    const grid = el('div', { className: 'levelGrid' }, ...LEVELS.map((l, i) => {
+      const solved = state.solved.includes(l.id);
+      const b = el('button', { type: 'button', className: 'levelItem' + (solved ? ' solved' : '') + (l === level && state.mode === 'level' ? ' current' : '') },
+        el('span', { className: 'levelNo', textContent: solved ? '✓' : i + 1 }),
+        el('span', {}, el('b', { textContent: l.title }), el('small', { textContent: l.topic })), el('span'));
+      b.addEventListener('click', () => { dlg.close(); setMode('level'); setLevel(l.id); });
+      return b;
+    }));
     dlg = openModal({ title: 'Level wählen', body: [grid], buttons: false });
   }
   $('levelBtn').addEventListener('click', openLevelDialog);
@@ -4396,7 +5186,7 @@ return Blockly.Msg;
     };
   }
   function evaluate(final) {
-    if (!checking || !level.check) return;
+    if (!checking || state.mode !== 'level') return;
     const r = level.check(checkCtx());
     if (r.ok) {
       checking = false;
@@ -4410,15 +5200,39 @@ return Blockly.Msg;
   }
   stage.onChange(() => { if (checking && level.live) evaluate(false); });
 
+  /* ---------- Modus ---------- */
+  function setMode(mode) {
+    if (state.mode === mode && (mode === 'free' ? project : true) && ready) return;
+    if (ready) storeCurrent();
+    runtime.stopAll();
+    checking = false;
+    state.mode = mode;
+    document.body.classList.toggle('modeFree', mode === 'free');
+    document.body.classList.toggle('modeLevel', mode === 'level');
+    $('modeFree').setAttribute('aria-pressed', String(mode === 'free'));
+    $('modeLevel').setAttribute('aria-pressed', String(mode === 'level'));
+    if (mode === 'free') { tool = 'move'; enterFree(); } else { project = null; targets = []; setLevel(level.id); }
+    queueStructo();
+    save();
+  }
+  let ready = false;
+  $('modeFree').addEventListener('click', () => setMode('free'));
+  $('modeLevel').addEventListener('click', () => setMode('level'));
+
   /* ---------- Start / Stopp ---------- */
   const flagBtn = $('flagBtn'), status = $('runStatus');
   function start() {
     $('askBox').hidden = true;
-    stage.setWorld(level.world());
-    const n = runtime.greenFlag();
-    checking = !!level.check;
-    if (!n && level.check) { checking = false; showResult('fail', 'Es fehlt der Block „Wenn grüne Flagge angeklickt wird“.', false); }
-    else if (level.check) showResult('info', 'Programm läuft …', false);
+    if (state.mode === 'level') {
+      stage.setWorld(level.world());
+      levelTarget();
+      const n = runtime.greenFlag();
+      checking = true;
+      if (!n) { checking = false; showResult('fail', 'Es fehlt der Block „Wenn grüne Flagge angeklickt wird“.', false); }
+      else showResult('info', 'Programm läuft …', false);
+    } else {
+      runtime.greenFlag();
+    }
   }
   flagBtn.addEventListener('click', start);
   $('stopBtn').addEventListener('click', () => { runtime.stopAll(); if (checking) evaluate(true); });
@@ -4426,7 +5240,7 @@ return Blockly.Msg;
   runtime.onChange(running => {
     flagBtn.classList.toggle('active', running);
     status.textContent = running ? 'Programm läuft' : 'Angehalten';
-    if (wasRunning && !running) evaluate(true);
+    if (wasRunning && !running) { evaluate(true); if (state.mode === 'free') saveSoon(); }
     wasRunning = running;
   });
   $('slowToggle').addEventListener('change', e => { runtime.stepDelay = e.target.checked ? 350 : 0; if (!e.target.checked) { activeIds = new Set(); markActive(); } });
@@ -4435,9 +5249,9 @@ return Blockly.Msg;
   workspace.addChangeListener(e => {
     if (e.type === Blockly.Events.CLICK && e.targetType === 'block' && e.blockId) {
       const block = workspace.getBlockById(e.blockId);
-      if (!block) return;
+      if (!block || !runtime.visible) return;
       const root = block.getRootBlock();
-      if (runtime.isRunning(root)) runtime.stopRoot(root); else runtime.start(root);
+      if (runtime.isRunning(runtime.visible, root)) runtime.stopRoot(runtime.visible, root); else runtime.start(runtime.visible, root);
     }
   });
   const bubble = $('valueBubble');
@@ -4464,26 +5278,27 @@ return Blockly.Msg;
 
   /* Positionsanzeige */
   stage.onChange(() => {
-    const s = stage.sprite;
+    const s = (runtime.visible && runtime.visible.sprite) || stage.sprite;
+    if (!s) return;
+    $('spriteLabel').textContent = s.name;
     $('spritePos').textContent = `x ${Math.round(s.x)} · y ${Math.round(s.y)} · Richtung ${Math.round(s.dir)}`;
   });
-  $('stageCanvas').addEventListener('pointermove', e => { const [x, y] = stage.toStage(e.clientX, e.clientY); $('mousePos').textContent = `x ${x} · y ${y}`; });
-  $('stageCanvas').addEventListener('pointerleave', () => { $('mousePos').textContent = '–'; });
 
   /* Tastatur für „Wenn Taste … gedrückt“ */
   const typing = () => { const a = document.activeElement; return (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) || !modal.hidden; };
   const keyName = e => e.key === ' ' ? 'space' : e.key.length === 1 ? e.key.toLowerCase() : e.key;
   window.addEventListener('keydown', e => {
     if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!runtime.keys.has(keyName(e)) && /^(space|Arrow|[a-z]$)/.test(keyName(e))) {
-      runtime.keyDown(keyName(e));
-      if (keyName(e) === 'space' || keyName(e).startsWith('Arrow')) e.preventDefault();
+    const k = keyName(e);
+    if (!runtime.keys.has(k) && /^(space|Arrow|[a-z]$)/.test(k)) {
+      runtime.keyDown(k);
+      if (k === 'space' || k.startsWith('Arrow')) e.preventDefault();
     }
   });
   window.addEventListener('keyup', e => runtime.keyUp(keyName(e)));
   window.addEventListener('blur', () => runtime.keys.clear());
 
-  /* ---------- Zoom der Arbeitsfläche ---------- */
+  /* ---------- Zoom ---------- */
   $('zoomIn').addEventListener('click', () => workspace.zoomCenter(1));
   $('zoomOut').addEventListener('click', () => workspace.zoomCenter(-1));
   $('zoomReset').addEventListener('click', () => { workspace.setScale(0.8); workspace.scrollCenter(); });
@@ -4501,31 +5316,30 @@ return Blockly.Msg;
     $('toggleStage').setAttribute('aria-pressed', String(!state.hide.stage));
     Blockly.svgResize(workspace);
   }
-  function dragSplitter(el, key, sign) {
-    el.addEventListener('pointerdown', e => {
+  function dragSplitter(sp, key) {
+    sp.addEventListener('pointerdown', e => {
       e.preventDefault();
-      el.setPointerCapture(e.pointerId);
-      el.classList.add('drag');
+      sp.setPointerCapture(e.pointerId);
+      sp.classList.add('drag');
       const x0 = e.clientX, w0 = state[key];
       const move = ev => {
-        const max = app.clientWidth - 320 - (key === 'wStructo' ? (state.hide.stage ? 0 : state.wStage) : (state.hide.structo ? 0 : state.wStructo));
-        state[key] = Math.round(Math.max(220, Math.min(max, w0 + sign * (ev.clientX - x0))));
+        const other = key === 'wStructo' ? (state.hide.stage ? 0 : state.wStage) : (state.hide.structo ? 0 : state.wStructo);
+        state[key] = Math.round(Math.max(220, Math.min(app.clientWidth - 320 - other, w0 - (ev.clientX - x0))));
         applyLayout();
       };
-      const up = () => { el.classList.remove('drag'); el.removeEventListener('pointermove', move); save(); };
-      el.addEventListener('pointermove', move);
-      el.addEventListener('pointerup', up, { once: true });
-      el.addEventListener('pointercancel', up, { once: true });
+      const up = () => { sp.classList.remove('drag'); sp.removeEventListener('pointermove', move); save(); };
+      sp.addEventListener('pointermove', move);
+      sp.addEventListener('pointerup', up, { once: true });
+      sp.addEventListener('pointercancel', up, { once: true });
     });
-    el.addEventListener('keydown', e => {
+    sp.addEventListener('keydown', e => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       state[key] = Math.max(220, state[key] + (e.key === 'ArrowLeft' ? 20 : -20));
       applyLayout(); save();
     });
   }
-  /* Trenner 1 liegt links vom Struktogramm: nach links ziehen = Struktogramm breiter */
-  dragSplitter($('split1'), 'wStructo', -1);
-  dragSplitter($('split2'), 'wStage', -1);
+  dragSplitter($('split1'), 'wStructo');
+  dragSplitter($('split2'), 'wStage');
   $('toggleStructo').addEventListener('click', () => { state.hide.structo = !state.hide.structo; save(); applyLayout(); queueStructo(); });
   $('toggleStage').addEventListener('click', () => { state.hide.stage = !state.hide.stage; save(); applyLayout(); });
   window.addEventListener('resize', () => Blockly.svgResize(workspace));
@@ -4543,17 +5357,18 @@ return Blockly.Msg;
   document.addEventListener('click', e => { if (!fileMenu.contains(e.target)) closeMenu(); });
 
   const download = (blob, name) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
+    const a = el('a', { href: URL.createObjectURL(blob), download: name });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
-  const baseName = () => 'Struktolab-' + (level === SlLevels.FREE ? 'frei' : 'Level' + (ALL.indexOf(level) + 1));
+  const baseName = () => 'Struktolab-' + (state.mode === 'free' ? 'frei' : 'Level' + (LEVELS.indexOf(level) + 1));
 
   function saveProject() {
-    const data = { app: 'struktolab', version: 1, level: level.id, workspace: Blockly.serialization.workspaces.save(workspace) };
-    download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), baseName() + '.json');
+    storeCurrent();
+    const data = state.mode === 'free'
+      ? { app: 'struktolab', version: 2, mode: 'free', project: state.free }
+      : { app: 'struktolab', version: 2, mode: 'level', level: level.id, workspace: state.ws[level.id] };
+    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), baseName() + '.json');
   }
   function openProject() { $('fileInput').value = ''; $('fileInput').click(); }
   $('fileInput').addEventListener('change', async () => {
@@ -4561,10 +5376,18 @@ return Blockly.Msg;
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (data.app !== 'struktolab' || !data.workspace) throw new Error('keine Struktolab-Datei');
-      if (data.level && data.level !== level.id) setLevel(data.level);
-      loadWorkspace(data.workspace);
-      storeWorkspace();
+      if (data.app !== 'struktolab') throw new Error('keine Struktolab-Datei');
+      if (data.mode === 'free' && data.project) {
+        storeCurrent();
+        state.free = data.project; project = null;
+        state.mode = 'level';            // erzwingt das Neuladen
+        setMode('free');
+      } else if (data.workspace) {
+        setMode('level');
+        if (data.level) setLevel(data.level);
+        loadWorkspace(data.workspace);
+        storeCurrent(); save();
+      } else throw new Error('leer');
     } catch (e) {
       openModal({ title: 'Laden nicht möglich', body: [para('Die Datei ist keine Struktolab-Projektdatei.')], cancel: false });
     }
@@ -4579,25 +5402,30 @@ return Blockly.Msg;
     if (!r) return;
     const img = new Image(), k = 2;
     img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = r.width * k; c.height = r.height * k;
+      const c = el('canvas', { width: r.width * k, height: r.height * k });
       const g = c.getContext('2d');
       g.scale(k, k); g.drawImage(img, 0, 0);
       c.toBlob(b => download(b, baseName() + '-Struktogramm.png'), 'image/png');
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.text);
   }
-  function resetLevel() {
+  function resetCurrent() {
+    const free = state.mode === 'free';
     openModal({
-      title: 'Von vorn beginnen', body: [para('Das Programm in diesem Level wird gelöscht. Fortfahren?')], okText: 'Löschen',
-      onOk: () => { loadWorkspace(null); storeWorkspace(); stage.setWorld(level.world()); }
+      title: free ? 'Neues Projekt' : 'Level von vorn',
+      body: [para(free ? 'Alle Figuren, Objekte und Programme des freien Projekts werden gelöscht.' : 'Das Programm in diesem Level wird gelöscht.')],
+      okText: 'Löschen',
+      onOk: () => {
+        if (free) { state.free = null; project = null; state.mode = 'level'; setMode('free'); }
+        else { loadWorkspace(null); storeCurrent(); save(); stage.setWorld(level.world()); levelTarget(); }
+      }
     });
   }
   fileMenu.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
     if (!b) return;
     closeMenu();
-    ({ new: resetLevel, open: openProject, save: saveProject, svg: saveSvg, png: savePng })[b.dataset.action]();
+    ({ new: resetCurrent, open: openProject, save: saveProject, svg: saveSvg, png: savePng })[b.dataset.action]();
   });
   $('snSvg').addEventListener('click', saveSvg);
   $('snPng').addEventListener('click', savePng);
@@ -4606,10 +5434,14 @@ return Blockly.Msg;
     if (e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); }
     if (e.key.toLowerCase() === 'o') { e.preventDefault(); openProject(); }
   });
+  window.addEventListener('beforeunload', () => { storeCurrent(); save(); });
 
   applyLayout();
-  setLevel(level.id);
-  window.slApp = { workspace, stage, runtime, setLevel, renderStructo, state };
+  const startMode = state.mode === 'level' ? 'level' : 'free';
+  state.mode = null;
+  setMode(startMode);
+  ready = true;
+  window.slApp = { workspace, stage, runtime, setLevel, setMode, selectSprite, addSprite, renderStructo, state, get targets() { return targets; } };
 })();
 
 </script>

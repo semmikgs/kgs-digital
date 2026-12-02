@@ -1,6 +1,6 @@
 {
   "fachbereich": "informatik",
-  "aktualisiert": "2026-12-01",
+  "aktualisiert": "2026-12-02",
   "eintraege": [
     {
       "pfad": "tools/Scratchiope.html",
@@ -10,7 +10,17 @@
       "beschreibung": "Blockumgebung für den Calliope mini 3 im Scratch-Stil: läuft offline, simuliert das Board samt Sensoren und Funk und überträgt das Programm per USB.",
       "kategorie": "tools",
       "groesse": "1,9 MB",
-      "geaendert": "2026-12-01"
+      "geaendert": "2026-12-02"
+    },
+    {
+      "pfad": "tools/Struktolab.html",
+      "datei": "Struktolab.html",
+      "typ": "html",
+      "titel": "Struktolab – Scratch-Blöcke mit Struktogramm",
+      "beschreibung": "Programmieren mit Scratch-Blöcken, dazu entsteht live das Struktogramm. Mit Bühne, Rover und neun Übungs-Levels zu Sequenz, Schleifen, Verzweigung, Variablen und Sensoren. Läuft offline.",
+      "kategorie": "tools",
+      "groesse": "1,1 MB",
+      "geaendert": "2026-12-02"
     },
     {
       "pfad": "tools/binaer.html",
@@ -20,7 +30,7 @@
       "beschreibung": "",
       "kategorie": "tools",
       "groesse": "5 KB",
-      "geaendert": "2026-12-01"
+      "geaendert": "2026-12-02"
     }
   ]
 }

@@ -37,14 +37,10 @@
   #pv{display:flex;flex-direction:column;gap:6px;min-height:0}
   .pvbox{background:var(--bg);border-radius:10px;padding:10px;display:flex;align-items:center;justify-content:center;height:340px}
   body.out .pvbox{flex:1;height:auto;min-height:320px}
-  .pvbox canvas{display:block;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .pvbox{position:relative}
+  .pvbox canvas{display:block;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);position:absolute;inset:0;margin:auto}
 
-  @media (max-width:900px){
-    main, body.out main{grid-template-columns:minmax(0,1fr);height:auto}
-    body.out #right{grid-template-columns:minmax(0,1fr)}
-    #viewer{height:60vh!important}
-    body.out .pvbox{height:420px;flex:none}
-  }
+
 
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
   .grp{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:12px;padding:3px}
@@ -97,6 +93,7 @@
   #makePdf.done{background:var(--accent-soft);color:var(--accent);opacity:1}
   #outBtns{display:flex;gap:8px}
   #outBtns > *{flex:1}
+  #outCfg{display:contents}
   #snapRow{display:flex;flex-direction:column;gap:8px}
   #snapBtns{display:flex;flex-direction:column;gap:6px}
   #backBtn{display:none}
@@ -116,6 +113,29 @@
   body.out .small-btn{min-height:28px;padding:2px 8px}
   body.out #makePdf, body.out #outBtns > *{min-height:40px;padding:8px 10px}
 
+  /* ---------- Hochformat / schmale Bildschirme: alles ohne Scrollen ---------- */
+  @media (max-width:900px){
+    header{margin:8px 10px 0;height:50px;padding:0 12px}
+    header > span{display:none}
+    main, body.out main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+      height:calc(100% - 58px);padding:10px;gap:10px}
+    #left{padding:8px}
+    .hint{display:none}
+    .toolbar{gap:6px;margin-bottom:8px}
+    .toolbar .btn,.toolbar button{min-height:42px;padding:8px 10px;font-size:14.5px}
+    .grp span{min-width:50px;font-size:13.5px}
+    .lg{display:none}
+    #right{padding:10px 12px;overflow:visible}
+    /* vor dem Snapshot: nur die Leiste "Ausschnitt übernehmen" */
+    body:not(.out) #pv, body:not(.out) #outCfg, body:not(.out) #cfg > h2, body:not(.out) #snapInfo{display:none}
+    body:not(.out) #snapRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+    body:not(.out) .thumb{height:56px;padding:4px}
+    body:not(.out) #snapBtns{flex-direction:row}
+    /* nach dem Snapshot: Einstellungen links, Vorschau rechts */
+    body.out #right{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:stretch;gap:12px}
+    body.out .pvbox{height:auto;min-height:0;flex:1}
+  }
+
   #busy{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;font-weight:600;z-index:10}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:11}
 </style>
@@ -130,8 +150,8 @@
 <main>
   <section id="left" class="panel">
     <div class="toolbar">
-      <label class="btn primary">📄 PDF / Bild öffnen<input type="file" id="file" accept="application/pdf,image/*" hidden></label>
-      <label class="btn primary">📷 Foto aufnehmen<input type="file" id="camera" accept="image/*" capture="environment" hidden></label>
+      <label class="btn primary">📄 <span class="lg">PDF / Bild </span>öffnen<input type="file" id="file" accept="application/pdf,image/*" hidden></label>
+      <label class="btn primary">📷 Foto<span class="lg"> aufnehmen</span><input type="file" id="camera" accept="image/*" capture="environment" hidden></label>
       <div class="grp"><button id="prev" disabled>◀</button><span id="pageInfo">–</span><button id="next" disabled>▶</button></div>
       <div class="grp"><button id="zoomOut" disabled>−</button><span id="zoomInfo">–</span><button id="zoomIn" disabled>+</button></div>
       <div class="seg" id="modeSeg">
@@ -161,6 +181,7 @@
       </div>
       <p class="small" id="snapInfo"></p>
 
+      <div id="outCfg">
       <h2><i>2</i>Anordnung</h2>
       <div class="seg" id="nSeg">
         <button data-val="2">2×</button><button data-val="4" class="on">4×</button><button data-val="6">6×</button><button data-val="8">8×</button>
@@ -184,6 +205,7 @@
       <div id="outBtns" hidden>
         <button id="share" class="primary">⤴︎ Teilen / Drucken</button>
         <a id="download" class="btn primary">⬇︎ Speichern</a>
+      </div>
       </div>
     </div>
 

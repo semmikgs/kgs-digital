@@ -130,7 +130,8 @@
 <main>
   <section id="left" class="panel">
     <div class="toolbar">
-      <label class="btn primary">📄 PDF / Foto öffnen<input type="file" id="file" accept="application/pdf,image/*" hidden></label>
+      <label class="btn primary">📄 PDF / Bild öffnen<input type="file" id="file" accept="application/pdf,image/*" hidden></label>
+      <label class="btn primary">📷 Foto aufnehmen<input type="file" id="camera" accept="image/*" capture="environment" hidden></label>
       <div class="grp"><button id="prev" disabled>◀</button><span id="pageInfo">–</span><button id="next" disabled>▶</button></div>
       <div class="grp"><button id="zoomOut" disabled>−</button><span id="zoomInfo">–</span><button id="zoomIn" disabled>+</button></div>
       <div class="seg" id="modeSeg">
@@ -143,7 +144,7 @@
         <canvas id="pageCanvas"></canvas>
         <div id="sel"><div class="h" data-h="nw"></div><div class="h" data-h="ne"></div><div class="h" data-h="sw"></div><div class="h" data-h="se"></div></div>
       </div>
-      <div id="empty"><b>PDF oder Foto öffnen</b>z. B. eine eingescannte Buchseite oder ein Arbeitsblatt.<br>Die Datei bleibt auf deinem Gerät, es wird nichts hochgeladen.</div>
+      <div id="empty"><b>PDF oder Bild öffnen – oder Foto aufnehmen</b>z. B. die Buchseite direkt mit der iPad-Kamera fotografieren.<br>Die Datei bleibt auf deinem Gerät, es wird nichts hochgeladen.</div>
     </div>
     <p class="hint">Rahmen um die Grafik ziehen, verschieben oder an den Ecken anpassen. Mausrad: zoomen auf den Mauszeiger. Zum Verschieben der Seite auf „Blättern“ umschalten (oder mittlere Maustaste).</p>
   </section>
@@ -231,12 +232,15 @@ const cm = pt => (pt / MM / 10).toLocaleString("de-DE", { maximumFractionDigits:
 if (!LIBS_OK) toast("Bibliotheken nicht geladen – bitte Internetverbindung prüfen.");
 
 /* ---------- Datei öffnen ---------- */
-$("file").addEventListener("change", async e => {
+// Kamera: gleiches Verhalten wie "Datei öffnen", nur mit direkter Aufnahme (iPad/Handy)
+$("camera").addEventListener("change", e => openFile(e));
+$("file").addEventListener("change", e => openFile(e));
+async function openFile(e) {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
   busy(true, "Datei wird geöffnet …");
   try {
-    S.fileName = f.name.replace(/\.[^.]+$/, "") || "grafik";
+    S.fileName = (e.target.id === "camera" ? "foto" : f.name.replace(/\.[^.]+$/, "")) || "grafik";
     if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
       const buf = await f.arrayBuffer();
       S.pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -250,7 +254,7 @@ $("file").addEventListener("change", async e => {
     console.error(err); toast("Die Datei konnte nicht geöffnet werden.");
   }
   busy(false);
-});
+}
 function loadImage(f) {
   return new Promise((res, rej) => {
     const im = new Image();

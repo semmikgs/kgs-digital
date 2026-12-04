@@ -1,5 +1,16 @@
 {
   "fachbereich": "physik",
-  "erstellt": "2026-09-06T19:38:29+00:00",
-  "eintraege": []
+  "aktualisiert": "2026-12-04",
+  "eintraege": [
+    {
+      "pfad": "tools/schaltzeichen.html",
+      "datei": "schaltzeichen.html",
+      "typ": "html",
+      "titel": "Schaltzeichen & Schaltpläne – Lernlevel Klasse 5",
+      "beschreibung": "Interaktive Lernsoftware für Klasse 5: Schaltzeichen kennenlernen, Bauteile zuordnen, vorhersagen ob die Lampe leuchtet, Fehler in Schaltplänen finden und eigene Schaltpläne zeichnen – mit Simulation. Zwei Niveaus (Basis/Plus), großer QR-Code für die Tafel. Läuft offline.",
+      "kategorie": "tools",
+      "groesse": "100 KB",
+      "geaendert": "2026-12-04"
+    }
+  ]
 }

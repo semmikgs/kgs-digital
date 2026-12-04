@@ -174,6 +174,48 @@ line.regel-tipp{stroke-width:22}
 .regel-x line{stroke:#ef4444;stroke-width:6;stroke-linecap:round}
 @media (max-width:720px){.plaene{grid-template-columns:1fr}}
 
+/* Arbeitsbereich: Bedienspalte + Bühne */
+.arbeit{display:flex;flex-direction:column;gap:14px}
+.bedien{display:flex;flex-direction:column;gap:10px;min-width:0}
+.buehne{min-width:0}
+.bedien .auftrag{margin:0}
+.bedien .meld{margin-top:0}
+.bedien .meld:empty{display:none}
+.bedien .aktionen,.bedien .jn{margin-top:0}
+.bedien .werkzeuge{margin-bottom:0}
+.bedien .regeln{margin-bottom:0}
+details.hilfe summary{cursor:pointer;font-weight:600;color:var(--navy);min-height:32px}
+.arbeit .aufbau{margin:0;max-width:520px}
+@media (orientation:portrait){ .arbeit .sb{max-height:58vh} .arbeit .aufbau.klein{max-width:340px} }
+@media (orientation:landscape) and (min-width:800px){
+  body{padding:8px 12px 10px}
+  .leiste{margin-bottom:8px}
+  .leiste .knopf{min-height:42px;padding:6px 14px}
+  #app.karte{padding:14px 18px;margin-bottom:0}
+  .lkopf{margin-bottom:10px;gap:10px}
+  .lkopf h2{font-size:20px}
+  .lkopf .knopf{min-height:42px;padding:6px 14px}
+  .arbeit{display:grid;grid-template-columns:minmax(270px,340px) 1fr;align-items:start;gap:16px}
+  .bedien{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;padding-right:2px}
+  .auftrag{font-size:17px}
+  .arbeit .sb,.bildflaeche.gross .sb{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px)}
+  .wz{min-width:72px;min-height:58px;font-size:12px;padding:3px 4px}
+  .wz svg{width:52px;height:30px}
+  .wz .emo{font-size:22px;line-height:30px}
+  .bedien .jn{flex-direction:column}
+  .gross{min-height:64px}
+  .bedien .regel{flex-wrap:wrap;font-size:14px}
+  .bedien .bsp svg{width:70px;height:35px}
+  .arbeit .plaene{grid-template-columns:1fr;gap:8px}
+  .arbeit .plan{padding:4px}
+  .arbeit .plan .sb{max-height:calc((100vh - 215px) / 3);max-height:calc((100dvh - 215px) / 3)}
+  .hero h1{font-size:28px}
+  .zk{min-height:62px}
+  .zk svg{width:96px;height:54px}
+  .spalte{gap:8px}
+  .lkarte{height:200px}
+}
+
 /* Ende */
 .ende{text-align:center;padding:20px 0}
 .sterne{font-size:64px;letter-spacing:6px;color:#e5e7eb}
@@ -990,10 +1032,13 @@ function levelAufbau(l) {
     const it = items[i], opts = mischen([{ c: it.ok(), ok: true }, ...it.falsch.map(f => ({ c: f(), ok: false }))]);
     let fertig = false;
     zeige(kopf(l, `Aufgabe ${i + 1}/${items.length}`) + `
-      <p class="auftrag">Welcher <b>Schaltplan</b> gehört zu diesem <b>Versuch</b>? Zwei Pläne bleiben übrig.</p>
-      <div class="aufbau">${aufbauSVG(it.A)}</div>
-      <div class="plaene">${opts.map((o, n) => `<button class="plan" data-n="${n}"><span class="pbuch">${'ABC'[n]}</span>${planSVG(o.c)}</button>`).join('')}</div>
-      <div id="meld" class="meld"></div>`);
+      <div class="arbeit"><div class="bedien">
+        <p class="auftrag">Welcher <b>Schaltplan</b> gehört zu diesem <b>Versuch</b>? Zwei Pläne bleiben übrig.</p>
+        <div class="aufbau">${aufbauSVG(it.A)}</div>
+        <div id="meld" class="meld"></div>
+      </div><div class="buehne">
+        <div class="plaene">${opts.map((o, n) => `<button class="plan" data-n="${n}"><span class="pbuch">${'ABC'[n]}</span>${planSVG(o.c)}</button>`).join('')}</div>
+      </div></div>`);
     $$('.plan').forEach(b => b.onclick = () => {
       if (fertig) return;
       if (opts[+b.dataset.n].ok) {
@@ -1021,11 +1066,15 @@ function levelRegeln(l) {
   };
   function aufgabe() {
     const it = items[i], gefunden = new Set(); let falsch = 0, zusatz = '';
-    zeige(kopf(l, `Plan ${i + 1}/${items.length}`) + REGELN_HTML + `
-      <p class="auftrag">Dieser Schaltplan hat <b>${it.fehler.length} Fehler</b>. Tippe sie an! <span class="fort" id="zaehl">0/${it.fehler.length}</span></p>
-      <div class="bildflaeche"><svg class="sb" id="rp" viewBox="0 0 420 260"></svg></div>
-      <div class="aktionen"><button class="knopf zurueck" id="tipp">💡 Tipp</button></div>
-      <div id="meld" class="meld"></div>`);
+    zeige(kopf(l, `Plan ${i + 1}/${items.length}`) + `
+      <div class="arbeit"><div class="bedien">
+        <p class="auftrag">Dieser Schaltplan hat <b>${it.fehler.length} Fehler</b>. Tippe sie an! <span class="fort" id="zaehl">0/${it.fehler.length}</span></p>
+        <div class="aktionen"><button class="knopf zurueck" id="tipp">💡 Tipp</button></div>
+        <div id="meld" class="meld"></div>
+        ${REGELN_HTML}
+      </div><div class="buehne">
+        <div class="bildflaeche"><svg class="sb" id="rp" viewBox="0 0 420 260"></svg></div>
+      </div></div>`);
     const svg = $('#rp');
     const marke = f => f.p ? `<circle cx="${f.p[0]}" cy="${f.p[1]}" r="30"` : `<line x1="${f.seg[0]}" y1="${f.seg[1]}" x2="${f.seg[2]}" y2="${f.seg[3]}"`;
     function male(hinweis) {
@@ -1078,10 +1127,11 @@ function levelVorhersage(l) {
     const zielK = [...c.edges].find(([, e]) => e.lab === it.ziel)[0];
     const antwort = (simuliere(c).lit.get(zielK) || 0) > 0;
     zeige(kopf(l, `Aufgabe ${i + 1}/${items.length}`) + `
-      <p class="auftrag"><b>${it.frage}</b> Schau dir den Schaltplan genau an.</p>
-      <div class="bildflaeche" id="fl"></div>
-      <div class="jn" id="jn"><button class="gross ja" data-a="1">✔ Ja</button><button class="gross nein" data-a="0">✘ Nein</button></div>
-      <div id="meld" class="meld"></div>`);
+      <div class="arbeit"><div class="bedien">
+        <p class="auftrag"><b>${it.frage}</b> Schau dir den Schaltplan genau an.</p>
+        <div class="jn" id="jn"><button class="gross ja" data-a="1">✔ Ja</button><button class="gross nein" data-a="0">✘ Nein</button></div>
+        <div id="meld" class="meld"></div>
+      </div><div class="buehne"><div class="bildflaeche" id="fl"></div></div></div>`);
     const sb = schaltbild($('#fl'), c, { fit: true, mode: 'none', dunkel: true });
     $$('#jn button').forEach(b => b.onclick = () => {
       const ok = (b.dataset.a === '1') === antwort; if (!ok) fehler++;
@@ -1103,8 +1153,9 @@ function levelFehler(l) {
   function aufgabe() {
     const it = items[i], c = it.c(); let versuche = 0, fertig = false;
     zeige(kopf(l, `Aufgabe ${i + 1}/${items.length}`) + `
-      <p class="auftrag">${it.text}</p>
-      <div class="bildflaeche" id="fl"></div><div id="meld" class="meld"></div>`);
+      <div class="arbeit"><div class="bedien">
+        <p class="auftrag">${it.text}</p><div id="meld" class="meld"></div>
+      </div><div class="buehne"><div class="bildflaeche" id="fl"></div></div></div>`);
     const sb = schaltbild($('#fl'), c, {
       fit: true, raster: true, mode: 'pick', extra: it.ziel,
       onPick: k => {
@@ -1150,13 +1201,14 @@ function levelZeichnen(l) {
   function aufgabe() {
     const T = items[i], c = { edges: new Map() };
     zeige(kopf(l, `Aufgabe ${i + 1}/${items.length}`) + `
-      <p class="auftrag"><b>${T.titel}:</b> ${T.text}</p>
-      ${T.aufbau ? `<div class="aufbau klein">${aufbauSVG(T.aufbau)}</div>` : ''}
-      <div class="werkzeuge" id="wz"></div>
-      <div class="bildflaeche gross" id="fl"></div>
-      <p class="hilfe">${HILFE_EDIT}</p>
-      <div class="aktionen"><button class="knopf gruen" id="pruef">✔ Prüfen</button><button class="knopf zurueck" id="leer">🗑 Alles löschen</button></div>
-      <div id="meld" class="meld"></div>`);
+      <div class="arbeit"><div class="bedien">
+        <p class="auftrag"><b>${T.titel}:</b> ${T.text}</p>
+        ${T.aufbau ? `<div class="aufbau klein">${aufbauSVG(T.aufbau)}</div>` : ''}
+        <div class="werkzeuge" id="wz"></div>
+        <div class="aktionen"><button class="knopf gruen" id="pruef">✔ Prüfen</button><button class="knopf zurueck" id="leer">🗑 Löschen</button></div>
+        <div id="meld" class="meld"></div>
+        <details class="hilfe"><summary>So geht's</summary>${HILFE_EDIT}</details>
+      </div><div class="buehne"><div class="bildflaeche gross" id="fl"></div></div></div>`);
     const sb = schaltbild($('#fl'), c, { raster: true, mode: 'edit', tool: 'leitung' });
     werkzeugleiste($('#wz'), ['leitung', ...T.tools, 'hand', 'radierer'], sb);
     $('#leer').onclick = () => { c.edges.clear(); sb.neu(); $('#meld').className = 'meld'; $('#meld').innerHTML = ''; };
@@ -1176,11 +1228,12 @@ function levelZeichnen(l) {
 function levelLabor(l) {
   const c = { edges: new Map() };
   zeige(kopf(l) + `
-    <p class="auftrag">Baue, was du willst! Die Simulation zeigt dir sofort, wo Strom fließt.</p>
-    <div class="werkzeuge" id="wz"></div>
-    <div class="bildflaeche gross" id="fl"></div>
-    <p class="hilfe">${HILFE_EDIT}</p>
-    <div class="aktionen"><button class="knopf zurueck" id="leer">🗑 Alles löschen</button><button class="knopf zurueck" id="bsp">Beispiel laden</button></div>`);
+    <div class="arbeit"><div class="bedien">
+      <p class="auftrag">Baue, was du willst! Die Simulation zeigt sofort, wo Strom fließt.</p>
+      <div class="werkzeuge" id="wz"></div>
+      <div class="aktionen"><button class="knopf zurueck" id="leer">🗑 Löschen</button><button class="knopf zurueck" id="bsp">Beispiel</button></div>
+      <details class="hilfe"><summary>So geht's</summary>${HILFE_EDIT}</details>
+    </div><div class="buehne"><div class="bildflaeche gross" id="fl"></div></div></div>`);
   const sb = schaltbild($('#fl'), c, { raster: true, mode: 'edit', tool: 'leitung' });
   werkzeugleiste($('#wz'), ['leitung', 'batterie', 'netzgeraet', 'lampe', 'schalter', 'taster', 'motor', 'klingel', 'led', 'hand', 'radierer'], sb);
   $('#leer').onclick = () => { c.edges.clear(); sb.neu(); };

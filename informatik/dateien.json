@@ -31,6 +31,16 @@
       "kategorie": "tools",
       "groesse": "5 KB",
       "geaendert": "2026-12-09"
+    },
+    {
+      "pfad": "tools/karol-baumeister.html",
+      "datei": "karol-baumeister.html",
+      "typ": "html",
+      "titel": "Karol Baumeister – Programmieren mit Steinen und Objekten",
+      "beschreibung": "Programmierumgebung angelehnt an Robot Karol: Karol baut mit acht Steinarten und acht Objekten echte Bauwerke – Räume, Türen, Fenster, Brücken – und kann in jeder Ebene Steine wieder herausnehmen. Karol-Syntax, isometrische Ansicht, läuft offline.",
+      "kategorie": "tools",
+      "groesse": "92 KB",
+      "geaendert": "2026-12-09"
     }
   ]
 }

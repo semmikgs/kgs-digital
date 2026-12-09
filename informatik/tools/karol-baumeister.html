@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karol Baumeister – Programmieren mit Steinen und Objekten</title>
+<meta name="description" content="Programmierumgebung angelehnt an Robot Karol: Karol baut mit acht Steinarten und acht Objekten echte Bauwerke – Räume, Türen, Fenster, Brücken – und kann in jeder Ebene Steine wieder herausnehmen. Karol-Syntax, isometrische Ansicht, läuft offline.">
+
+<!-- =========================================================
+     KAROL BAUMEISTER (Informatik) · KGS - Digital
+     Eigenständige Datei: kein CDN, kein Framework, offline lauffähig.
+     Angelehnt an Robot Karol (Sprache, Weltmodell). Unterschied:
+     Steinarten H1–H8, Objekte O1–O8 und frei wählbare Arbeitsebene,
+     damit auch untere Steine entfernt werden können (Türen, Brücken).
+
+     NEUE STEINART / NEUES OBJEKT
+     In den Listen STEINE bzw. OBJEKTE unten einen Eintrag ergänzen.
+     Neue Beispiele: Liste BEISPIELE.
+     ========================================================= -->
+
+<style>
+:root {
+  --bg:#2a2c8e; --karte:#fff; --tinte:#1f2430; --tinte-leise:#6b7280;
+  --indigo:#312e91; --navy:#1e2a78; --navy-hover:#16205c; --linie:#e3e6ee;
+  --chip:#eef0f5; --badge-bg:#e6e8fb; --radius-karte:16px; --radius-klein:8px;
+  --schatten:0 1px 3px rgba(15,20,60,.12);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin:0; padding:16px 16px 48px; background:var(--bg); color:var(--tinte);
+  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size:16px; line-height:1.5;
+}
+.huelle { max-width:1700px; margin:0 auto; }
+.karte { background:var(--karte); border-radius:var(--radius-karte); padding:16px 20px; margin-bottom:14px; box-shadow:var(--schatten); }
+.kopfleiste { display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+.kopf-titel { display:flex; align-items:center; gap:10px; margin:0; font-size:24px; font-weight:700; color:var(--indigo); letter-spacing:-.01em; }
+.kopf-titel .symbol { font-size:23px; line-height:1; }
+.kopf-untertitel { margin:3px 0 0; color:var(--tinte-leise); font-size:14.5px; }
+.buttonreihe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.knopf {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:9px 14px; background:var(--navy); color:#fff; border:0; border-radius:var(--radius-klein);
+  font-family:inherit; font-size:14.5px; font-weight:600; text-decoration:none; cursor:pointer;
+  transition:background .15s ease; min-height:40px; touch-action:manipulation;
+}
+.knopf:hover { background:var(--navy-hover); }
+.knopf:focus-visible { outline:2px solid var(--indigo); outline-offset:2px; }
+.knopf:disabled { opacity:.45; cursor:default; }
+.knopf.zurueck { background:transparent; color:var(--navy); border:1.5px solid var(--linie); }
+.knopf.zurueck:hover { background:var(--chip); }
+.knopf.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+.knopf.gruen { background:#1f7a3a; } .knopf.gruen:hover { background:#17602d; }
+.knopf.rot { background:#a3262a; } .knopf.rot:hover { background:#861e21; }
+.knopf.klein { padding:6px 10px; min-height:36px; font-size:14px; }
+.fusszeile { margin-top:8px; color:#b9bce0; font-size:13.5px; text-align:center; }
+.aufschrift-block { display:block; margin-bottom:5px; font-size:13px; font-weight:700; color:var(--tinte-leise); }
+.feld { width:100%; padding:9px 11px; font-family:inherit; font-size:15px; color:var(--tinte); background:#fff; border:1.5px solid var(--linie); border-radius:var(--radius-klein); }
+.feld:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(30,42,120,.12); }
+.schalter { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:15px; cursor:pointer; }
+.schalter input { width:19px; height:19px; accent-color:var(--navy); margin:0; }
+input[type=range] { width:100%; accent-color:var(--navy); }
+
+/* ---------- Arbeitsfläche ---------- */
+.arbeitsflaeche { display:grid; grid-template-columns:290px minmax(300px,400px) 1fr; gap:14px; align-items:start; }
+.arbeitsflaeche > * { min-width:0; }
+.weltspalte { position:sticky; top:16px; }
+
+/* ---------- Fächer ---------- */
+.faecher { display:grid; gap:12px; }
+.fach { background:var(--karte); border-radius:var(--radius-karte); box-shadow:var(--schatten); overflow:hidden; }
+.fach > summary { display:flex; align-items:center; gap:10px; padding:13px 18px; font-size:16.5px; font-weight:700; color:var(--indigo); cursor:pointer; list-style:none; }
+.fach > summary::-webkit-details-marker { display:none; }
+.fach > summary::before { content:""; width:8px; height:8px; flex:none; border-right:2px solid var(--indigo); border-bottom:2px solid var(--indigo); transform:rotate(-45deg); transition:transform .15s ease; }
+.fach[open] > summary::before { transform:rotate(45deg); }
+.fach > summary:hover { background:#f7f8fc; }
+.fachinhalt { padding:2px 18px 16px; font-size:14.5px; }
+.fachinhalt p { margin:0 0 10px; }
+
+/* ---------- Palette ---------- */
+.palette { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+.teil { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border:1.5px solid var(--linie); border-radius:var(--radius-klein); background:#fff; cursor:pointer; font:inherit; font-size:11.5px; color:var(--tinte); touch-action:manipulation; }
+.teil canvas { width:36px; height:36px; }
+.teil b { font-size:12.5px; color:var(--indigo); }
+.teil.sel { border-color:var(--indigo); background:var(--badge-bg); box-shadow:0 0 0 2px rgba(49,46,145,.2); }
+
+/* ---------- Editor ---------- */
+.werkzeugleiste { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:10px; }
+.tempo { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--tinte-leise); flex:1 1 140px; }
+.editor { position:relative; display:flex; border:1.5px solid var(--linie); border-radius:var(--radius-klein); background:#fbfbfe; height:min(62vh,600px); min-height:280px; overflow:hidden; }
+.editor:focus-within { border-color:var(--navy); }
+.rinne { flex:none; width:40px; padding:10px 6px 10px 0; text-align:right; font-family:var(--mono); font-size:15px; line-height:22px; color:#9aa1ae; background:#f1f2f7; overflow:hidden; user-select:none; white-space:pre; }
+.editor textarea { flex:1; border:0; resize:none; outline:none; padding:10px 10px; font-family:var(--mono); font-size:15px; line-height:22px; color:var(--tinte); background:transparent; white-space:pre; overflow:auto; tab-size:2; position:relative; z-index:1; }
+.zeilenmarke { position:absolute; left:40px; right:0; height:22px; background:rgba(255,206,64,.38); pointer-events:none; display:none; }
+.zeilenmarke.fehler { background:rgba(220,60,60,.25); }
+.meldung { margin:10px 0 0; padding:9px 12px; border-radius:var(--radius-klein); font-size:14.5px; background:var(--chip); color:#4b5563; min-height:40px; }
+.meldung.ok { background:#dcf2df; color:#1b5e2a; }
+.meldung.fehler { background:#f9dcdc; color:#8a1c1c; font-weight:600; }
+
+/* ---------- Welt ---------- */
+#buehne { position:relative; height:min(66vh,640px); min-height:320px; border-radius:var(--radius-klein); background:linear-gradient(#eef2fb,#dfe6f5); overflow:hidden; touch-action:none; outline:none; }
+#buehne:focus-visible { box-shadow:inset 0 0 0 3px rgba(30,42,120,.35); }
+#welt { position:absolute; inset:0; width:100%; height:100%; }
+.ansichtknoepfe { position:absolute; right:8px; top:8px; display:flex; gap:6px; }
+.ansichtknoepfe .knopf { background:rgba(255,255,255,.9); color:var(--navy); border:1.5px solid var(--linie); padding:4px 9px; min-height:34px; }
+.statuszeile { margin:10px 0 0; font-size:14px; color:#4b5563; font-variant-numeric:tabular-nums; }
+.statuszeile b { color:var(--indigo); }
+.steuerung { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; align-items:center; }
+.steuerung .trenn { width:1px; height:30px; background:var(--linie); margin:0 4px; }
+.auswahl-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--badge-bg); color:var(--indigo); font-weight:700; font-size:13.5px; }
+
+/* ---------- Referenz ---------- */
+.ref { width:100%; border-collapse:collapse; font-size:13.5px; }
+.ref td { padding:4px 4px; border-bottom:1px solid var(--linie); vertical-align:top; }
+.ref td:first-child { font-family:var(--mono); color:var(--indigo); white-space:nowrap; font-size:12.5px; }
+.ref tr.kopf td { font-family:inherit; font-weight:700; color:var(--tinte); background:var(--chip); font-size:13px; }
+.mini { font-size:13px; color:var(--tinte-leise); }
+.zweispaltig { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+/* ---------- QR ---------- */
+#qrTafel { position:fixed; inset:0; background:#fff; z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2vh; padding:2vh; }
+#qrTafel.an { display:flex; }
+#qrTafel h2 { margin:0; font-size:clamp(24px,4.4vh,52px); color:var(--indigo); text-align:center; }
+#qrGrossBox svg { width:min(70vh,88vw); height:min(70vh,88vw); display:block; }
+#qrTafel .url { font-size:clamp(14px,2.2vh,24px); color:var(--tinte-leise); word-break:break-all; text-align:center; }
+#qrTafel .zu { position:absolute; top:16px; right:16px; }
+
+@media (max-width:1250px) {
+  .arbeitsflaeche { grid-template-columns:280px 1fr; }
+  .weltspalte { grid-column:1 / -1; position:static; order:-1; }
+}
+@media (max-width:760px) {
+  .arbeitsflaeche { grid-template-columns:1fr; }
+  body { padding:12px 10px 36px; }
+  .karte { padding:14px 14px; }
+  #buehne { height:50vh; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="huelle">
+
+  <div class="karte">
+    <div class="kopfleiste">
+      <div>
+        <h1 class="kopf-titel"><span class="symbol">🤖</span> Karol Baumeister</h1>
+        <p class="kopf-untertitel">Programmieren wie mit Robot Karol – mit Steinarten, Objekten und Ebenen für echte Bauwerke.</p>
+      </div>
+      <div class="buttonreihe">
+        <a class="knopf zurueck" href="../index.html">Zurück</a>
+        <button class="knopf" id="qrAuf">📱 QR für die Tafel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="arbeitsflaeche">
+
+    <!-- ================= linke Seitenspalte ================= -->
+    <div class="faecher">
+
+      <details class="fach">
+        <summary>Bauteile</summary>
+        <div class="fachinhalt">
+          <span class="aufschrift-block">Steine (H1 … H8)</span>
+          <div class="palette" id="palSteine"></div>
+          <span class="aufschrift-block">Objekte (O1 … O8)</span>
+          <div class="palette" id="palObjekte"></div>
+          <p class="mini">Antippen wählt das Bauteil für die Direktsteuerung unter der Welt. Doppelt antippen schreibt den Befehl ins Programm.</p>
+        </div>
+      </details>
+
+      <details class="fach">
+        <summary>Beispiele</summary>
+        <div class="fachinhalt">
+          <select class="feld" id="bspWahl"></select>
+          <p class="mini" id="bspText" style="margin:8px 0 10px"></p>
+          <button class="knopf" id="bspLaden">Beispiel laden</button>
+          <p class="mini" style="margin-top:8px">Ersetzt Programm und Welt.</p>
+        </div>
+      </details>
+
+      <details class="fach">
+        <summary>Befehle</summary>
+        <div class="fachinhalt">
+          <table class="ref" id="refTabelle"></table>
+        </div>
+      </details>
+
+      <details class="fach">
+        <summary>Ansicht</summary>
+        <div class="fachinhalt">
+          <span class="aufschrift-block">Sichtbar bis Ebene <span id="schnittWert"></span></span>
+          <input type="range" id="schnitt" min="1" max="8" value="8">
+          <p class="mini">Kleiner stellen, um in Räume hineinzusehen.</p>
+          <span class="aufschrift-block">Größe</span>
+          <input type="range" id="zoom" min="50" max="250" value="100">
+          <label class="schalter" style="margin-top:10px"><input type="checkbox" id="zielAn" checked> Zielfeld vor Karol anzeigen</label>
+          <label class="schalter"><input type="checkbox" id="koordAn"> Spalten/Zeilen beschriften</label>
+        </div>
+      </details>
+
+      <details class="fach">
+        <summary>Welt</summary>
+        <div class="fachinhalt">
+          <div class="zweispaltig">
+            <label><span class="aufschrift-block">Breite</span><input class="feld" type="number" id="wB" min="3" max="30" value="10"></label>
+            <label><span class="aufschrift-block">Länge</span><input class="feld" type="number" id="wL" min="3" max="30" value="10"></label>
+            <label><span class="aufschrift-block">Höhe</span><input class="feld" type="number" id="wH" min="2" max="15" value="8"></label>
+            <label><span class="aufschrift-block">Sprunghöhe</span><input class="feld" type="number" id="wS" min="1" max="5" value="1"></label>
+          </div>
+          <div class="buttonreihe" style="margin-top:10px">
+            <button class="knopf" id="weltNeu">Neue leere Welt</button>
+          </div>
+          <label class="schalter" style="margin-top:12px"><input type="checkbox" id="mitschreiben"> Direktsteuerung ins Programm mitschreiben</label>
+        </div>
+      </details>
+
+      <details class="fach">
+        <summary>Speichern &amp; Öffnen</summary>
+        <div class="fachinhalt">
+          <div class="buttonreihe">
+            <button class="knopf" id="speichern">Programm + Welt speichern</button>
+            <button class="knopf zurueck" id="nurProgramm">Nur Programm (.txt)</button>
+            <button class="knopf zurueck" id="oeffnen">Datei öffnen …</button>
+          </div>
+          <input type="file" id="datei" accept=".json,.txt,.kdp,text/plain,application/json" hidden>
+          <p class="mini" style="margin-top:8px">Programm und Welt werden zusätzlich im Browser zwischengespeichert.</p>
+        </div>
+      </details>
+
+    </div>
+
+    <!-- ================= Programm ================= -->
+    <div class="karte">
+      <div class="werkzeugleiste">
+        <button class="knopf gruen" id="start" title="Programm starten">▶ Start</button>
+        <button class="knopf zurueck" id="einzel" title="Einen Befehl ausführen">⏯ Schritt</button>
+        <button class="knopf rot" id="stopp" title="Anhalten" disabled>■ Stopp</button>
+        <button class="knopf zurueck" id="weltZurueck" title="Welt wie vor dem Start">↺ Welt zurück</button>
+        <label class="tempo">🐢<input type="range" id="tempo" min="1" max="10" value="5" aria-label="Tempo">🐇</label>
+      </div>
+      <div class="editor" id="editorBox">
+        <div class="rinne" id="rinne">1</div>
+        <div class="zeilenmarke" id="zeilenmarke"></div>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Programm"></textarea>
+      </div>
+      <div class="meldung" id="meldung">Programm schreiben, dann ▶ Start.</div>
+    </div>
+
+    <!-- ================= Welt ================= -->
+    <div class="weltspalte">
+      <div class="karte">
+        <div id="buehne" tabindex="0" aria-label="Welt – mit Pfeiltasten steuern">
+          <canvas id="welt"></canvas>
+          <div class="ansichtknoepfe">
+            <button class="knopf" id="drehL" title="Ansicht drehen">⟲</button>
+            <button class="knopf" id="drehR" title="Ansicht drehen">⟳</button>
+            <button class="knopf" id="mitte" title="Ansicht zentrieren">⌖</button>
+          </div>
+        </div>
+        <p class="statuszeile" id="status"></p>
+        <div class="steuerung">
+          <button class="knopf zurueck klein" id="dL" title="LinksDrehen (←)">↶</button>
+          <button class="knopf zurueck klein" id="dS" title="Schritt (↑)">↑ Schritt</button>
+          <button class="knopf zurueck klein" id="dR" title="RechtsDrehen (→)">↷</button>
+          <span class="trenn"></span>
+          <button class="knopf zurueck klein" id="dH" title="Hinlegen (H / Leertaste)">Hinlegen</button>
+          <button class="knopf zurueck klein" id="dA" title="Aufheben (A / Entf)">Aufheben</button>
+          <button class="knopf zurueck klein" id="dM" title="Marke setzen/löschen (M)">Marke</button>
+          <span class="auswahl-chip" id="auswahl">H1</span>
+          <span class="trenn"></span>
+          <button class="knopf zurueck klein" id="eRunter" title="Arbeitsebene runter (Bild ↓)">Ebene −</button>
+          <button class="knopf zurueck klein" id="eHoch" title="Arbeitsebene hoch (Bild ↑)">Ebene +</button>
+          <button class="knopf zurueck klein" id="eOben" title="Wie Robot Karol: oben auf den Stapel">Oben</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="fusszeile">KGS Schwarmstedt · angelehnt an Robot Karol</p>
+</div>
+
+<div id="qrTafel">
+  <button class="knopf zurueck zu" id="qrZu">✕ Schließen</button>
+  <h2>🤖 Karol Baumeister<br><small style="font-size:.6em;color:#6b7280">Scanne den Code mit deinem iPad</small></h2>
+  <div id="qrGrossBox"></div>
+  <div class="url" id="qrUrl"></div>
+</div>
+
+<script>/* qrcode-generator 1.4.4 – (c) Kazuhiko Arase, MIT-Lizenz */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+// ===================================================================
+//  BAUTEILE
+// ===================================================================
+const STEINE = [
+  null,
+  { name:'Ziegel',  farbe:'#c4472f', muster:'ziegel' },
+  { name:'Granit',  farbe:'#8d939b', muster:'granit' },
+  { name:'Holz',    farbe:'#b07a3f', muster:'holz' },
+  { name:'Glas',    farbe:'#a8dcf2', muster:'glas', alpha:.45 },
+  { name:'Gras',    farbe:'#8a5a2b', oben:'#5fae3e', muster:'gras' },
+  { name:'Sand',    farbe:'#e1c983', muster:'sand' },
+  { name:'Wasser',  farbe:'#3d7fd1', muster:'wasser', alpha:.62 },
+  { name:'Gold',    farbe:'#e2ae1c', oben:'#ffe27a', muster:'gold' },
+];
+// fest: man kann darauf stehen / etwas darauflegen · begehbar: Karol kann hindurchgehen
+const OBJEKTE = [
+  null,
+  { name:'Baum',     fest:false, begehbar:false },
+  { name:'Laterne',  fest:false, begehbar:false },
+  { name:'Tür',      fest:true,  begehbar:true  },
+  { name:'Truhe',    fest:true,  begehbar:false },
+  { name:'Fahne',    fest:false, begehbar:false },
+  { name:'Blume',    fest:false, begehbar:false },
+  { name:'Kristall', fest:false, begehbar:false },
+  { name:'Fass',     fest:true,  begehbar:false },
+];
+const RICHTUNG = ['Norden','Osten','Süden','Westen'];
+const DX = [0,1,0,-1], DY = [-1,0,1,0];
+
+// ===================================================================
+//  WELTZUSTAND
+// ===================================================================
+let W; // { B, L, H, sprung, vox: Map("x,y,z"->{k:'s'|'o',t}), marken: Map("x,y"->z), karol:{x,y,z,r}, ebene:{modus:'oben'|'karol'|'fest', z}, steinart }
+
+function neueWelt(B=10, L=10, H=8, sprung=1) {
+  W = { B, L, H, sprung, vox:new Map(), marken:new Map(),
+        karol:{ x:0, y:0, z:0, r:2 }, ebene:{ modus:'oben', z:0 }, steinart:1 };
+}
+const key = (x,y,z) => x + ',' + y + ',' + z;
+const vox = (x,y,z) => W.vox.get(key(x,y,z));
+const imFeld = (x,y) => x >= 0 && y >= 0 && x < W.B && y < W.L;
+
+function begehbar(x,y,z) {
+  if (z < 0) return false;
+  if (z >= W.H) return false;
+  const v = vox(x,y,z);
+  return !v || (v.k === 'o' && OBJEKTE[v.t].begehbar);
+}
+function traegt(x,y,z) {           // kann man auf (x,y,z) stehen / etwas darauf legen?
+  if (z < 0) return true;           // Boden
+  const v = vox(x,y,z);
+  if (!v) return false;
+  return v.k === 's' || OBJEKTE[v.t].fest;
+}
+function oberste(x,y) { for (let z = W.H - 1; z >= 0; z--) if (vox(x,y,z)) return z; return -1; }
+
+function kopie(w) {
+  return { ...w, vox:new Map([...w.vox].map(([k,v]) => [k,{...v}])), marken:new Map(w.marken),
+           karol:{...w.karol}, ebene:{...w.ebene} };
+}
+
+class KFehler extends Error { constructor(msg, zeile) { super(msg); this.zeile = zeile; } }
+
+// ---------- Aktionen (werfen KFehler bei Unmöglichem) ----------
+function vorne() { const k = W.karol; return [k.x + DX[k.r], k.y + DY[k.r]]; }
+function ebeneName() { return W.ebene.modus === 'oben' ? 'oben auf den Stapel' : W.ebene.modus === 'karol' ? 'Karols Ebene (' + (W.karol.z+1) + ')' : 'Ebene ' + (W.ebene.z+1); }
+function arbeitsZ() { return W.ebene.modus === 'karol' ? W.karol.z : W.ebene.z; }
+
+function aSchritt() {
+  const k = W.karol, [nx, ny] = vorne();
+  if (!imFeld(nx, ny)) throw new KFehler('Karol steht vor der Wand.');
+  let z = k.z;
+  if (begehbar(nx, ny, z)) {
+    let zz = z;
+    while (zz > 0 && begehbar(nx, ny, zz - 1)) zz--;
+    if (z - zz > W.sprung) throw new KFehler('Zu tief – Karol kann nur ' + W.sprung + ' Ebene(n) hinunterspringen.');
+    if (zz > 0 && !traegt(nx, ny, zz - 1)) throw new KFehler('Dort kann Karol nicht stehen.');
+    k.x = nx; k.y = ny; k.z = zz; return;
+  }
+  const v = vox(nx, ny, z);
+  for (let s = 1; s <= W.sprung; s++) {
+    if (!begehbar(k.x, k.y, z + s)) throw new KFehler('Über Karol ist kein Platz zum Hochspringen.');
+    if (begehbar(nx, ny, z + s)) {
+      if (!traegt(nx, ny, z + s - 1)) throw new KFehler('Auf ' + OBJEKTE[vox(nx,ny,z+s-1).t].name + ' kann Karol nicht steigen.');
+      k.x = nx; k.y = ny; k.z = z + s; return;
+    }
+  }
+  if (v && v.k === 'o' && !OBJEKTE[v.t].fest) throw new KFehler('Hindernis: ' + OBJEKTE[v.t].name + '.');
+  throw new KFehler('Zu hoch – Karol kann nur ' + W.sprung + ' Ebene(n) hochspringen.');
+}
+function aDrehen(d) { W.karol.r = (W.karol.r + d + 4) % 4; }
+
+function zielFuerLegen() {
+  const [fx, fy] = vorne();
+  if (!imFeld(fx, fy)) throw new KFehler('Karol steht vor der Wand.');
+  if (W.ebene.modus === 'oben') {
+    const o = oberste(fx, fy);
+    if (o >= 0 && !traegt(fx, fy, o)) throw new KFehler('Auf ' + OBJEKTE[vox(fx,fy,o).t].name + ' kann nichts gelegt werden.');
+    if (o + 1 >= W.H) throw new KFehler('Die maximale Höhe (' + W.H + ') ist erreicht.');
+    return [fx, fy, o + 1];
+  }
+  const z = arbeitsZ();
+  if (z >= W.H) throw new KFehler('Ebene ' + (z+1) + ' liegt über der Welt.');
+  const v = vox(fx, fy, z);
+  if (v) throw new KFehler('In Ebene ' + (z+1) + ' vor Karol ist schon ' + (v.k === 's' ? 'ein Stein (' + STEINE[v.t].name + ')' : 'ein Objekt (' + OBJEKTE[v.t].name + ')') + '.');
+  return [fx, fy, z];
+}
+function aLegen(k, t) {
+  const liste = k === 's' ? STEINE : OBJEKTE;
+  if (!liste[t]) throw new KFehler((k === 's' ? 'Steinart H' : 'Objekt O') + t + ' gibt es nicht (1 bis ' + (liste.length-1) + ').');
+  const [x, y, z] = zielFuerLegen();
+  W.vox.set(key(x, y, z), { k, t });
+}
+function aAufheben() {
+  const [fx, fy] = vorne();
+  if (!imFeld(fx, fy)) throw new KFehler('Karol steht vor der Wand.');
+  let z;
+  if (W.ebene.modus === 'oben') { z = oberste(fx, fy); if (z < 0) throw new KFehler('Vor Karol liegt nichts.'); }
+  else { z = arbeitsZ(); if (!vox(fx, fy, z)) throw new KFehler('In Ebene ' + (z+1) + ' vor Karol liegt nichts.'); }
+  W.vox.delete(key(fx, fy, z));
+}
+function aMarke(an) { const k = W.karol, s = k.x + ',' + k.y; if (an === undefined) an = !W.marken.has(s); if (an) W.marken.set(s, k.z); else W.marken.delete(s); }
+function aEbene(z) {
+  if (!(z >= 1 && z <= W.H)) throw new KFehler('Ebene muss zwischen 1 und ' + W.H + ' liegen.');
+  W.ebene = { modus:'fest', z:z - 1 };
+}
+function aEbeneRel(d) {
+  const z = (W.ebene.modus === 'fest' ? W.ebene.z : W.karol.z) + d;
+  if (z < 0 || z >= W.H) throw new KFehler('Tiefer bzw. höher geht es nicht.');
+  W.ebene = { modus:'fest', z };
+}
+
+// ---------- Bedingungen ----------
+function zielZelleFuerTest() {
+  const [fx, fy] = vorne();
+  if (!imFeld(fx, fy)) return null;
+  if (W.ebene.modus === 'oben') return [fx, fy, oberste(fx, fy)]; // -1: leer
+  return [fx, fy, arbeitsZ()];
+}
+const BEDINGUNGEN = {
+  istwand:   () => { const [fx, fy] = vorne(); return !imFeld(fx, fy); },
+  iststein:  (n) => { const c = zielZelleFuerTest(); if (!c || c[2] < 0) return false; const v = vox(...c); return !!v && v.k === 's' && (n == null || v.t === n); },
+  istobjekt: (n) => { const c = zielZelleFuerTest(); if (!c || c[2] < 0) return false; const v = vox(...c); return !!v && v.k === 'o' && (n == null || v.t === n); },
+  istfrei:   () => { const c = zielZelleFuerTest(); if (!c) return false; if (W.ebene.modus === 'oben') return c[2] < 0; return !vox(...c); },
+  istmarke:  () => W.marken.has(W.karol.x + ',' + W.karol.y),
+  istnorden: () => W.karol.r === 0, istosten: () => W.karol.r === 1,
+  istsueden: () => W.karol.r === 2, istwesten: () => W.karol.r === 3,
+};
+BEDINGUNGEN.istziegel = BEDINGUNGEN.iststein;
+
+// ===================================================================
+//  SPRACHE: Tokenizer, Parser
+// ===================================================================
+function norm(s) { return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss'); }
+
+function tokenisieren(src) {
+  const toks = [];
+  let inBlock = false;
+  src.split('\n').forEach((ln, i) => {
+    let s = '';
+    for (let j = 0; j < ln.length; j++) {
+      const ch = ln[j];
+      if (inBlock) { if (ch === '}') inBlock = false; continue; }
+      if (ch === '{') { inBlock = true; continue; }
+      if (ch === '/' && ln[j+1] === '/') break;
+      s += ch;
+    }
+    const re = /(\*?)(?:karol\.)?([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*(?:\(\s*([^)]*?)\s*\))?|(\d+)|(;)|(\S)/gi;
+    let m;
+    while ((m = re.exec(s))) {
+      if (m[5]) continue;
+      if (m[6]) throw new KFehler('Unbekanntes Zeichen „' + m[6] + '“.', i + 1);
+      if (m[4]) { toks.push({ roh:m[4], name:m[4], zahl:+m[4], zeile:i + 1 }); continue; }
+      toks.push({ roh:m[0].trim(), stern:m[1] === '*', name:norm(m[2]), arg:m[3] === undefined ? null : m[3], zeile:i + 1 });
+    }
+  });
+  return toks;
+}
+
+const BLOCKWORTE = ['wiederhole','wenn','anweisung','bedingung','programm'];
+
+function parsen(src) {
+  const toks = tokenisieren(src);
+  let p = 0;
+  const anw = {}, bed = {};
+  const peek = () => toks[p], next = () => toks[p++];
+  const letzteZeile = () => (toks[p-1] || toks[toks.length-1] || { zeile:1 }).zeile;
+  const istEnde = (t, w) => t && t.zahl === undefined && ((t.stern && t.name === w) || (!t.stern && t.name === 'ende' + w));
+  function block(worte) {
+    const liste = [];
+    for (;;) {
+      const t = peek();
+      if (!t) return { liste, ende:null };
+      for (const w of worte) {
+        if (w === 'sonst' ? (t.name === 'sonst' && !t.stern) : istEnde(t, w)) return { liste, ende:w };
+      }
+      liste.push(anweisung());
+    }
+  }
+  function brauche(worte, start) {
+    const b = block(worte);
+    if (!b.ende) throw new KFehler('Zu „' + start.roh + '“ fehlt das Ende *' + worte[0] + '.', start.zeile);
+    next(); return b.liste;
+  }
+  function bedingung() {
+    let t = next();
+    if (!t) throw new KFehler('Hier fehlt eine Bedingung.', letzteZeile());
+    let neg = false;
+    if (t.name === 'nicht' && t.arg === null) { neg = true; t = next(); if (!t) throw new KFehler('Nach „nicht“ fehlt die Bedingung.', letzteZeile()); }
+    if (t.zahl !== undefined) throw new KFehler('Hier wird eine Bedingung erwartet, keine Zahl.', t.zeile);
+    return { neg, name:t.name, arg:t.arg, zeile:t.zeile, roh:t.roh };
+  }
+  function anweisung() {
+    const t = next();
+    if (t.zahl !== undefined) throw new KFehler('Unerwartete Zahl „' + t.roh + '“.', t.zeile);
+    if (t.stern || (t.name.startsWith('ende') && BLOCKWORTE.includes(t.name.slice(4))))
+      throw new KFehler('„' + t.roh + '“ ohne passenden Anfang.', t.zeile);
+    switch (t.name) {
+      case 'wiederhole': {
+        const u = peek();
+        if (u && u.zahl !== undefined) {
+          next(); const m = next();
+          if (!m || m.name !== 'mal') throw new KFehler('Nach „wiederhole ' + u.roh + '“ fehlt „mal“.', t.zeile);
+          return { typ:'zaehl', n:u.zahl, body:brauche(['wiederhole'], t), zeile:t.zeile };
+        }
+        if (u && (u.name === 'solange' || u.name === 'bis') && u.arg === null) {
+          next(); const c = bedingung();
+          return { typ:'vor', bis:u.name === 'bis', c, body:brauche(['wiederhole'], t), zeile:t.zeile };
+        }
+        if (u && u.name === 'immer') { next(); return { typ:'immer', body:brauche(['wiederhole'], t), zeile:t.zeile }; }
+        const body = brauche(['wiederhole'], t);
+        const v = peek();
+        if (v && (v.name === 'solange' || v.name === 'bis') && v.arg === null) {
+          next(); const c = bedingung();
+          return { typ:'nach', bis:v.name === 'bis', c, body, zeile:t.zeile };
+        }
+        throw new KFehler('„wiederhole“ braucht „n mal“, „solange …“, „bis …“ oder „immer“.', t.zeile);
+      }
+      case 'wenn': {
+        const c = bedingung();
+        const d = next();
+        if (!d || d.name !== 'dann') throw new KFehler('Nach der Bedingung fehlt „dann“.', c.zeile);
+        const b = block(['wenn','sonst']);
+        if (!b.ende) throw new KFehler('Zu „wenn“ fehlt das Ende *wenn.', t.zeile);
+        next();
+        let sonst = [];
+        if (b.ende === 'sonst') sonst = brauche(['wenn'], t);
+        return { typ:'wenn', c, dann:b.liste, sonst, zeile:t.zeile };
+      }
+      case 'anweisung': case 'bedingung': {
+        const n = next();
+        if (!n || n.zahl !== undefined) throw new KFehler('Nach „' + t.roh + '“ fehlt ein Name.', t.zeile);
+        if (BEFEHLE[n.name] || BEDINGUNGEN[n.name] || befehlKurz(n.name)) throw new KFehler('„' + n.roh + '“ ist schon ein eingebauter Befehl.', n.zeile);
+        const body = brauche([t.name], t);
+        (t.name === 'anweisung' ? anw : bed)[n.name] = { body, zeile:n.zeile, roh:n.roh };
+        return { typ:'leer', zeile:t.zeile };
+      }
+      case 'programm': return { typ:'block', body:brauche(['programm'], t), zeile:t.zeile };
+      case 'wahr': case 'falsch': return { typ:'ret', v:t.name === 'wahr', zeile:t.zeile };
+      case 'solange': case 'mal': case 'dann': case 'bis': case 'sonst': case 'immer': case 'nicht':
+        throw new KFehler('„' + t.roh + '“ steht hier an der falschen Stelle.', t.zeile);
+      default:
+        return { typ:'cmd', name:t.name, arg:t.arg, roh:t.roh, zeile:t.zeile };
+    }
+  }
+  const prog = block([]).liste;
+  // Prüfen, ob alle Befehle und Bedingungen bekannt sind
+  const pruefe = liste => liste.forEach(st => {
+    if (st.typ === 'cmd' && !BEFEHLE[st.name] && !befehlKurz(st.name) && !anw[st.name]) {
+      if (bed[st.name] || BEDINGUNGEN[st.name]) throw new KFehler('„' + st.roh + '“ ist eine Bedingung, kein Befehl.', st.zeile);
+      throw new KFehler('Unbekannter Befehl „' + st.roh + '“.', st.zeile);
+    }
+    if (st.c) pruefeBed(st.c);
+    ['body','dann','sonst'].forEach(f => st[f] && pruefe(st[f]));
+  });
+  const pruefeBed = c => {
+    let n = c.name;
+    if (BEDINGUNGEN[n] || bed[n]) return;
+    if (n.startsWith('nicht') && (BEDINGUNGEN[n.slice(5)] || bed[n.slice(5)])) return;
+    throw new KFehler('Unbekannte Bedingung „' + c.roh + '“.', c.zeile);
+  };
+  pruefe(prog);
+  Object.values(anw).forEach(a => pruefe(a.body));
+  Object.values(bed).forEach(a => pruefe(a.body));
+  return { prog, anw, bed };
+}
+
+// ===================================================================
+//  INTERPRETER (Generatoren: jede Aktion = ein yield)
+// ===================================================================
+function zahlArg(arg, def, zeile, prefix) {
+  if (arg === null || arg === '') return def;
+  let s = arg.trim();
+  if (prefix && new RegExp('^' + prefix + '\\d+$', 'i').test(s)) s = s.slice(1);
+  if (!/^\d+$/.test(s)) throw new KFehler('„' + arg + '“ ist keine gültige Zahl.', zeile);
+  return +s;
+}
+function* tue(fn, zeile) { try { fn(); } catch (e) { if (e instanceof KFehler && !e.zeile) e.zeile = zeile; throw e; } yield { zeile }; }
+function* mehrfach(n, fn, zeile) { for (let i = 0; i < n; i++) yield* tue(fn, zeile); }
+
+const BEFEHLE = {
+  schritt:       (a, z) => mehrfach(zahlArg(a, 1, z), aSchritt, z),
+  linksdrehen:   (a, z) => tue(() => aDrehen(-1), z),
+  rechtsdrehen:  (a, z) => tue(() => aDrehen(1), z),
+  hinlegen:      (a, z) => mehrfach(1, () => aLegen('s', zahlArg(a, W.steinart, z, 'h')), z),
+  aufheben:      (a, z) => mehrfach(zahlArg(a, 1, z), aAufheben, z),
+  objekt:        (a, z) => tue(() => aLegen('o', zahlArg(a, 1, z, 'o')), z),
+  steinart:      (a, z) => tue(() => { const n = zahlArg(a, 1, z, 'h'); if (!STEINE[n]) throw new KFehler('Steinart H' + n + ' gibt es nicht.'); W.steinart = n; }, z),
+  markesetzen:   (a, z) => tue(() => aMarke(true), z),
+  markeloeschen: (a, z) => tue(() => aMarke(false), z),
+  ebene:         (a, z) => tue(() => aEbene(zahlArg(a, 1, z, 'e')), z),
+  ebeneoben:     (a, z) => tue(() => { W.ebene = { modus:'oben', z:0 }; }, z),
+  ebenekarol:    (a, z) => tue(() => { W.ebene = { modus:'karol', z:0 }; }, z),
+  ebenehoch:     (a, z) => tue(() => aEbeneRel(1), z),
+  ebenerunter:   (a, z) => tue(() => aEbeneRel(-1), z),
+  ton:           (a, z) => tue(ton, z),
+  warten:        function* (a, z) { yield { zeile:z, warte:zahlArg(a, 500, z) }; },
+  beenden:       function* (a, z) { throw { beenden:true }; },
+};
+// Synonyme
+BEFEHLE.objektsetzen = BEFEHLE.objekt;
+BEFEHLE.s = BEFEHLE.schritt; BEFEHLE.l = BEFEHLE.linksdrehen; BEFEHLE.r = BEFEHLE.rechtsdrehen;
+BEFEHLE.h = BEFEHLE.hinlegen; BEFEHLE.a = BEFEHLE.aufheben; BEFEHLE.o = BEFEHLE.objekt;
+BEFEHLE.m = BEFEHLE.markesetzen; BEFEHLE.e = BEFEHLE.ebene;
+BEFEHLE.eo = BEFEHLE.ebeneoben; BEFEHLE.ek = BEFEHLE.ebenekarol;
+BEFEHLE.marke = BEFEHLE.markesetzen;
+
+// Kurzformen mit Nummer: H2, O3, E4, S5, A2
+function befehlKurz(name) {
+  const m = /^([hoesa])(\d+)$/.exec(name);
+  if (!m) return null;
+  const n = m[2], b = { h:'hinlegen', o:'objekt', e:'ebene', s:'schritt', a:'aufheben' }[m[1]];
+  return (a, z) => { if (a !== null && a !== '') throw new KFehler('„' + name + '“ hat schon eine Zahl – Klammer weglassen.', z); return BEFEHLE[b](n, z); };
+}
+
+function* ausfuehren(ast) {
+  const ctx = { tiefe:0, ret:false };
+  function* liste(l) { for (const st of l) yield* eins(st); }
+  function* bed(c) {
+    let name = c.name, neg = c.neg;
+    let f = BEDINGUNGEN[name], eigen = ast.bed[name];
+    if (!f && !eigen && name.startsWith('nicht')) { name = name.slice(5); neg = !neg; f = BEDINGUNGEN[name]; eigen = ast.bed[name]; }
+    let erg;
+    if (f) {
+      try { erg = f(c.arg === null || c.arg === '' ? null : zahlArg(c.arg, null, c.zeile, '[ho]')); }
+      catch (e) { if (e instanceof KFehler && !e.zeile) e.zeile = c.zeile; throw e; }
+      yield { zeile:c.zeile, leer:true };
+    } else {
+      if (++ctx.tiefe > 400) throw new KFehler('Zu viele verschachtelte Aufrufe (Rekursion?).', c.zeile);
+      const alt = ctx.ret; ctx.ret = false;
+      yield* liste(eigen.body);
+      erg = ctx.ret; ctx.ret = alt; ctx.tiefe--;
+    }
+    return neg ? !erg : erg;
+  }
+  function* eins(st) {
+    switch (st.typ) {
+      case 'leer': return;
+      case 'block': yield* liste(st.body); return;
+      case 'ret': ctx.ret = st.v; return;
+      case 'zaehl': for (let i = 0; i < st.n; i++) { yield* liste(st.body); yield { zeile:st.zeile, leer:true }; } return;
+      case 'immer': for (;;) { yield* liste(st.body); yield { zeile:st.zeile, leer:true }; }
+      case 'vor':  for (;;) { const b = yield* bed(st.c); if (b === st.bis) return; yield* liste(st.body); } // solange: weiter bei wahr; bis: weiter bei falsch
+      case 'nach': for (;;) { yield* liste(st.body); const b = yield* bed(st.c); if (b === st.bis) return; }
+      case 'wenn': { const b = yield* bed(st.c); yield* liste(b ? st.dann : st.sonst); return; }
+      case 'cmd': {
+        const f = BEFEHLE[st.name] || befehlKurz(st.name);
+        if (f) { yield* f(st.arg, st.zeile); return; }
+        const a = ast.anw[st.name];
+        if (++ctx.tiefe > 400) throw new KFehler('Zu viele verschachtelte Aufrufe (Rekursion?).', st.zeile);
+        yield { zeile:st.zeile, leer:true };
+        yield* liste(a.body);
+        ctx.tiefe--;
+        return;
+      }
+    }
+  }
+  try { yield* liste(ast.prog); }
+  catch (e) { if (e && e.beenden) return; throw e; }
+}
+
+let audio = null;
+function ton() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 660; g.gain.value = .12;
+    o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + .15);
+  } catch (e) { /* kein Ton möglich */ }
+}
+
+// ===================================================================
+//  DARSTELLUNG (isometrisch)
+// ===================================================================
+const cv = $('welt');
+let cx = cv.getContext('2d');
+const V = { rot:0, zoom:1, panX:0, panY:0, schnitt:99, ziel:true, koord:false };
+let G = null;
+
+function rotP(x, y) {   // Punkt in Weltkoordinaten -> gedrehte Koordinaten
+  switch (V.rot) {
+    case 0: return [x, y];
+    case 1: return [W.L - y, x];
+    case 2: return [W.B - x, W.L - y];
+    default: return [y, W.B - x];
+  }
+}
+function rotZelle(x, y) { const [a, b] = rotP(x + .5, y + .5); return [Math.floor(a), Math.floor(b)]; }
+function P(x, y, z) { return [G.ox + (x - y) * G.tw / 2, G.oy + (x + y) * G.th / 2 - z * G.bh]; }
+
+function geometrie() {
+  const w = cv.width, h = cv.height;
+  const RB = V.rot % 2 ? W.L : W.B, RL = V.rot % 2 ? W.B : W.L;
+  const hs = Math.min(W.H, 8);
+  let tw = Math.min(w / ((RB + RL) / 2 + 1), h / ((RB + RL) / 4 + hs * .55 + 1.2));
+  tw *= V.zoom;
+  const th = tw / 2, bh = tw * .55;
+  const ox = w / 2 - (RB - RL) * tw / 4 + V.panX;
+  const oy = h / 2 - ((RB + RL) * th / 2 - hs * bh) / 2 + V.panY;
+  G = { tw, th, bh, ox, oy, RB, RL };
+}
+
+function hell(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (f > 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+  else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
+  return 'rgb(' + (r|0) + ',' + (g|0) + ',' + (b|0) + ')';
+}
+function poly(pts, fill, stroke, lw) {
+  cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]);
+  cx.closePath();
+  if (fill) { cx.fillStyle = fill; cx.fill(); }
+  if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw || 1; cx.stroke(); }
+}
+// Quader in gedrehten Koordinaten; gibt Flächenfunktionen für Muster zurück
+function quader(x0, y0, z0, x1, y1, z1, cOben, cLinks, cRechts, rand) {
+  const s = rand === undefined ? 'rgba(20,25,50,.28)' : rand;
+  poly([P(x0,y1,z0), P(x1,y1,z0), P(x1,y1,z1), P(x0,y1,z1)], cLinks, s);
+  poly([P(x1,y0,z0), P(x1,y1,z0), P(x1,y1,z1), P(x1,y0,z1)], cRechts, s);
+  poly([P(x0,y0,z1), P(x1,y0,z1), P(x1,y1,z1), P(x0,y1,z1)], cOben, s);
+  return {
+    l: (u, v) => P(x0 + u * (x1 - x0), y1, z0 + v * (z1 - z0)),
+    r: (u, v) => P(x1, y0 + u * (y1 - y0), z0 + v * (z1 - z0)),
+    o: (u, v) => P(x0 + u * (x1 - x0), y0 + v * (y1 - y0), z1),
+  };
+}
+function strich(f, u1, v1, u2, v2, farbe, lw) {
+  const a = f(u1, v1), b = f(u2, v2);
+  cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]);
+  cx.strokeStyle = farbe; cx.lineWidth = lw || 1; cx.stroke();
+}
+function punkt(f, u, v, r, farbe) { const a = f(u, v); cx.beginPath(); cx.arc(a[0], a[1], r, 0, 7); cx.fillStyle = farbe; cx.fill(); }
+
+function zeichneStein(rx, ry, z, t) {
+  const s = STEINE[t], lw = Math.max(1, G.tw / 40);
+  if (s.alpha) cx.globalAlpha = s.alpha;
+  const oben = s.oben || hell(s.farbe, .25);
+  const F = quader(rx, ry, z, rx + 1, ry + 1, z + 1, oben, s.farbe, hell(s.farbe, -.22));
+  cx.globalAlpha = 1;
+  const fugen = 'rgba(70,25,15,.5)';
+  switch (s.muster) {
+    case 'ziegel':
+      for (const f of [F.l, F.r]) {
+        strich(f, 0, 1/3, 1, 1/3, fugen, lw); strich(f, 0, 2/3, 1, 2/3, fugen, lw);
+        strich(f, .5, 0, .5, 1/3, fugen, lw); strich(f, .25, 1/3, .25, 2/3, fugen, lw);
+        strich(f, .75, 1/3, .75, 2/3, fugen, lw); strich(f, .5, 2/3, .5, 1, fugen, lw);
+      }
+      break;
+    case 'granit':
+      for (const f of [F.l, F.r, F.o]) { punkt(f, .3, .3, lw, 'rgba(40,40,50,.45)'); punkt(f, .7, .55, lw, 'rgba(40,40,50,.45)'); punkt(f, .45, .8, lw, 'rgba(255,255,255,.5)'); }
+      break;
+    case 'holz':
+      for (const f of [F.l, F.r]) for (const v of [.25, .5, .75]) strich(f, 0, v, 1, v, 'rgba(80,45,15,.45)', lw);
+      for (const u of [.33, .66]) strich(F.o, u, 0, u, 1, 'rgba(80,45,15,.35)', lw);
+      break;
+    case 'gras':
+      for (const f of [F.l, F.r]) poly([f(0, .78), f(1, .78), f(1, 1), f(0, 1)], '#5fae3e', 'rgba(20,60,20,.3)');
+      punkt(F.o, .3, .4, lw * 1.2, '#7fcf55'); punkt(F.o, .7, .6, lw * 1.2, '#7fcf55');
+      break;
+    case 'sand':
+      for (const f of [F.l, F.r, F.o]) { punkt(f, .25, .4, lw * .8, 'rgba(150,120,60,.5)'); punkt(f, .65, .7, lw * .8, 'rgba(150,120,60,.5)'); punkt(f, .8, .25, lw * .8, 'rgba(150,120,60,.5)'); }
+      break;
+    case 'glas':
+      strich(F.l, .2, .3, .5, .8, 'rgba(255,255,255,.9)', lw * 1.5); strich(F.r, .2, .3, .5, .8, 'rgba(255,255,255,.9)', lw * 1.5);
+      break;
+    case 'wasser':
+      strich(F.o, .15, .4, .45, .3, 'rgba(255,255,255,.7)', lw); strich(F.o, .5, .7, .85, .6, 'rgba(255,255,255,.7)', lw);
+      break;
+    case 'gold':
+      strich(F.l, .15, .75, .45, .75, 'rgba(255,255,255,.8)', lw * 1.5); strich(F.r, .2, .2, .2, .6, 'rgba(255,255,255,.6)', lw * 1.2);
+      break;
+  }
+}
+
+function zeichneObjekt(rx, ry, z, t, welt) {
+  const mx = rx + .5, my = ry + .5, lw = Math.max(1, G.tw / 40);
+  const braun = '#8a5a2b';
+  switch (t) {
+    case 1: { // Baum
+      quader(mx - .08, my - .08, z, mx + .08, my + .08, z + .45, hell(braun, .2), braun, hell(braun, -.25));
+      const c = P(mx, my, z + .78), r = G.tw * .3;
+      cx.beginPath(); cx.arc(c[0], c[1], r, 0, 7); cx.fillStyle = '#2f8a3a'; cx.fill(); cx.strokeStyle = 'rgba(10,50,15,.5)'; cx.lineWidth = lw; cx.stroke();
+      cx.beginPath(); cx.arc(c[0] - r * .3, c[1] - r * .3, r * .45, 0, 7); cx.fillStyle = 'rgba(140,220,120,.55)'; cx.fill();
+      break;
+    }
+    case 2: { // Laterne
+      quader(mx - .04, my - .04, z, mx + .04, my + .04, z + .72, '#555', '#3a3a3a', '#2a2a2a');
+      const c = P(mx, my, z + .84), g = cx.createRadialGradient(c[0], c[1], 0, c[0], c[1], G.tw * .35);
+      g.addColorStop(0, 'rgba(255,230,120,.75)'); g.addColorStop(1, 'rgba(255,230,120,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(c[0], c[1], G.tw * .35, 0, 7); cx.fill();
+      quader(mx - .12, my - .12, z + .72, mx + .12, my + .12, z + .95, '#fff3a6', '#ffd94a', '#e8b820');
+      break;
+    }
+    case 3: { // Tür – Ausrichtung nach Nachbarsteinen
+      const [wx, wy] = welt; let entlangX;
+      const fest = (x, y) => imFeld(x, y) && !!vox(x, y, z);
+      if (fest(wx - 1, wy) || fest(wx + 1, wy)) entlangX = true; else if (fest(wx, wy - 1) || fest(wx, wy + 1)) entlangX = false; else entlangX = true;
+      const [ax, ay] = rotP(wx + 1, wy), [bx, by] = rotP(wx, wy);   // Richtung von Welt-x im gedrehten System
+      const rotX = Math.abs(ax - bx) > .5;                             // Welt-x läuft entlang gedrehtem x?
+      const brX = entlangX === rotX;
+      const F = brX ? quader(rx + .1, my - .07, z, rx + .9, my + .07, z + .96, '#a8743d', '#7a4c22', '#5e3a19')
+                    : quader(mx - .07, ry + .1, z, mx + .07, ry + .9, z + .96, '#a8743d', '#7a4c22', '#5e3a19');
+      const f = brX ? F.l : F.r;
+      strich(f, .5, .05, .5, .92, 'rgba(40,20,5,.4)', lw);
+      punkt(f, .72, .48, lw * 1.6, '#f2c94c');
+      break;
+    }
+    case 4: { // Truhe
+      const F = quader(rx + .15, ry + .22, z, rx + .85, ry + .78, z + .52, '#b98448', '#8a5a2b', '#6d4520');
+      strich(F.l, 0, .62, 1, .62, '#e2ae1c', lw * 2); strich(F.r, 0, .62, 1, .62, '#e2ae1c', lw * 2);
+      punkt(F.l, .5, .55, lw * 2, '#e2ae1c');
+      break;
+    }
+    case 5: { // Fahne
+      quader(mx - .03, my - .03, z, mx + .03, my + .03, z + 1, '#ddd', '#aaa', '#888');
+      poly([P(mx, my, z + .98), P(mx + .45, my - .05, z + .84), P(mx, my, z + .68)], '#d93a3a', 'rgba(80,0,0,.4)');
+      break;
+    }
+    case 6: { // Blume
+      const a = P(mx, my, z), b = P(mx, my, z + .48);
+      cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.strokeStyle = '#2f8a3a'; cx.lineWidth = lw * 2; cx.stroke();
+      const r = G.tw * .065;
+      for (let i = 0; i < 5; i++) { const w = i * 2 * Math.PI / 5; cx.beginPath(); cx.arc(b[0] + Math.cos(w) * r * 1.3, b[1] + Math.sin(w) * r * 1.3, r, 0, 7); cx.fillStyle = '#e8579b'; cx.fill(); }
+      cx.beginPath(); cx.arc(b[0], b[1], r * .8, 0, 7); cx.fillStyle = '#ffd23f'; cx.fill();
+      break;
+    }
+    case 7: { // Kristall
+      const o = P(mx, my, z + .95), u = P(mx, my, z + .05), l = P(mx, my + .22, z + .5), r = P(mx + .22, my, z + .5), m = P(mx - .22, my, z + .5), h = P(mx, my - .22, z + .5);
+      poly([o, m, l], '#7fe0f0'); poly([o, l, r], '#4cc3dd'); poly([u, m, l], '#2aa3c0'); poly([u, l, r], '#1d86a3');
+      poly([o, m, l, r], null, 'rgba(10,60,80,.5)', lw); poly([u, m, l, r], null, 'rgba(10,60,80,.5)', lw);
+      void h;
+      break;
+    }
+    case 8: { // Fass
+      const F = quader(rx + .2, ry + .2, z, rx + .8, ry + .8, z + .72, '#a8743d', '#8a5a2b', '#6d4520');
+      for (const v of [.18, .82]) { strich(F.l, 0, v, 1, v, '#3b3b3b', lw * 2); strich(F.r, 0, v, 1, v, '#3b3b3b', lw * 2); }
+      break;
+    }
+  }
+}
+
+function zeichneKarol(rx, ry, z) {
+  const k = W.karol;
+  const [ax, ay] = rotP(k.x + .5, k.y + .5), [bx, by] = rotP(k.x + .5 + DX[k.r], k.y + .5 + DY[k.r]);
+  const dx = bx - ax, dy = by - ay, lw = Math.max(1, G.tw / 40);
+  // Schatten
+  poly([P(rx + .2, ry + .2, z + .01), P(rx + .8, ry + .2, z + .01), P(rx + .8, ry + .8, z + .01), P(rx + .2, ry + .8, z + .01)], 'rgba(0,0,0,.15)');
+  const K = quader(rx + .28, ry + .28, z, rx + .72, ry + .72, z + .55, '#5a8ff0', '#2d6cdf', '#1f53b4');
+  const Kopf = quader(rx + .31, ry + .31, z + .57, rx + .69, ry + .69, z + .9, '#d9e8ff', '#a9c8fb', '#86acec');
+  const a1 = P(rx + .5, ry + .5, z + .9), a2 = P(rx + .5, ry + .5, z + 1.08);
+  cx.beginPath(); cx.moveTo(a1[0], a1[1]); cx.lineTo(a2[0], a2[1]); cx.strokeStyle = '#333'; cx.lineWidth = lw; cx.stroke();
+  cx.beginPath(); cx.arc(a2[0], a2[1], lw * 2, 0, 7); cx.fillStyle = '#e53935'; cx.fill();
+  if (dx > .5) { punkt(Kopf.r, .3, .62, lw * 1.8, '#111'); punkt(Kopf.r, .7, .62, lw * 1.8, '#111'); }
+  if (dy > .5) { punkt(Kopf.l, .3, .62, lw * 1.8, '#111'); punkt(Kopf.l, .7, .62, lw * 1.8, '#111'); }
+  // Blickpfeil auf dem Kopf
+  const mx = rx + .5, my = ry + .5, zz = z + .9, px = -dy, py = dx;
+  poly([P(mx + dx * .2, my + dy * .2, zz), P(mx - dx * .08 + px * .13, my - dy * .08 + py * .13, zz), P(mx - dx * .08 - px * .13, my - dy * .08 - py * .13, zz)], '#ffb300', 'rgba(90,50,0,.6)', lw);
+  void K;
+}
+
+function zeichneMarke(rx, ry, z) {
+  poly([P(rx + .15, ry + .15, z + .02), P(rx + .85, ry + .15, z + .02), P(rx + .85, ry + .85, z + .02), P(rx + .15, ry + .85, z + .02)], 'rgba(255,205,0,.9)', 'rgba(120,90,0,.6)', 1.5);
+}
+
+function zeichneZiel() {
+  if (!V.ziel || laeuft()) return;
+  const [fx, fy] = vorne();
+  if (!imFeld(fx, fy)) return;
+  let z = W.ebene.modus === 'oben' ? oberste(fx, fy) + 1 : arbeitsZ();
+  if (z >= W.H) return;
+  const [rx, ry] = rotZelle(fx, fy);
+  cx.save(); cx.setLineDash([G.tw / 14, G.tw / 18]);
+  const c = '#ff7a00', lw = Math.max(1.5, G.tw / 28);
+  const ecken = [[rx, ry], [rx + 1, ry], [rx + 1, ry + 1], [rx, ry + 1]];
+  poly(ecken.map(([a, b]) => P(a, b, z)), 'rgba(255,122,0,.12)', c, lw);
+  poly(ecken.map(([a, b]) => P(a, b, z + 1)), null, c, lw);
+  for (const [a, b] of ecken) { const p = P(a, b, z), q = P(a, b, z + 1); cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); cx.strokeStyle = c; cx.lineWidth = lw; cx.stroke(); }
+  cx.restore();
+}
+
+function zeichne() {
+  const dpr = window.devicePixelRatio || 1, b = $('buehne');
+  const w = Math.round(b.clientWidth * dpr), h = Math.round(b.clientHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  geometrie();
+  cx.clearRect(0, 0, w, h);
+  const { RB, RL } = G;
+  // Bodenplatte
+  const d = .35;
+  poly([P(0, RL, 0), P(RB, RL, 0), P(RB, RL, -d), P(0, RL, -d)], '#9aa3b8');
+  poly([P(RB, 0, 0), P(RB, RL, 0), P(RB, RL, -d), P(RB, 0, -d)], '#7d869c');
+  poly([P(0, 0, 0), P(RB, 0, 0), P(RB, RL, 0), P(0, RL, 0)], '#f4f6fb');
+  cx.strokeStyle = 'rgba(80,90,120,.25)'; cx.lineWidth = 1;
+  for (let i = 0; i <= RB; i++) { const a = P(i, 0, 0), c = P(i, RL, 0); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(c[0], c[1]); cx.stroke(); }
+  for (let j = 0; j <= RL; j++) { const a = P(0, j, 0), c = P(RB, j, 0); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(c[0], c[1]); cx.stroke(); }
+  // Himmelsrichtung „N“ an der Nordkante
+  {
+    const [nx, ny] = rotP(W.B / 2, -.6); const p = P(nx, ny, 0);
+    cx.fillStyle = '#c0392b'; cx.font = 'bold ' + Math.max(11, G.tw * .32) + 'px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('N', p[0], p[1]);
+  }
+  if (V.koord) {
+    cx.fillStyle = '#4b5563'; cx.font = Math.max(10, G.tw * .24) + 'px sans-serif';
+    for (let x = 0; x < W.B; x++) { const [a, c] = rotP(x + .5, -.35); const p = P(a, c, 0); cx.fillText(x + 1, p[0], p[1]); }
+    for (let y = 0; y < W.L; y++) { const [a, c] = rotP(-.35, y + .5); const p = P(a, c, 0); cx.fillText(y + 1, p[0], p[1]); }
+  }
+  // Alle Dinge sammeln und von hinten nach vorne zeichnen
+  const dinge = [];
+  for (const [k, v] of W.vox) {
+    const [x, y, z] = k.split(',').map(Number);
+    if (z >= V.schnitt) continue;
+    const [rx, ry] = rotZelle(x, y);
+    dinge.push({ rx, ry, z, o:1, f:() => v.k === 's' ? zeichneStein(rx, ry, z, v.t) : zeichneObjekt(rx, ry, z, v.t, [x, y]) });
+  }
+  for (const [k, z] of W.marken) {
+    if (z >= V.schnitt) continue;
+    const [x, y] = k.split(',').map(Number), [rx, ry] = rotZelle(x, y);
+    dinge.push({ rx, ry, z, o:0, f:() => zeichneMarke(rx, ry, z) });
+  }
+  { const k = W.karol, [rx, ry] = rotZelle(k.x, k.y); dinge.push({ rx, ry, z:k.z, o:2, f:() => zeichneKarol(rx, ry, k.z) }); }
+  dinge.sort((a, b) => (a.rx + a.ry) - (b.rx + b.ry) || a.z - b.z || a.o - b.o);
+  for (const d of dinge) d.f();
+  // Karol durchscheinend obendrauf, damit er hinter Mauern sichtbar bleibt
+  { const k = W.karol, [rx, ry] = rotZelle(k.x, k.y); cx.globalAlpha = .35; zeichneKarol(rx, ry, k.z); cx.globalAlpha = 1; }
+  zeichneZiel();
+  status();
+}
+
+function status() {
+  const k = W.karol;
+  $('status').innerHTML = 'Karol: Spalte <b>' + (k.x + 1) + '</b>, Zeile <b>' + (k.y + 1) + '</b>, Ebene <b>' + (k.z + 1) +
+    '</b>, Blick nach <b>' + RICHTUNG[k.r] + '</b> · Arbeitsebene: <b>' + ebeneName() + '</b> · Steinart: <b>H' + W.steinart + ' ' + STEINE[W.steinart].name + '</b>';
+}
+
+// ===================================================================
+//  AUSFÜHRUNG
+// ===================================================================
+let lauf = null;       // { gen, timer, pause }
+let vorStart = null;   // Weltkopie vor dem Start
+const VERZ = [0, 1000, 700, 480, 320, 210, 130, 70, 30, 8, 0];
+const laeuft = () => !!(lauf && !lauf.pause);
+
+function meldung(text, art) { const m = $('meldung'); m.textContent = text; m.className = 'meldung' + (art ? ' ' + art : ''); }
+function markiere(zeile, fehler) {
+  const zm = $('zeilenmarke'), ta = $('code');
+  if (!zeile) { zm.style.display = 'none'; return; }
+  zm.style.display = 'block';
+  zm.className = 'zeilenmarke' + (fehler ? ' fehler' : '');
+  zm.dataset.zeile = zeile;
+  zm.style.top = (10 + (zeile - 1) * 22 - ta.scrollTop) + 'px';
+}
+function knoepfe() {
+  const l = !!lauf;
+  $('start').textContent = laeuft() ? '⏸ Pause' : (l ? '▶ Weiter' : '▶ Start');
+  $('stopp').disabled = !l;
+  $('code').readOnly = l;
+}
+
+function vorbereiten() {
+  let ast;
+  try { ast = parsen($('code').value); }
+  catch (e) { if (e instanceof KFehler) { meldung('Zeile ' + e.zeile + ': ' + e.message, 'fehler'); markiere(e.zeile, true); return false; } throw e; }
+  vorStart = kopie(W);
+  lauf = { gen:ausfuehren(ast), timer:null, pause:true };
+  meldung('Programm läuft …');
+  return true;
+}
+function beende(text, art, zeile) {
+  if (lauf && lauf.timer) clearTimeout(lauf.timer);
+  lauf = null; knoepfe();
+  meldung(text, art);
+  markiere(zeile || null, art === 'fehler');
+  zeichne(); merken();
+}
+// führt Schritte aus; gibt false zurück, wenn das Programm zu Ende ist
+function schritte(anzahl) {
+  let leer = 0;
+  while (anzahl > 0) {
+    let r;
+    try { r = lauf.gen.next(); }
+    catch (e) {
+      if (e instanceof KFehler) { beende('Zeile ' + (e.zeile || '?') + ': ' + e.message, 'fehler', e.zeile); return false; }
+      beende('Interner Fehler: ' + e, 'fehler'); console.error(e); return false;
+    }
+    if (r.done) { beende('Fertig ✔', 'ok'); return false; }
+    const v = r.value;
+    if (v.leer) { if (++leer > 50000) { markiere(v.zeile); return true; } continue; }
+    markiere(v.zeile);
+    if (v.warte) { lauf.warte = v.warte; return true; }
+    anzahl--;
+  }
+  return true;
+}
+function takt() {
+  if (!lauf || lauf.pause) return;
+  const t = +$('tempo').value, d = VERZ[t];
+  lauf.warte = 0;
+  const weiter = schritte(d === 0 ? 400 : 1);
+  zeichne();
+  if (!weiter || !lauf) return;
+  lauf.timer = setTimeout(takt, Math.max(lauf.warte || 0, d === 0 ? 16 : d));
+}
+$('start').onclick = () => {
+  if (!lauf && !vorbereiten()) return;
+  if (lauf.pause) { lauf.pause = false; knoepfe(); takt(); }
+  else { lauf.pause = true; clearTimeout(lauf.timer); knoepfe(); meldung('Angehalten – ▶ Weiter oder ⏯ Schritt.'); zeichne(); }
+};
+$('einzel').onclick = () => {
+  if (!lauf && !vorbereiten()) return;
+  if (!lauf.pause) { lauf.pause = true; clearTimeout(lauf.timer); }
+  knoepfe();
+  if (schritte(1) && lauf) meldung('Einzelschritt – Zeile ' + ($('zeilenmarke').dataset.zeile || '?'));
+  zeichne();
+};
+$('stopp').onclick = () => beende('Gestoppt.', '');
+$('weltZurueck').onclick = () => {
+  if (lauf) beende('Gestoppt.', '');
+  if (vorStart) { W = kopie(vorStart); zeichne(); merken(); meldung('Welt wie vor dem letzten Start.'); }
+  else meldung('Es gibt noch keinen gespeicherten Startzustand.');
+};
+
+// ===================================================================
+//  DIREKTSTEUERUNG
+// ===================================================================
+let auswahl = { k:'s', t:1 };
+function direkt(fn, text) {
+  if (lauf) return;
+  try { fn(); if (typeof text === 'function') text = text(); if ($('mitschreiben').checked && text) schreibe(text); markiere(null); meldung('Direkt: ' + text); }
+  catch (e) { if (e instanceof KFehler) meldung(e.message, 'fehler'); else throw e; }
+  zeichne(); merken();
+}
+function schreibe(text) {
+  const ta = $('code');
+  ta.value = ta.value.replace(/\s*$/, '') + (ta.value.trim() ? '\n' : '') + text + '\n';
+  zeilen(); ta.scrollTop = ta.scrollHeight;
+}
+const dLegen = () => direkt(() => aLegen(auswahl.k, auswahl.t), (auswahl.k === 's' ? 'H' : 'O') + auswahl.t);
+$('dS').onclick = () => direkt(aSchritt, 'Schritt');
+$('dL').onclick = () => direkt(() => aDrehen(-1), 'LinksDrehen');
+$('dR').onclick = () => direkt(() => aDrehen(1), 'RechtsDrehen');
+$('dH').onclick = dLegen;
+$('dA').onclick = () => direkt(aAufheben, 'Aufheben');
+$('dM').onclick = () => direkt(() => aMarke(), W.marken.has(W.karol.x + ',' + W.karol.y) ? 'MarkeLöschen' : 'MarkeSetzen');
+const ebeneText = () => 'Ebene(' + (W.ebene.z + 1) + ')';
+$('eHoch').onclick = () => direkt(() => aEbeneRel(1), ebeneText);
+$('eRunter').onclick = () => direkt(() => aEbeneRel(-1), ebeneText);
+$('eOben').onclick = () => direkt(() => { W.ebene = { modus:'oben', z:0 }; }, 'EbeneOben');
+
+$('buehne').addEventListener('keydown', e => {
+  const t = { ArrowUp:'dS', ArrowLeft:'dL', ArrowRight:'dR', h:'dH', H:'dH', ' ':'dH', a:'dA', A:'dA', Delete:'dA', Backspace:'dA', m:'dM', M:'dM', PageUp:'eHoch', PageDown:'eRunter', o:'eOben', O:'eOben' }[e.key];
+  if (t) { e.preventDefault(); $(t).click(); }
+});
+
+// ---------- Palette ----------
+function teilBild(k, t) {
+  const c = document.createElement('canvas'), dpr = window.devicePixelRatio || 1;
+  c.width = c.height = 36 * dpr;
+  // kleine Vorschau mit der normalen Zeichenroutine
+  const altCx = cx, altG = G;
+  cx = c.getContext('2d');
+  const tw = 36 * dpr * .62, th = tw / 2, bh = tw * .55;
+  G = { tw, th, bh, ox:18 * dpr, oy:18 * dpr - (th - bh) / 2 };
+  if (k === 's') zeichneStein(0, 0, 0, t); else zeichneObjekt(0, 0, 0, t, [-5, -5]);
+  cx = altCx; G = altG;
+  return c;
+}
+function baueAuswahl() { $('auswahl').textContent = (auswahl.k === 's' ? 'H' : 'O') + auswahl.t + ' ' + (auswahl.k === 's' ? STEINE : OBJEKTE)[auswahl.t].name; }
+function baue(palId, k, liste) {
+  const pal = $(palId);
+  liste.forEach((it, t) => {
+    if (!it) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'teil'; b.title = it.name + ' (' + (k === 's' ? 'H' : 'O') + t + ')';
+    b.appendChild(teilBild(k, t));
+    const kz = document.createElement('b'); kz.textContent = (k === 's' ? 'H' : 'O') + t; b.appendChild(kz);
+    const nm = document.createElement('span'); nm.textContent = it.name; b.appendChild(nm);
+    b.onclick = () => {
+      document.querySelectorAll('.teil').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); auswahl = { k, t }; baueAuswahl();
+    };
+    b.ondblclick = () => einfuegen((k === 's' ? 'H' : 'O') + t);
+    pal.appendChild(b);
+  });
+}
+function einfuegen(text) {
+  const ta = $('code');
+  if (ta.readOnly) return;
+  const a = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+  const vor = a > 0 && !/\s/.test(v[a - 1]) ? ' ' : '';
+  ta.value = v.slice(0, a) + vor + text + ' ' + v.slice(e);
+  ta.selectionStart = ta.selectionEnd = a + vor.length + text.length + 1;
+  ta.focus(); zeilen(); merken();
+}
+
+// ===================================================================
+//  EDITOR
+// ===================================================================
+function zeilen() {
+  const n = $('code').value.split('\n').length;
+  let s = ''; for (let i = 1; i <= n; i++) s += i + '\n';
+  $('rinne').textContent = s;
+  $('rinne').scrollTop = $('code').scrollTop;
+}
+$('code').addEventListener('input', () => { zeilen(); markiere(null); merken(); });
+$('code').addEventListener('scroll', () => {
+  $('rinne').scrollTop = $('code').scrollTop;
+  const zm = $('zeilenmarke'); if (zm.dataset.zeile && zm.style.display === 'block') markiere(+zm.dataset.zeile, zm.classList.contains('fehler'));
+});
+$('code').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const ta = e.target, a = ta.selectionStart; ta.setRangeText('  ', a, ta.selectionEnd, 'end'); zeilen(); }
+  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {   // Einrückung übernehmen
+    const ta = e.target, a = ta.selectionStart, start = ta.value.lastIndexOf('\n', a - 1) + 1;
+    const einr = /^\s*/.exec(ta.value.slice(start, a))[0];
+    if (einr) { e.preventDefault(); ta.setRangeText('\n' + einr, a, ta.selectionEnd, 'end'); zeilen(); merken(); }
+  }
+  if ((e.key === 'Enter' && (e.ctrlKey || e.metaKey)) || e.key === 'F5') { e.preventDefault(); $('start').click(); }
+});
+
+// ===================================================================
+//  ANSICHT
+// ===================================================================
+$('drehL').onclick = () => { V.rot = (V.rot + 3) % 4; zeichne(); };
+$('drehR').onclick = () => { V.rot = (V.rot + 1) % 4; zeichne(); };
+$('mitte').onclick = () => { V.panX = V.panY = 0; V.zoom = 1; $('zoom').value = 100; zeichne(); };
+$('zoom').oninput = e => { V.zoom = e.target.value / 100; zeichne(); };
+$('schnitt').oninput = e => { V.schnitt = +e.target.value; schnittText(); zeichne(); };
+function schnittText() { $('schnittWert').textContent = V.schnitt >= W.H ? 'alle' : V.schnitt; }
+$('zielAn').onchange = e => { V.ziel = e.target.checked; zeichne(); };
+$('koordAn').onchange = e => { V.koord = e.target.checked; zeichne(); };
+// Verschieben mit Finger/Maus, Zoom mit Mausrad und zwei Fingern
+{
+  const zeiger = new Map(); let startAbst = 0, startZoom = 1;
+  const b = $('buehne');
+  b.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; b.setPointerCapture(e.pointerId); zeiger.set(e.pointerId, [e.clientX, e.clientY]); if (zeiger.size === 2) { const [p, q] = [...zeiger.values()]; startAbst = Math.hypot(p[0] - q[0], p[1] - q[1]); startZoom = V.zoom; } b.focus({ preventScroll:true }); });
+  b.addEventListener('pointermove', e => {
+    if (!zeiger.has(e.pointerId)) return;
+    const alt = zeiger.get(e.pointerId), dpr = window.devicePixelRatio || 1;
+    zeiger.set(e.pointerId, [e.clientX, e.clientY]);
+    if (zeiger.size === 1) { V.panX += (e.clientX - alt[0]) * dpr; V.panY += (e.clientY - alt[1]) * dpr; }
+    else if (zeiger.size === 2 && startAbst) { const [p, q] = [...zeiger.values()]; V.zoom = Math.min(2.5, Math.max(.5, startZoom * Math.hypot(p[0] - q[0], p[1] - q[1]) / startAbst)); $('zoom').value = V.zoom * 100; }
+    zeichne();
+  });
+  const ende = e => { zeiger.delete(e.pointerId); if (zeiger.size < 2) startAbst = 0; };
+  b.addEventListener('pointerup', ende); b.addEventListener('pointercancel', ende);
+  b.addEventListener('wheel', e => { e.preventDefault(); V.zoom = Math.min(2.5, Math.max(.5, V.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); $('zoom').value = V.zoom * 100; zeichne(); }, { passive:false });
+}
+new ResizeObserver(() => zeichne()).observe($('buehne'));
+
+// ===================================================================
+//  WELT-EINSTELLUNGEN, SPEICHERN
+// ===================================================================
+function weltFelder() { $('wB').value = W.B; $('wL').value = W.L; $('wH').value = W.H; $('wS').value = W.sprung; $('schnitt').max = W.H; $('schnitt').value = W.H; V.schnitt = 99; schnittText(); }
+$('weltNeu').onclick = () => {
+  if (lauf) beende('Gestoppt.', '');
+  const g = (id, a, b) => Math.min(b, Math.max(a, Math.round(+$(id).value) || a));
+  neueWelt(g('wB', 3, 30), g('wL', 3, 30), g('wH', 2, 15), g('wS', 1, 5));
+  weltFelder(); V.panX = V.panY = 0; zeichne(); merken(); meldung('Neue leere Welt.');
+};
+['wS'].forEach(id => $(id).onchange = () => { W.sprung = Math.min(5, Math.max(1, +$(id).value || 1)); merken(); });
+
+function weltAlsDaten() {
+  return { B:W.B, L:W.L, H:W.H, sprung:W.sprung,
+    steine:[...W.vox].map(([k, v]) => [...k.split(',').map(Number), v.k, v.t]),
+    marken:[...W.marken].map(([k, z]) => [...k.split(',').map(Number), z]),
+    karol:{ ...W.karol } };
+}
+function weltAusDaten(d) {
+  neueWelt(d.B, d.L, d.H, d.sprung || 1);
+  (d.steine || []).forEach(([x, y, z, k, t]) => { if (imFeld(x, y) && z >= 0 && z < W.H) W.vox.set(key(x, y, z), { k, t }); });
+  (d.marken || []).forEach(([x, y, z]) => W.marken.set(x + ',' + y, z));
+  if (d.karol) Object.assign(W.karol, d.karol);
+}
+let merkTimer = null;
+function merken() {
+  clearTimeout(merkTimer);
+  merkTimer = setTimeout(() => {
+    try { localStorage.setItem('karol-baumeister', JSON.stringify({ programm:$('code').value, welt:weltAlsDaten() })); } catch (e) { /* kein Speicher */ }
+  }, 400);
+}
+function herunterladen(name, text, typ) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type:typ }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('speichern').onclick = () => herunterladen('karol-baumeister.json', JSON.stringify({ format:'karol-baumeister', version:1, programm:$('code').value, welt:weltAlsDaten() }, null, 1), 'application/json');
+$('nurProgramm').onclick = () => herunterladen('karol-programm.txt', $('code').value, 'text/plain');
+$('oeffnen').onclick = () => $('datei').click();
+$('datei').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const text = await f.text(); e.target.value = '';
+  if (lauf) beende('Gestoppt.', '');
+  try {
+    const d = JSON.parse(text);
+    if (d.format !== 'karol-baumeister') throw 0;
+    $('code').value = d.programm || ''; if (d.welt) weltAusDaten(d.welt);
+    meldung('Programm und Welt geladen.', 'ok');
+  } catch (err) { $('code').value = text; meldung('Programm geladen.', 'ok'); }
+  weltFelder(); zeilen(); zeichne(); merken();
+};
+
+// ===================================================================
+//  BEISPIELE
+// ===================================================================
+const BEISPIELE = [
+  { titel:'1 · Bunte Reihe', text:'Wiederholung und Kurzbefehle: Karol legt abwechselnd Ziegel und Holz neben sich.', code:
+`// Karol legt neben sich eine bunte Reihe.
+// L = LinksDrehen, R = RechtsDrehen, S = Schritt
+// H1 = Ziegel hinlegen, H3 = Holz hinlegen
+
+wiederhole 4 mal
+  L H1 R S
+  L H3 R S
+*wiederhole
+` },
+  { titel:'2 · Mauer mit Fenster', text:'Eigene Anweisung, dann wird mit Ebene(2) ein Stein MITTEN aus der Mauer genommen und durch Glas ersetzt.', code:
+`// Eine Mauer bauen und nachträglich ein Fenster einsetzen.
+
+Anweisung Saeule
+  LinksDrehen
+  wiederhole 3 mal
+    Hinlegen(2)          // Granit oben auf den Stapel
+  *wiederhole
+  RechtsDrehen
+*Anweisung
+
+wiederhole 6 mal
+  Saeule
+  Schritt
+*wiederhole
+
+// umdrehen und zurück zur Mitte der Mauer
+LinksDrehen LinksDrehen
+Schritt(3)
+RechtsDrehen             // Blick auf die Mauer
+
+Ebene(2)                 // ab jetzt wird in Ebene 2 gearbeitet
+Aufheben                 // mittleren Stein herausnehmen ...
+Hinlegen(4)              // ... und Glas einsetzen
+EbeneOben                // wieder normal stapeln
+` },
+  { titel:'3 · Raum mit Tür', text:'Karol baut einen Raum, nimmt unten einen Stein heraus und setzt eine Tür ein – der Sturz darüber bleibt hängen. Dann geht Karol hinein.', code:
+`// Ein Raum mit Tür. Tipp: Unter „Ansicht“ die sichtbaren
+// Ebenen verkleinern, um in den Raum zu schauen.
+
+Anweisung SaeuleLinks
+  LinksDrehen
+  wiederhole 3 mal H *wiederhole
+  RechtsDrehen
+*Anweisung
+
+Anweisung Seite
+  wiederhole 4 mal
+    Schritt
+    SaeuleLinks
+  *wiederhole
+  Schritt Schritt
+  LinksDrehen
+*Anweisung
+
+// zur Startecke
+Schritt LinksDrehen Schritt RechtsDrehen
+Steinart(1)
+wiederhole 4 mal
+  Seite
+*wiederhole
+
+// zur Südwand gehen
+Schritt(6) LinksDrehen Schritt(3) LinksDrehen
+
+// Tür einbauen: nur der unterste Stein kommt weg
+Ebene(1)
+Aufheben
+O3                       // Objekt 3 = Tür
+EbeneOben
+
+// hineingehen
+Schritt Schritt
+MarkeSetzen
+` },
+  { titel:'4 · Brücke', text:'Ein Damm aus zwei Lagen wird gebaut, dann werden in Ebene 1 die unteren Steine entfernt – übrig bleibt eine Brücke, über die Karol läuft.', code:
+`// Erst einen Damm bauen, dann unten aushöhlen.
+
+Schritt Schritt LinksDrehen Schritt   // Start: Blick nach Osten
+
+wiederhole 6 mal
+  RechtsDrehen H2 H3 LinksDrehen      // Granit, darauf Holz
+  Schritt
+*wiederhole
+
+// zurück und die untere Lage herausnehmen
+LinksDrehen LinksDrehen
+Schritt
+Ebene(1)
+wiederhole 4 mal
+  Schritt
+  LinksDrehen Aufheben RechtsDrehen
+*wiederhole
+EbeneOben
+
+// Treppenstufe bauen und hinauf
+Schritt Schritt
+LinksDrehen H1
+Schritt
+LinksDrehen
+wiederhole 6 mal Schritt *wiederhole
+O5                        // Fahne am Ende
+` },
+  { titel:'5 · Schwebende Treppe', text:'Mit EbeneKarol legt Karol Steine auf SEINER Höhe – auch in die Luft – und steigt hinauf.', code:
+`// EbeneKarol: Hinlegen passiert auf Karols eigener Ebene.
+
+EbeneKarol
+wiederhole 6 mal
+  Hinlegen(3)
+  Schritt
+*wiederhole
+O7                        // ein Kristall auf der Spitze
+` },
+  { titel:'6 · Bis zur Wand (Bedingungen)', text:'wiederhole solange, wenn … dann und eine eigene Bedingung mit wahr/falsch.', code:
+`// Karol läuft bis zur Wand und setzt unterwegs Marken.
+wiederhole solange NichtIstWand
+  Schritt
+  MarkeSetzen
+*wiederhole
+
+// Eigene Bedingung: vor Karol ist kein Rand und nichts im Weg.
+Bedingung PlatzVorne
+  falsch
+  wenn NichtIstWand dann
+    wenn IstFrei dann
+      wahr
+    *wenn
+  *wenn
+*Bedingung
+
+// Entlang der Wand Blumen pflanzen, solange Platz ist.
+LinksDrehen
+wiederhole solange PlatzVorne
+  LinksDrehen O6 RechtsDrehen
+  Schritt
+*wiederhole
+Ton
+` },
+];
+BEISPIELE.forEach((b, i) => { const o = document.createElement('option'); o.value = i; o.textContent = b.titel; $('bspWahl').appendChild(o); });
+$('bspWahl').onchange = () => { $('bspText').textContent = BEISPIELE[$('bspWahl').value].text; };
+$('bspLaden').onclick = () => {
+  if (lauf) beende('Gestoppt.', '');
+  const b = BEISPIELE[$('bspWahl').value];
+  $('code').value = b.code; neueWelt(); weltFelder(); vorStart = null;
+  zeilen(); markiere(null); zeichne(); merken(); meldung('Beispiel geladen – ▶ Start.');
+};
+
+// ===================================================================
+//  BEFEHLSREFERENZ
+// ===================================================================
+const REF = [
+  ['Bewegen'],
+  ['Schritt · S', 'ein Feld vor; Schritt(3) bzw. S3: drei Felder. Karol springt bis zur Sprunghöhe hoch/runter.'],
+  ['LinksDrehen · L', '90° nach links drehen'],
+  ['RechtsDrehen · R', '90° nach rechts drehen'],
+  ['Bauen'],
+  ['Hinlegen · H', 'Stein der aktuellen Steinart vor Karol legen'],
+  ['Hinlegen(2) · H2', 'Stein der Art 2 legen (H1 … H8)'],
+  ['Steinart(3)', 'Steinart für H/Hinlegen festlegen'],
+  ['Objekt(3) · O3', 'Objekt 3 vor Karol setzen (O1 … O8)'],
+  ['Aufheben · A', 'Stein oder Objekt vor Karol entfernen; Aufheben(2): zweimal'],
+  ['MarkeSetzen · M', 'Marke auf Karols Feld'],
+  ['MarkeLöschen', 'Marke entfernen'],
+  ['Ebenen'],
+  ['EbeneOben', 'wie Robot Karol: Hinlegen/Aufheben oben auf dem Stapel (Start)'],
+  ['Ebene(2) · E2', 'Hinlegen/Aufheben genau in Ebene 2 (1 = Boden) – auch unter anderen Steinen'],
+  ['EbeneKarol', 'Arbeitsebene = Karols eigene Höhe (wandert mit)'],
+  ['EbeneHoch / EbeneRunter', 'Arbeitsebene um 1 verschieben'],
+  ['Sonstiges'],
+  ['Warten(500)', 'Pause in Millisekunden'],
+  ['Ton', 'kurzer Piepton'],
+  ['Beenden', 'Programm sofort beenden'],
+  ['Kontrollstrukturen'],
+  ['wiederhole 5 mal … *wiederhole', 'Zählschleife'],
+  ['wiederhole solange B … *wiederhole', 'Schleife mit Bedingung vorne (auch: bis B)'],
+  ['wiederhole … *wiederhole solange B', 'Bedingung am Ende'],
+  ['wiederhole immer … *wiederhole', 'Endlosschleife'],
+  ['wenn B dann … sonst … *wenn', 'Verzweigung (sonst ist optional)'],
+  ['Anweisung Name … *Anweisung', 'eigene Anweisung'],
+  ['Bedingung Name … wahr/falsch … *Bedingung', 'eigene Bedingung'],
+  ['// Text  bzw. { Text }', 'Kommentar'],
+  ['Bedingungen (mit nicht bzw. Nicht… umkehren)'],
+  ['IstWand', 'vor Karol ist der Weltrand'],
+  ['IstStein · IstStein(2)', 'in der Arbeitsebene vor Karol liegt ein Stein (der Art 2)'],
+  ['IstObjekt · IstObjekt(3)', 'in der Arbeitsebene vor Karol ist ein Objekt'],
+  ['IstFrei', 'Arbeitsebene vor Karol ist leer'],
+  ['IstMarke', 'Karol steht auf einer Marke'],
+  ['IstNorden … IstWesten', 'Blickrichtung prüfen'],
+  ['Tastatur (Welt antippen)'],
+  ['↑ ← →', 'Schritt, drehen'],
+  ['H / Leertaste, A', 'gewähltes Bauteil hinlegen, aufheben'],
+  ['M · Bild↑ Bild↓ · O', 'Marke · Ebene hoch/runter · EbeneOben'],
+  ['Strg+Enter', 'Programm starten'],
+];
+REF.forEach(r => {
+  const tr = document.createElement('tr');
+  if (r.length === 1) { tr.className = 'kopf'; tr.innerHTML = '<td colspan="2"></td>'; tr.firstChild.textContent = r[0]; }
+  else { tr.innerHTML = '<td></td><td></td>'; tr.children[0].textContent = r[0]; tr.children[1].textContent = r[1]; }
+  $('refTabelle').appendChild(tr);
+});
+
+// ===================================================================
+//  QR-Code für die Tafel
+// ===================================================================
+const SEITEN_URL = 'https://semmikgs.github.io/kgs-digital/informatik/tools/karol-baumeister.html';
+function zielUrl() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : SEITEN_URL; }
+function qrSVG(text) {
+  if (typeof qrcode !== 'function') return '<p>QR-Code nicht verfügbar</p>';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), r = 4; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + (x + r) + ' ' + (y + r) + 'h1v1h-1z';
+  return '<svg viewBox="0 0 ' + (n + 2 * r) + ' ' + (n + 2 * r) + '" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+}
+function qrZeigen() { $('qrGrossBox').innerHTML = qrSVG(zielUrl()); $('qrUrl').textContent = zielUrl(); $('qrTafel').classList.add('an'); }
+$('qrAuf').onclick = qrZeigen;
+$('qrZu').onclick = () => $('qrTafel').classList.remove('an');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('qrTafel').classList.remove('an'); });
+if (/[?&]tafel\b/.test(location.search)) qrZeigen();
+
+// ===================================================================
+//  START
+// ===================================================================
+neueWelt();
+{
+  let geladen = false;
+  try {
+    const d = JSON.parse(localStorage.getItem('karol-baumeister') || 'null');
+    if (d && d.welt) { weltAusDaten(d.welt); $('code').value = d.programm || ''; geladen = true; }
+  } catch (e) { /* nichts gespeichert */ }
+  if (!geladen) $('code').value = BEISPIELE[0].code;
+}
+baue('palSteine', 's', STEINE); baue('palObjekte', 'o', OBJEKTE);
+document.querySelector('.teil').classList.add('sel'); baueAuswahl();
+$('bspText').textContent = BEISPIELE[0].text;
+weltFelder(); zeilen(); knoepfe(); zeichne();
+</script>
+</body>
+</html>

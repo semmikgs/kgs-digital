@@ -298,7 +298,8 @@ input[type=range] { width: 100%; accent-color: var(--navy); margin: 14px 0 0; he
       <div class="fachinhalt">
         <ul class="hinweisliste">
           <li>Die orange umrandete Fläche klappt gerade.</li>
-          <li>Ziehen mit Finger oder Maus dreht das Netz bzw. den Würfel.</li>
+          <li>Ein Finger (oder die Maus) dreht das Netz bzw. den Würfel.</li>
+          <li>Zwei Finger auseinander- oder zusammenziehen vergrößert bzw. verkleinert, am PC das Mausrad.</li>
           <li>Ist das Netz falsch, werden übereinanderliegende Flächen rot.</li>
           <li>Die Auflösung erscheint erst, wenn alles zugeklappt ist.</li>
           <li>Die Netznummern verraten nicht, ob das Netz passt.</li>
@@ -313,7 +314,7 @@ input[type=range] { width: 100%; accent-color: var(--navy); margin: 14px 0 0; he
   <div class="graphspalte">
     <div class="karte">
       <div id="stage"><div id="world"></div></div>
-      <p class="status" id="hint">Ziehen dreht die Ansicht.</p>
+      <p class="status" id="hint">Ein Finger dreht, zwei Finger zoomen (am PC: Mausrad).</p>
       <div id="result" hidden></div>
     </div>
   </div>
@@ -386,7 +387,7 @@ NETS.forEach((n, i) => { if (!n.name) n.name = 'Netz ' + (i - 1); });
 const world = document.getElementById('world');
 const $ = id => document.getElementById(id);
 let net, hinges = [], T = 0, anim = null, guess = null;
-let rx = -22, ry = 28, dragged = false, last = null;
+let rx = -22, ry = 28, dragged = false, zoom = 1;
 const DIRS = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
 const POS = { r: ['100%', '0', '0 50%'], l: ['-100%', '0', '100% 50%'], t: ['0', '-100%', '50% 100%'], b: ['0', '100%', '50% 0'] };
 const rotCss = (d, a) => ({ r: `rotateY(${a}deg)`, l: `rotateY(${-a}deg)`, t: `rotateX(${a}deg)`, b: `rotateX(${-a}deg)` })[d];
@@ -476,7 +477,7 @@ function render() {
   });
   const s = size(), done = T > 0.999;
   const ax = dragged ? rx : rx * T, ay = dragged ? ry : ry * T;
-  world.style.transform = `rotateX(${ax}deg) rotateY(${ay}deg) translate3d(${-net.off[0] * s * (1 - T)}px, ${-net.off[1] * s * (1 - T)}px, ${s * T / 2}px)`;
+  world.style.transform = `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${ax}deg) rotateY(${ay}deg) translate3d(${-net.off[0] * s * (1 - T)}px, ${-net.off[1] * s * (1 - T)}px, ${s * T / 2}px)`;
   world.querySelectorAll('.face').forEach(f => f.classList.remove('dup'));
   if (done) net.dups.forEach(d => d.el.classList.add('dup'));
   $('slider').value = Math.round(T * 1000);
@@ -514,7 +515,7 @@ $('bNext').onclick = () => { const s = stepSize(); animateTo(Math.min(1, (Math.f
 $('bPrev').onclick = () => { const s = stepSize(); animateTo(Math.max(0, (Math.ceil(T / s - 1e-6) - 1) * s)); };
 $('slider').oninput = e => { cancelAnimationFrame(anim); T = e.target.value / 1000; render(); };
 $('simChk').onchange = render;
-$('bReset').onclick = () => { dragged = false; rx = -22; ry = 28; render(); };
+$('bReset').onclick = () => { dragged = false; rx = -22; ry = 28; zoom = 1; render(); };
 $('symChk').onchange = () => { const t = T; loadNet(net); T = t; render(); };
 
 // ================= Quiz =================
@@ -574,18 +575,36 @@ $('edOk').onclick = () => {
 
 // ================= Drehen per Maus / Finger =================
 const stage = $('stage');
+// Ein Finger dreht, zwei Finger zoomen (Pinch), Mausrad zoomt
+const pts = new Map();
+let pinch = null;
+const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+const setZoom = z => { zoom = Math.min(3.5, Math.max(0.35, z)); render(); };
 stage.addEventListener('pointerdown', e => {
   if (!dragged) { rx *= T; ry *= T; dragged = true; }
-  last = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  pinch = pts.size === 2 ? { d: dist(), z: zoom } : null;
 });
 stage.addEventListener('pointermove', e => {
-  if (!last) return;
-  ry += (e.clientX - last[0]) * 0.5;
-  rx -= (e.clientY - last[1]) * 0.5;
-  last = [e.clientX, e.clientY];
+  const prev = pts.get(e.pointerId);
+  if (!prev) return;
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size >= 2) {
+    if (pinch && pinch.d > 0) setZoom(pinch.z * dist() / pinch.d);
+    return;
+  }
+  ry += (e.clientX - prev[0]) * 0.5;
+  rx -= (e.clientY - prev[1]) * 0.5;
   render();
 });
-['pointerup', 'pointercancel'].forEach(ev => stage.addEventListener(ev, () => last = null));
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => stage.addEventListener(ev, e => {
+  pts.delete(e.pointerId);
+  pinch = pts.size === 2 ? { d: dist(), z: zoom } : null;
+}));
+stage.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+// Safari (iPad): eigene Pinch-Geste des Browsers unterdrücken
+['gesturestart', 'gesturechange'].forEach(ev => stage.addEventListener(ev, e => e.preventDefault()));
 
 // ================= Größe =================
 function resize() {

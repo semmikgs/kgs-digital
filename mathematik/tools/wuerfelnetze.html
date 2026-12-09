@@ -1,91 +1,326 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Würfelnetze 3D</title>
 <meta name="description" content="Würfelnetze in 3D schrittweise zu- und aufklappen und drehen. Richtige und falsche Netze, Tipp-Modus und eigener Netz-Editor.">
+
+<!-- =========================================================
+     WÜRFELNETZE 3D (Mathematik) · KGS - Digital
+     Eigenständige Datei: kein CDN, kein Framework, offline lauffähig.
+     3D-Darstellung mit reinem CSS (transform-style: preserve-3d).
+
+     NEUES NETZ AUFNEHMEN
+     Im Block NETS unten eine Zeile ergänzen. Jedes Feld ist
+     [Spalte, Zeile] oder [Spalte, Zeile, "symbolname"], z. B.
+       { cells: [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]] },
+     Ob das Netz einen Würfel ergibt, wird automatisch berechnet.
+     ========================================================= -->
+
 <style>
-  :root { --s: 80px; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #f6f1e7; color: #222;
-         display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-  header, .bar { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
-  h1 { font-size: 1.05rem; margin: 0 8px 0 0; }
-  button, select { font: inherit; padding: 7px 12px; border: 2px solid #333; background: #fff; border-radius: 8px; cursor: pointer; color: #222; }
-  button:disabled { opacity: .4; cursor: default; }
-  button.on { background: #333; color: #fff; }
-  label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
-  input[type=checkbox] { width: 20px; height: 20px; }
-  input[type=range] { width: min(80vw, 420px); height: 28px; }
-  #stage { flex: 1; min-height: 0; perspective: 1100px; display: flex; align-items: center; justify-content: center;
-           touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-  #world { position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; }
-  .face { position: absolute; width: var(--s); height: var(--s); transform-style: preserve-3d; }
-  .side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 2px solid #222; }
-  .front { background: #fffdf6; }
-  .back { background: #d9d2c3; transform: rotateY(180deg); }
-  .front svg { width: 100%; height: 100%; display: block; }
-  .face.moving > .side { border: 3px solid #e07b00; }
-  .face.dup > .front { background: #f6b3b3; }
-  .face.dup > .back { background: #e58f8f; }
-  #quiz { min-height: 44px; }
-  #result { font-weight: 600; padding: 6px 12px; border-radius: 8px; }
-  #result.ok { background: #d5efd2; color: #1d5e1a; }
-  #result.bad { background: #f7d4d4; color: #8a1c1c; }
-  #step { min-width: 90px; text-align: center; font-variant-numeric: tabular-nums; }
-  /* Editor */
-  #editor { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
-  #editor.open { display: flex; }
-  .panel { background: #fffdf6; border-radius: 12px; padding: 16px; max-width: 95vw; text-align: center; }
-  .panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
-  #grid { display: grid; grid-template-columns: repeat(6, 44px); gap: 3px; margin: 12px auto; width: max-content; }
-  #grid div { width: 44px; height: 44px; border: 1px dashed #aaa; background: #fff; cursor: pointer; }
-  #grid div.sel { background: #5aa6d6; border: 2px solid #222; }
-  #edInfo { min-height: 1.3em; margin-bottom: 10px; color: #555; }
+/* ---------- KGS-Basis ---------- */
+:root {
+  --bg:            #2a2c8e;
+  --karte:         #ffffff;
+  --tinte:         #1f2430;
+  --tinte-leise:   #6b7280;
+  --indigo:        #312e91;
+  --navy:          #1e2a78;
+  --navy-hover:    #16205c;
+  --linie:         #e3e6ee;
+  --chip:          #eef0f5;
+  --badge-bg:      #e6e8fb;
+  --radius-karte:  16px;
+  --radius-klein:  8px;
+  --schatten:      0 1px 3px rgba(15, 20, 60, .12);
+  --s:             80px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 16px 16px 48px;
+  background: var(--bg);
+  color: var(--tinte);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.huelle { max-width: 1180px; margin: 0 auto; }
+
+.karte {
+  background: var(--karte);
+  border-radius: var(--radius-karte);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  box-shadow: var(--schatten);
+}
+
+.kopf-titel {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0; font-size: 24px; font-weight: 700;
+  color: var(--indigo); letter-spacing: -.01em;
+}
+.kopf-titel .symbol { font-size: 23px; line-height: 1; }
+.kopf-untertitel { margin: 3px 0 0; color: var(--tinte-leise); font-size: 14.5px; }
+
+.buttonreihe { display: flex; flex-wrap: wrap; gap: 9px; }
+
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 16px;
+  background: var(--navy); color: #fff;
+  border: 0; border-radius: var(--radius-klein);
+  font-family: inherit; font-size: 14.5px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+  transition: background .15s ease;
+}
+.knopf:hover { background: var(--navy-hover); }
+.knopf:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.knopf:disabled { opacity: .45; cursor: default; }
+
+.knopf.zurueck {
+  background: transparent; color: var(--navy);
+  border: 1.5px solid var(--linie);
+}
+.knopf.zurueck:hover { background: var(--chip); }
+.knopf.zurueck.on { background: var(--navy); color: #fff; border-color: var(--navy); opacity: 1; }
+
+.fusszeile { margin-top: 8px; color: #b9bce0; font-size: 13.5px; text-align: center; }
+
+/* ---------- Kopfzeile ---------- */
+.kopfleiste {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  align-items: center; justify-content: space-between;
+}
+
+/* ---------- Felder ---------- */
+.feldgruppe { margin-bottom: 12px; }
+.feldgruppe:last-child { margin-bottom: 0; }
+.aufschrift-block {
+  display: block; margin-bottom: 5px;
+  font-size: 13px; font-weight: 700; color: var(--tinte-leise);
+}
+.feld {
+  width: 100%;
+  padding: 11px 12px;
+  font-family: inherit; font-size: 16px; color: var(--tinte);
+  background: #fff;
+  border: 1.5px solid var(--linie); border-radius: var(--radius-klein);
+}
+.feld:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(30, 42, 120, .12); }
+
+.schalter {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px; font-size: 15px; cursor: pointer;
+}
+.schalter:last-child { margin-bottom: 0; }
+.schalter input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--navy); margin: 0; }
+
+/* ---------- Arbeitsfläche: Bedienung links, Würfel rechts ---------- */
+.arbeitsflaeche {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.seitenspalte { min-width: 0; }
+.graphspalte { min-width: 0; position: sticky; top: 16px; }
+
+/* ---------- Einklappbare Fächer ---------- */
+.faecher { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+
+.fach {
+  background: var(--karte);
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten);
+  overflow: hidden;
+}
+.fach > summary {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 22px;
+  font-size: 17px; font-weight: 700; color: var(--indigo);
+  cursor: pointer; list-style: none;
+}
+.fach > summary::-webkit-details-marker { display: none; }
+.fach > summary::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  border-right: 2px solid var(--indigo);
+  border-bottom: 2px solid var(--indigo);
+  transform: rotate(-45deg);
+  transition: transform .15s ease;
+}
+.fach[open] > summary::before { transform: rotate(45deg); }
+.fach > summary:hover { background: #f7f8fc; }
+.fachinhalt { padding: 4px 22px 20px; }
+
+/* ---------- Falten-Steuerung ---------- */
+.schrittreihe { display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; gap: 7px; align-items: center; }
+.schrittreihe .knopf { padding: 10px 6px; }
+#step { font-size: 14px; font-weight: 700; color: var(--indigo); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--navy); margin: 14px 0 0; height: 26px; }
+
+.tippreihe { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+
+.hinweisliste { margin: 0; padding-left: 20px; font-size: 15px; color: #4b5563; }
+.hinweisliste li { margin-bottom: 5px; }
+
+/* ---------- 3D-Bühne ---------- */
+#stage {
+  height: min(68vh, 620px); min-height: 320px;
+  border-radius: var(--radius-klein);
+  background: #f7f8fc;
+  perspective: 1100px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+#stage:active { cursor: grabbing; }
+#world { position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+.face { position: absolute; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+.side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 2px solid var(--tinte); }
+.front { background: #fff; }
+.back { background: #d4d8e6; transform: rotateY(180deg); }
+.front svg { width: 100%; height: 100%; display: block; }
+.face.moving > .side { border: 3px solid #e07b00; }
+.face.dup > .front { background: #f6b3b3; }
+.face.dup > .back { background: #e58f8f; }
+
+.status { margin: 12px 0 0; font-size: 15px; color: #4b5563; min-height: 24px; }
+#result { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius-klein); font-weight: 600; font-size: 15px; }
+#result.ok { background: #dcf2df; color: #1b5e2a; }
+#result.bad { background: #f9dcdc; color: #8a1c1c; }
+
+/* ---------- Editor ---------- */
+#grid { display: grid; grid-template-columns: repeat(6, 40px); gap: 3px; margin: 10px 0; }
+#grid div { width: 40px; height: 40px; border: 1px dashed #b8bdcc; border-radius: 4px; background: #fff; cursor: pointer; }
+#grid div.sel { background: var(--badge-bg); border: 2px solid var(--navy); }
+#edInfo { min-height: 1.4em; margin-bottom: 10px; font-size: 14px; color: var(--tinte-leise); }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 900px) {
+  .arbeitsflaeche { grid-template-columns: 1fr; }
+  .graphspalte { position: static; order: -1; }
+  #stage { height: 52vh; }
+}
+@media (max-width: 560px) {
+  body { padding: 12px 12px 36px; }
+  .karte { padding: 16px 16px; }
+  .fach > summary { padding: 13px 16px; }
+  .fachinhalt { padding: 4px 16px 18px; }
+  .kopf-titel { font-size: 21px; }
+  .knopf { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
+
 <body>
-<header>
-  <h1>Würfelnetze</h1>
-  <select id="netSel"></select>
-  <button id="rand">Zufällig</button>
-  <button id="edBtn">Eigenes Netz</button>
-  <label><input type="checkbox" id="symChk" checked> Symbole</label>
-</header>
+<div class="huelle">
 
-<div class="bar" id="quiz">
-  <span id="ask">Dein Tipp: Wird das ein Würfel?</span>
-  <button id="gYes">Würfel</button>
-  <button id="gNo">Kein Würfel</button>
-  <span id="result" hidden></span>
-</div>
-
-<div id="stage"><div id="world"></div></div>
-
-<div class="bar">
-  <button id="bOpen" title="Ganz aufklappen">⏮ Auf</button>
-  <button id="bPrev" title="Eine Fläche zurück">◀</button>
-  <span id="step">Schritt 0/5</span>
-  <button id="bNext" title="Nächste Fläche">▶</button>
-  <button id="bClose" title="Nacheinander zuklappen">Zu ⏭</button>
-</div>
-<div class="bar">
-  <input type="range" id="slider" min="0" max="1000" value="0">
-  <label><input type="checkbox" id="simChk"> alle gleichzeitig</label>
-  <button id="bReset">Ansicht zurück</button>
-</div>
-
-<div id="editor">
-  <div class="panel">
-    <h2>Eigenes Netz bauen</h2>
-    <div>Tippe genau 6 zusammenhängende Felder an.</div>
-    <div id="grid"></div>
-    <div id="edInfo"></div>
-    <button id="edClear">Leeren</button>
-    <button id="edCancel">Abbrechen</button>
-    <button id="edOk" disabled>Netz falten</button>
+  <div class="karte">
+    <div class="kopfleiste">
+      <div>
+        <h1 class="kopf-titel"><span class="symbol">🎲</span> Würfelnetze 3D</h1>
+        <p class="kopf-untertitel">Netz wählen, tippen, Fläche für Fläche zuklappen und drehen.</p>
+      </div>
+      <div class="buttonreihe">
+        <a class="knopf zurueck" href="../index.html">Zurück</a>
+        <button class="knopf zurueck" id="bReset">Ansicht zurücksetzen</button>
+      </div>
+    </div>
   </div>
+
+  <div class="arbeitsflaeche">
+  <div class="seitenspalte">
+
+  <div class="karte">
+    <div class="feldgruppe">
+      <span class="aufschrift-block">Netz</span>
+      <select class="feld" id="netSel"></select>
+    </div>
+    <div class="buttonreihe">
+      <button class="knopf zurueck" id="rand">Zufälliges Netz</button>
+    </div>
+  </div>
+
+  <div class="karte">
+    <span class="aufschrift-block">Dein Tipp: Wird das ein Würfel?</span>
+    <div class="tippreihe">
+      <button class="knopf zurueck" id="gYes">Würfel</button>
+      <button class="knopf zurueck" id="gNo">Kein Würfel</button>
+    </div>
+  </div>
+
+  <div class="karte">
+    <span class="aufschrift-block">Falten</span>
+    <div class="schrittreihe">
+      <button class="knopf zurueck" id="bOpen" title="Ganz aufklappen">⏮</button>
+      <button class="knopf zurueck" id="bPrev" title="Eine Fläche zurück">◀</button>
+      <span id="step">0/5</span>
+      <button class="knopf zurueck" id="bNext" title="Nächste Fläche">▶</button>
+      <button class="knopf" id="bClose" title="Nacheinander zuklappen">⏭</button>
+    </div>
+    <input type="range" id="slider" min="0" max="1000" value="0" aria-label="Faltfortschritt">
+  </div>
+
+  <div class="faecher">
+
+    <details class="fach">
+      <summary>Darstellung</summary>
+      <div class="fachinhalt">
+        <label class="schalter"><input type="checkbox" id="symChk" checked> Symbole auf den Flächen</label>
+        <label class="schalter"><input type="checkbox" id="simChk"> Alle Flächen gleichzeitig klappen</label>
+      </div>
+    </details>
+
+    <details class="fach" id="fachEditor">
+      <summary>Eigenes Netz bauen</summary>
+      <div class="fachinhalt">
+        <p class="kopf-untertitel">Genau 6 zusammenhängende Felder antippen.</p>
+        <div id="grid"></div>
+        <div id="edInfo"></div>
+        <div class="buttonreihe">
+          <button class="knopf zurueck" id="edClear">Leeren</button>
+          <button class="knopf" id="edOk" disabled>Netz falten</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="fach">
+      <summary>Hinweise</summary>
+      <div class="fachinhalt">
+        <ul class="hinweisliste">
+          <li>Die orange umrandete Fläche klappt gerade.</li>
+          <li>Ziehen mit Finger oder Maus dreht das Netz bzw. den Würfel.</li>
+          <li>Ist das Netz falsch, werden übereinanderliegende Flächen rot.</li>
+          <li>Die Auflösung erscheint erst, wenn alles zugeklappt ist.</li>
+          <li>Die Netznummern verraten nicht, ob das Netz passt.</li>
+        </ul>
+      </div>
+    </details>
+
+  </div>
+
+  </div><!-- seitenspalte -->
+
+  <div class="graphspalte">
+    <div class="karte">
+      <div id="stage"><div id="world"></div></div>
+      <p class="status" id="hint">Ziehen dreht die Ansicht.</p>
+      <div id="result" hidden></div>
+    </div>
+  </div>
+
+  </div><!-- arbeitsflaeche -->
+
+  <p class="fusszeile">KGS Schwarmstedt</p>
 </div>
 
 <script>
@@ -246,7 +481,7 @@ function render() {
   if (done) net.dups.forEach(d => d.el.classList.add('dup'));
   $('slider').value = Math.round(T * 1000);
   const k = sim ? (done ? n : 0) : Math.floor(T * n + 1e-6);
-  $('step').textContent = `Schritt ${k}/${n}`;
+  $('step').textContent = `${k}/${n}`;
   // Ergebnis
   const res = $('result');
   if (done) {
@@ -330,13 +565,10 @@ function checkEditor() {
   $('edOk').disabled = !ok;
   $('edInfo').textContent = n !== 6 ? `${n} von 6 Feldern gewählt` : ok ? 'Bereit zum Falten!' : 'Die Felder müssen zusammenhängen.';
 }
-$('edBtn').onclick = () => { $('editor').classList.add('open'); checkEditor(); };
-$('edCancel').onclick = () => $('editor').classList.remove('open');
 $('edClear').onclick = () => { picked.clear(); grid.querySelectorAll('.sel').forEach(d => d.classList.remove('sel')); checkEditor(); };
 $('edOk').onclick = () => {
   custom = { name: 'Eigenes Netz', cells: [...picked].map(k => k.split(',').map(Number)) };
   fillSelect(); sel.value = 'c';
-  $('editor').classList.remove('open');
   loadNet(custom);
 };
 
@@ -357,12 +589,12 @@ stage.addEventListener('pointermove', e => {
 
 // ================= Größe =================
 function resize() {
-  const s = Math.max(36, Math.min(100, window.innerWidth / 7.2, (window.innerHeight - 260) / 4.6));
+  const s = Math.max(34, Math.min(100, stage.clientWidth / 7.2, stage.clientHeight / 4.8));
   document.documentElement.style.setProperty('--s', s + 'px');
   if (net) render();
 }
-window.addEventListener('resize', resize);
-fillSelect(); resize(); loadNet(NETS[0]);
+new ResizeObserver(resize).observe(stage);
+fillSelect(); checkEditor(); resize(); loadNet(NETS[0]);
 </script>
 </body>
 </html>

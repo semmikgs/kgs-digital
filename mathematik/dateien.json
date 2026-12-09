@@ -41,6 +41,16 @@
       "kategorie": "tools",
       "groesse": "33 KB",
       "geaendert": "2026-12-09"
+    },
+    {
+      "pfad": "tools/wuerfelnetze.html",
+      "datei": "wuerfelnetze.html",
+      "typ": "html",
+      "titel": "Würfelnetze 3D",
+      "beschreibung": "Würfelnetze in 3D schrittweise zu- und aufklappen und drehen. Richtige und falsche Netze, Tipp-Modus und eigener Netz-Editor.",
+      "kategorie": "tools",
+      "groesse": "18 KB",
+      "geaendert": "2026-12-09"
     }
   ]
 }

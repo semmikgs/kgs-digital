@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Würfelnetze 3D</title>
+<meta name="description" content="Würfelnetze in 3D schrittweise zu- und aufklappen und drehen. Richtige und falsche Netze, Tipp-Modus und eigener Netz-Editor.">
+<style>
+  :root { --s: 80px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f6f1e7; color: #222;
+         display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  header, .bar { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  h1 { font-size: 1.05rem; margin: 0 8px 0 0; }
+  button, select { font: inherit; padding: 7px 12px; border: 2px solid #333; background: #fff; border-radius: 8px; cursor: pointer; color: #222; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.on { background: #333; color: #fff; }
+  label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  input[type=checkbox] { width: 20px; height: 20px; }
+  input[type=range] { width: min(80vw, 420px); height: 28px; }
+  #stage { flex: 1; min-height: 0; perspective: 1100px; display: flex; align-items: center; justify-content: center;
+           touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  #world { position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+  .face { position: absolute; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+  .side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 2px solid #222; }
+  .front { background: #fffdf6; }
+  .back { background: #d9d2c3; transform: rotateY(180deg); }
+  .front svg { width: 100%; height: 100%; display: block; }
+  .face.moving > .side { border: 3px solid #e07b00; }
+  .face.dup > .front { background: #f6b3b3; }
+  .face.dup > .back { background: #e58f8f; }
+  #quiz { min-height: 44px; }
+  #result { font-weight: 600; padding: 6px 12px; border-radius: 8px; }
+  #result.ok { background: #d5efd2; color: #1d5e1a; }
+  #result.bad { background: #f7d4d4; color: #8a1c1c; }
+  #step { min-width: 90px; text-align: center; font-variant-numeric: tabular-nums; }
+  /* Editor */
+  #editor { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #editor.open { display: flex; }
+  .panel { background: #fffdf6; border-radius: 12px; padding: 16px; max-width: 95vw; text-align: center; }
+  .panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  #grid { display: grid; grid-template-columns: repeat(6, 44px); gap: 3px; margin: 12px auto; width: max-content; }
+  #grid div { width: 44px; height: 44px; border: 1px dashed #aaa; background: #fff; cursor: pointer; }
+  #grid div.sel { background: #5aa6d6; border: 2px solid #222; }
+  #edInfo { min-height: 1.3em; margin-bottom: 10px; color: #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Würfelnetze</h1>
+  <select id="netSel"></select>
+  <button id="rand">Zufällig</button>
+  <button id="edBtn">Eigenes Netz</button>
+  <label><input type="checkbox" id="symChk" checked> Symbole</label>
+</header>
+
+<div class="bar" id="quiz">
+  <span id="ask">Dein Tipp: Wird das ein Würfel?</span>
+  <button id="gYes">Würfel</button>
+  <button id="gNo">Kein Würfel</button>
+  <span id="result" hidden></span>
+</div>
+
+<div id="stage"><div id="world"></div></div>
+
+<div class="bar">
+  <button id="bOpen" title="Ganz aufklappen">⏮ Auf</button>
+  <button id="bPrev" title="Eine Fläche zurück">◀</button>
+  <span id="step">Schritt 0/5</span>
+  <button id="bNext" title="Nächste Fläche">▶</button>
+  <button id="bClose" title="Nacheinander zuklappen">Zu ⏭</button>
+</div>
+<div class="bar">
+  <input type="range" id="slider" min="0" max="1000" value="0">
+  <label><input type="checkbox" id="simChk"> alle gleichzeitig</label>
+  <button id="bReset">Ansicht zurück</button>
+</div>
+
+<div id="editor">
+  <div class="panel">
+    <h2>Eigenes Netz bauen</h2>
+    <div>Tippe genau 6 zusammenhängende Felder an.</div>
+    <div id="grid"></div>
+    <div id="edInfo"></div>
+    <button id="edClear">Leeren</button>
+    <button id="edCancel">Abbrechen</button>
+    <button id="edOk" disabled>Netz falten</button>
+  </div>
+</div>
+
+<script>
+// ================= Symbole (SVG, viewBox 0..100) =================
+const SYM = {
+  diamond: '<polygon points="50,12 86,50 50,88 14,50" fill="#f2a7c3"/>',
+  redCircle: '<circle cx="50" cy="50" r="38" fill="#d8262c"/>',
+  blueSquare: '<rect x="16" y="16" width="68" height="68" fill="#5aa6d6"/>',
+  star4: '<polygon points="50,8 57,43 92,50 57,57 50,92 43,57 8,50 43,43" fill="#6b3f8f"/>',
+  ring: '<circle cx="50" cy="50" r="30" fill="none" stroke="#3e9a3a" stroke-width="11"/>',
+  sun: (() => {
+    let s = '<circle cx="50" cy="50" r="17" fill="#f2a531"/>';
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8, b = 0.16;
+      const p = (r, w) => `${50 + r * Math.cos(a + w)},${50 + r * Math.sin(a + w)}`;
+      s += `<polygon points="${p(20, -b)} ${p(36, 0)} ${p(20, b)}" fill="#f2a531"/>`;
+    }
+    return s;
+  })(),
+  star5: (() => {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 17 : 40, a = -Math.PI / 2 + i * Math.PI / 5;
+      pts.push(`${50 + r * Math.cos(a)},${53 + r * Math.sin(a)}`);
+    }
+    return `<polygon points="${pts.join(' ')}" fill="#f2b134"/>`;
+  })(),
+  heart: '<path d="M50 85 C20 62 12 45 15 32 C18 18 38 14 50 30 C62 14 82 18 85 32 C88 45 80 62 50 85Z" fill="#f2b3c6"/>',
+  clover: '<g fill="#3a9b3a"><circle cx="38" cy="36" r="15"/><circle cx="62" cy="36" r="15"/><circle cx="38" cy="60" r="15"/><circle cx="62" cy="60" r="15"/><circle cx="50" cy="48" r="10"/></g><path d="M60 60 Q74 74 88 72" stroke="#3a9b3a" stroke-width="5" fill="none"/>',
+  orangeSquare: '<rect x="14" y="14" width="72" height="72" fill="#f2b134"/>',
+  triangle: '<polygon points="50,16 86,84 14,84" fill="#3a7fc0"/>'
+};
+const DEFAULT_SYMS = ['redCircle', 'blueSquare', 'star5', 'heart', 'clover', 'triangle'];
+
+// ================= Netze: Felder als [Spalte, Zeile, Symbol?] =================
+const row = (r, from, to) => { const a = []; for (let c = from; c <= to; c++) a.push([c, r]); return a; };
+const NETS = [
+  { name: 'Buch a)', cells: [[1,0,'diamond'],[0,1,'redCircle'],[1,1,'blueSquare'],[2,1,'star4'],[3,1,'ring'],[1,2,'sun']] },
+  { name: 'Buch b)', cells: [[3,0,'orangeSquare'],[0,1,'star5'],[1,1,'redCircle'],[2,1,'heart'],[3,1,'clover'],[0,2,'triangle']] },
+  // gemischte Reihenfolge, damit die Nummer nichts verrät
+  { cells: [[0,0], ...row(1,0,3), [0,2]] },                       // 1-4-1 (gültig)
+  { cells: row(0,0,5) },                                          // 6 in einer Reihe (ungültig)
+  { cells: [[0,0],[1,0], ...row(1,1,3), [2,2]] },                 // 2-3-1 (gültig)
+  { cells: [...row(0,0,2), ...row(1,0,2)] },                      // 2x3-Block (ungültig)
+  { cells: [[1,0], ...row(1,0,3), [2,2]] },                       // 1-4-1 (gültig)
+  { cells: [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]] },               // Treppe 2-2-2 (gültig)
+  { cells: [[1,0], ...row(1,0,4)] },                              // 5+1 (ungültig)
+  { cells: [[0,0], ...row(1,0,3), [3,2]] },                       // 1-4-1 (gültig)
+  { cells: [[0,0],[1,0], ...row(1,0,3)] },                        // 2x2 im Netz (ungültig)
+  { cells: [[0,0],[1,0], ...row(1,1,3), [3,2]] },                 // 2-3-1 (gültig)
+  { cells: [...row(0,0,2), ...row(1,2,4)] },                      // 3-3 (gültig)
+  { cells: [[1,0],[1,1], ...row(2,0,3)] },                        // Spalte + Reihe (ungültig)
+  { cells: [[0,0], ...row(1,0,3), [1,2]] },                       // 1-4-1 (gültig)
+  { cells: [[0,0],[0,1],[0,2],[0,3],[1,3],[2,3]] },               // L-Form (ungültig)
+  { cells: [[0,0],[1,0], ...row(1,1,3), [1,2]] },                 // 2-3-1 (gültig)
+  { cells: [[1,0], ...row(1,0,3), [1,2]] },                       // 1-4-1 Kreuz (gültig)
+  { cells: [[0,0],[1,0],[2,0],[1,1],[2,1],[3,1]] },               // 3-3 versetzt mit 2x2 (ungültig)
+  { cells: [[0,0], ...row(1,0,3), [2,2]] },                       // 1-4-1 (gültig)
+];
+NETS.forEach((n, i) => { if (!n.name) n.name = 'Netz ' + (i - 1); });
+
+// ================= Zustand =================
+const world = document.getElementById('world');
+const $ = id => document.getElementById(id);
+let net, hinges = [], T = 0, anim = null, guess = null;
+let rx = -22, ry = 28, dragged = false, last = null;
+const DIRS = { r: [1, 0], l: [-1, 0], t: [0, -1], b: [0, 1] };
+const POS = { r: ['100%', '0', '0 50%'], l: ['-100%', '0', '100% 50%'], t: ['0', '-100%', '50% 100%'], b: ['0', '100%', '50% 0'] };
+const rotCss = (d, a) => ({ r: `rotateY(${a}deg)`, l: `rotateY(${-a}deg)`, t: `rotateX(${a}deg)`, b: `rotateX(${-a}deg)` })[d];
+const rotMat = (d, a) => ({ r: new DOMMatrix().rotateAxisAngle(0,1,0,a), l: new DOMMatrix().rotateAxisAngle(0,1,0,-a),
+                            t: new DOMMatrix().rotateAxisAngle(1,0,0,a), b: new DOMMatrix().rotateAxisAngle(1,0,0,-a) })[d];
+const ORIG = { r: [0, .5], l: [1, .5], t: [.5, 1], b: [.5, 0] };
+
+function size() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')); }
+
+// ================= Netz aufbauen (Baum per Breitensuche) =================
+function loadNet(n) {
+  net = n; T = 0; guess = null; dragged = false; rx = -22; ry = 28;
+  cancelAnimationFrame(anim);
+  const key = (c, r) => c + ',' + r;
+  const map = new Map(n.cells.map((c, i) => [key(c[0], c[1]), i]));
+  // Wurzel: Feld mit den meisten Nachbarn
+  let root = 0, best = -1;
+  n.cells.forEach((c, i) => {
+    const k = Object.values(DIRS).filter(([dx, dy]) => map.has(key(c[0] + dx, c[1] + dy))).length;
+    if (k > best) { best = k; root = i; }
+  });
+  const nodes = n.cells.map((c, i) => ({ i, c, kids: [], dir: null, sym: c[2] || DEFAULT_SYMS[i % 6] }));
+  const seen = new Set([root]), queue = [root], order = [];
+  while (queue.length) {
+    const p = queue.shift();
+    for (const [d, [dx, dy]] of Object.entries(DIRS)) {
+      const j = map.get(key(nodes[p].c[0] + dx, nodes[p].c[1] + dy));
+      if (j !== undefined && !seen.has(j)) {
+        seen.add(j); queue.push(j); nodes[j].dir = d; nodes[j].parent = p; nodes[p].kids.push(j); order.push(j);
+      }
+    }
+  }
+  // DOM erzeugen
+  const make = i => {
+    const nd = nodes[i], el = document.createElement('div');
+    el.className = 'face';
+    el.innerHTML = `<div class="side front"><svg viewBox="0 0 100 100">${$('symChk').checked ? SYM[nd.sym] : ''}</svg></div><div class="side back"></div>`;
+    if (nd.dir) { const p = POS[nd.dir]; el.style.left = p[0]; el.style.top = p[1]; el.style.transformOrigin = p[2]; }
+    nd.el = el;
+    nd.kids.forEach(k => el.appendChild(make(k)));
+    return el;
+  };
+  world.innerHTML = '';
+  world.appendChild(make(root));
+  hinges = order.map(i => nodes[i]);
+  // Mittelpunkt des flachen Netzes relativ zur Wurzel
+  const cs = n.cells.map(c => c[0]), rs = n.cells.map(c => c[1]);
+  net.off = [(Math.min(...cs) + Math.max(...cs)) / 2 - nodes[root].c[0], (Math.min(...rs) + Math.max(...rs)) / 2 - nodes[root].c[1]];
+  analyse(nodes, root);
+  $('gYes').disabled = $('gNo').disabled = false;
+  $('gYes').classList.remove('on'); $('gNo').classList.remove('on');
+  render();
+}
+
+// ================= Prüfen: wo landet jede Fläche im zugeklappten Zustand? =================
+function analyse(nodes, root) {
+  const mats = {};
+  const walk = (i, M) => {
+    mats[i] = M;
+    nodes[i].kids.forEach(k => {
+      const d = nodes[k].dir, [dx, dy] = DIRS[d], [ox, oy] = ORIG[d];
+      const L = new DOMMatrix().translate(dx, dy).translate(ox, oy).multiply(rotMat(d, 90)).translate(-ox, -oy);
+      walk(k, M.multiply(L));
+    });
+  };
+  walk(root, new DOMMatrix());
+  const groups = {};
+  nodes.forEach(nd => {
+    const p = mats[nd.i].transformPoint(new DOMPoint(.5, .5, 0));
+    const k = [p.x, p.y, p.z].map(v => Math.round(v * 10) / 10).join('|');
+    (groups[k] = groups[k] || []).push(nd);
+  });
+  const distinct = Object.keys(groups).length;
+  net.valid = distinct === 6;
+  net.open = 6 - distinct;
+  net.dups = Object.values(groups).filter(g => g.length > 1).flat();
+}
+
+// ================= Darstellung =================
+const ease = x => x * x * (3 - 2 * x);
+function render() {
+  const n = hinges.length, sim = $('simChk').checked;
+  hinges.forEach((h, i) => {
+    const raw = sim ? T : Math.min(1, Math.max(0, T * n - i));
+    h.el.style.transform = rotCss(h.dir, 90 * ease(raw));
+    h.el.classList.toggle('moving', raw > 0 && raw < 1);
+  });
+  const s = size(), done = T > 0.999;
+  const ax = dragged ? rx : rx * T, ay = dragged ? ry : ry * T;
+  world.style.transform = `rotateX(${ax}deg) rotateY(${ay}deg) translate3d(${-net.off[0] * s * (1 - T)}px, ${-net.off[1] * s * (1 - T)}px, ${s * T / 2}px)`;
+  world.querySelectorAll('.face').forEach(f => f.classList.remove('dup'));
+  if (done) net.dups.forEach(d => d.el.classList.add('dup'));
+  $('slider').value = Math.round(T * 1000);
+  const k = sim ? (done ? n : 0) : Math.floor(T * n + 1e-6);
+  $('step').textContent = `Schritt ${k}/${n}`;
+  // Ergebnis
+  const res = $('result');
+  if (done) {
+    res.hidden = false;
+    let txt = net.valid ? '✔ Das ist ein Würfel!'
+      : `✘ Kein Würfel: ${net.dups.length} Flächen liegen übereinander (rot), ${net.open} Seite${net.open > 1 ? 'n bleiben' : ' bleibt'} offen.`;
+    if (guess !== null) txt += (guess === net.valid) ? ' Dein Tipp war richtig.' : ' Dein Tipp war leider falsch.';
+    res.textContent = txt;
+    res.className = net.valid ? 'ok' : 'bad';
+  } else res.hidden = true;
+}
+
+// ================= Animation =================
+function animateTo(target, msPerFace = 750) {
+  cancelAnimationFrame(anim);
+  const n = $('simChk').checked ? 1 : hinges.length;
+  const start = T, t0 = performance.now(), dur = Math.abs(target - start) * n * msPerFace;
+  const step = now => {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1;
+    T = start + (target - start) * p;
+    render();
+    if (p < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+const stepSize = () => $('simChk').checked ? 1 : 1 / hinges.length;
+$('bClose').onclick = () => animateTo(1);
+$('bOpen').onclick = () => animateTo(0);
+$('bNext').onclick = () => { const s = stepSize(); animateTo(Math.min(1, (Math.floor(T / s + 1e-6) + 1) * s)); };
+$('bPrev').onclick = () => { const s = stepSize(); animateTo(Math.max(0, (Math.ceil(T / s - 1e-6) - 1) * s)); };
+$('slider').oninput = e => { cancelAnimationFrame(anim); T = e.target.value / 1000; render(); };
+$('simChk').onchange = render;
+$('bReset').onclick = () => { dragged = false; rx = -22; ry = 28; render(); };
+$('symChk').onchange = () => { const t = T; loadNet(net); T = t; render(); };
+
+// ================= Quiz =================
+function setGuess(v) {
+  guess = v;
+  $('gYes').classList.toggle('on', v); $('gNo').classList.toggle('on', !v);
+  $('gYes').disabled = $('gNo').disabled = true;
+  render();
+}
+$('gYes').onclick = () => setGuess(true);
+$('gNo').onclick = () => setGuess(false);
+
+// ================= Auswahl =================
+const sel = $('netSel');
+function fillSelect() {
+  sel.innerHTML = '';
+  NETS.forEach((n, i) => sel.add(new Option(n.name, i)));
+  if (custom) sel.add(new Option('Eigenes Netz', 'c'));
+}
+let custom = null;
+sel.onchange = () => loadNet(sel.value === 'c' ? custom : NETS[sel.value]);
+$('rand').onclick = () => {
+  let i; do { i = 2 + Math.floor(Math.random() * (NETS.length - 2)); } while (NETS[i] === net && NETS.length > 3);
+  sel.value = i; loadNet(NETS[i]);
+};
+
+// ================= Editor =================
+const grid = $('grid'), picked = new Set();
+for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+  const d = document.createElement('div');
+  d.onclick = () => { const k = c + ',' + r; picked.has(k) ? picked.delete(k) : picked.add(k); d.classList.toggle('sel'); checkEditor(); };
+  grid.appendChild(d);
+}
+function connected() {
+  const arr = [...picked]; if (!arr.length) return false;
+  const seen = new Set([arr[0]]), q = [arr[0]];
+  while (q.length) {
+    const [c, r] = q.pop().split(',').map(Number);
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const k = (c + dx) + ',' + (r + dy);
+      if (picked.has(k) && !seen.has(k)) { seen.add(k); q.push(k); }
+    }
+  }
+  return seen.size === picked.size;
+}
+function checkEditor() {
+  const n = picked.size, ok = n === 6 && connected();
+  $('edOk').disabled = !ok;
+  $('edInfo').textContent = n !== 6 ? `${n} von 6 Feldern gewählt` : ok ? 'Bereit zum Falten!' : 'Die Felder müssen zusammenhängen.';
+}
+$('edBtn').onclick = () => { $('editor').classList.add('open'); checkEditor(); };
+$('edCancel').onclick = () => $('editor').classList.remove('open');
+$('edClear').onclick = () => { picked.clear(); grid.querySelectorAll('.sel').forEach(d => d.classList.remove('sel')); checkEditor(); };
+$('edOk').onclick = () => {
+  custom = { name: 'Eigenes Netz', cells: [...picked].map(k => k.split(',').map(Number)) };
+  fillSelect(); sel.value = 'c';
+  $('editor').classList.remove('open');
+  loadNet(custom);
+};
+
+// ================= Drehen per Maus / Finger =================
+const stage = $('stage');
+stage.addEventListener('pointerdown', e => {
+  if (!dragged) { rx *= T; ry *= T; dragged = true; }
+  last = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (!last) return;
+  ry += (e.clientX - last[0]) * 0.5;
+  rx -= (e.clientY - last[1]) * 0.5;
+  last = [e.clientX, e.clientY];
+  render();
+});
+['pointerup', 'pointercancel'].forEach(ev => stage.addEventListener(ev, () => last = null));
+
+// ================= Größe =================
+function resize() {
+  const s = Math.max(36, Math.min(100, window.innerWidth / 7.2, (window.innerHeight - 260) / 4.6));
+  document.documentElement.style.setProperty('--s', s + 'px');
+  if (net) render();
+}
+window.addEventListener('resize', resize);
+fillSelect(); resize(); loadNet(NETS[0]);
+</script>
+</body>
+</html>

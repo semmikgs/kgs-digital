@@ -1,6 +1,6 @@
 {
   "fachbereich": "werkzeuge",
-  "aktualisiert": "2026-12-04",
+  "aktualisiert": "2026-12-09",
   "eintraege": [
     {
       "pfad": "tools/grafik-mehrfach.html",
@@ -10,7 +10,7 @@
       "beschreibung": "Farbgrafik aus einer PDF oder einem Foto ausschneiden und 2-, 4-, 6- oder 8-mal auf eine A4-Seite setzen – mit Graustufen und Schnittmarken. Spart Farbkopien. Läuft im Browser, nichts wird hochgeladen.",
       "kategorie": "Drucken & Kopieren",
       "groesse": "34 KB",
-      "geaendert": "2026-12-04"
+      "geaendert": "2026-12-09"
     }
   ]
 }

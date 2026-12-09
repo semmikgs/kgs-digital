@@ -304,6 +304,37 @@
   .jdServoArm.off { stroke: #5E767C; }
   .jdWheel { fill: #2F3338; stroke: #15181B; stroke-width: 1.5; }
 
+
+  /* Zeichnungen der neuen Module */
+  .jdSwitchLever { fill: #5E767C; stroke: #15181B; stroke-width: .8; transition: y 80ms; }
+  .jdSwitchLever.on { fill: #4CBF56; }
+  .jdPirDome { fill: #E8F1F2; stroke: #9FB3B8; stroke-width: 1; }
+  .jdPirBeam { stroke: #FFD500; stroke-width: 1.8; stroke-linecap: round; }
+  .jdPirBeams { opacity: .15; }
+  .jdPirBeams.on { opacity: 1; }
+  .jdTrafficBox { fill: #15181B; stroke: #000; stroke-width: 1; }
+  .jdTrafficLamp { fill: #2E3438; stroke: rgba(0,0,0,.4); stroke-width: .6; }
+  .jdTrafficLamp.red.on { fill: #EC5959; filter: drop-shadow(0 0 3px #EC5959); }
+  .jdTrafficLamp.yellow.on { fill: #FFD500; filter: drop-shadow(0 0 3px #FFD500); }
+  .jdTrafficLamp.green.on { fill: #4CBF56; filter: drop-shadow(0 0 3px #4CBF56); }
+  .jdLcd { fill: #1F4A33; stroke: #0E2A1C; stroke-width: 1; }
+  .jdLcdText { fill: #9BF5BF; font-family: "Courier New", monospace; font-size: 6.5px; }
+  .jdSegBox { fill: #15181B; stroke: #000; stroke-width: 1; }
+  .jdSegText { fill: #FF4136; font-family: "Courier New", monospace; font-size: 14px; font-weight: 700; text-anchor: middle; }
+  .jdProbe { fill: #C9CFD6; stroke: #98A1AB; stroke-width: .8; }
+  .jdSoil { fill: #7A5230; }
+  .jdGauge { fill: none; stroke: #C9CFD6; stroke-width: 1.6; }
+  .jdWater { fill: #4C97FF; opacity: .85; }
+  .jdMast { stroke: #C9CFD6; stroke-width: 2; stroke-linecap: round; }
+  .jdArm { stroke: #C9CFD6; stroke-width: 1.4; }
+  .jdCup { fill: #E8F1F2; }
+  .jdRose { fill: rgba(0,0,0,.25); stroke: #8FA7AD; stroke-width: 1; }
+  .jdRoseLabel { fill: #E8F1F2; font-size: 5px; font-weight: 700; text-anchor: middle; opacity: .8; }
+  .jdVane { fill: #EC5959; }
+  .jdUvCore { fill: #FFD500; }
+  .jdUvRay { stroke: #FFD500; stroke-width: 1.6; stroke-linecap: round; }
+  .jdUvBar { fill: #4CBF56; }
+
   /* Auswahl der Erweiterungen */
   .extList { display: grid; gap: 4px; max-height: 46vh; overflow-y: auto; margin-bottom: 12px; }
   .extKit { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin: 8px 0 2px; }
@@ -3779,6 +3810,10 @@ return Blockly.Msg;
   const merge = (...p) => Object.assign({}, ...p);
   const B = (type, extra) => Object.assign({ kind: 'block', type }, extra || {});
 
+  /* Himmelsrichtung in Worten, für die Anzeige auf der Karte */
+  const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+  const compassName = deg => COMPASS[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+
   /* Lagen des Beschleunigungssensors, wie sie Jacdac meldet */
   const JD_GESTURES = [
     ['geschüttelt', 'shake'],
@@ -3797,7 +3832,7 @@ return Blockly.Msg;
   const MODULES = [
     /* ---------- Starter-Box I ---------- */
     {
-      id: 'slider', name: 'Schieberegler', kit: 1,
+      id: 'slider', name: 'Schieberegler', group: 'Eingabe',
       blurb: 'Liefert die Position des Schiebereglers in Prozent.',
       state: { position: 50 },
       controls: [slider('position', 'Position', 0, 100, 1, ' %')],
@@ -3820,7 +3855,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'rotary', name: 'Drehregler', kit: 1,
+      id: 'rotary', name: 'Drehregler', group: 'Eingabe',
       blurb: 'Zählt Rastungen: im Uhrzeigersinn +1, dagegen −1. Start bei 0.',
       state: { position: 0 },
       controls: [press('left', '← eine Rastung'), press('right', 'eine Rastung →')],
@@ -3842,7 +3877,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'ring', name: 'RGB-Ring', kit: 1, actuator: true, pixels: 8,
+      id: 'ring', name: 'RGB-Ring', group: 'Anzeigen', actuator: true, pixels: 8,
       blurb: 'Ring aus 8 RGB-LEDs. Alle zusammen oder einzeln ansteuerbar.',
       state: { pixels: Array(8).fill('#000000'), brightness: 20 },
       controls: [],
@@ -3875,7 +3910,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'button', name: 'Taster', kit: 1,
+      id: 'button', name: 'Taster', group: 'Eingabe',
       blurb: 'Erkennt gedrückt, gehalten und losgelassen.',
       state: { down: false, holdMs: 0 },
       controls: [press('down', 'Taster drücken und halten')],
@@ -3898,7 +3933,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'magnet', name: 'Magnetsensor', kit: 1,
+      id: 'magnet', name: 'Magnetsensor', group: 'Abstand und Bewegung',
       blurb: 'Misst die Stärke eines Magnetfelds in Prozent.',
       state: { strength: 0 },
       controls: [slider('strength', 'Stärke', 0, 100, 1, ' %')],
@@ -3921,7 +3956,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'light', name: 'Lichtsensor', kit: 1,
+      id: 'light', name: 'Lichtsensor', group: 'Umwelt und Wetter',
       blurb: 'Misst die Helligkeit des Umgebungslichts in Prozent.',
       state: { level: 50 },
       controls: [slider('level', 'Helligkeit', 0, 100, 1, ' %')],
@@ -3950,7 +3985,7 @@ return Blockly.Msg;
 
     /* ---------- Starter-Box II ---------- */
     {
-      id: 'distance', name: 'Ultraschallsensor', kit: 2,
+      id: 'distance', name: 'Ultraschallsensor', group: 'Abstand und Bewegung',
       blurb: 'Misst die Entfernung zum nächsten Gegenstand in Metern.',
       state: { distance: 0.5 },
       controls: [slider('distance', 'Entfernung', 0.02, 4, 0.01, ' m')],
@@ -3974,7 +4009,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'accel', name: 'Beschleunigung', kit: 2,
+      id: 'accel', name: 'Beschleunigung', group: 'Abstand und Bewegung',
       blurb: 'Beschleunigungssensor: misst in g auf drei Achsen und erkennt Lagen.',
       state: { roll: 0, pitch: 0, gesture: '', gestureUntil: 0 },
       controls: [
@@ -4038,7 +4073,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'relay', name: 'Relais', kit: 2, actuator: true,
+      id: 'relay', name: 'Relais', group: 'Antrieb und Schalten', actuator: true,
       blurb: 'Schaltet einen Stromkreis ein und aus.',
       state: { on: false },
       controls: [],
@@ -4065,7 +4100,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'env', name: 'Umweltsensor', kit: 2,
+      id: 'env', name: 'Umweltsensor', group: 'Umwelt und Wetter',
       blurb: 'Misst Temperatur, Luftfeuchte und Luftdruck.',
       state: { temperature: 21, humidity: 45, pressure: 1013 },
       controls: [
@@ -4098,7 +4133,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'vibration', name: 'Vibrationsmodul', kit: 2, actuator: true,
+      id: 'vibration', name: 'Vibrationsmodul', group: 'Antrieb und Schalten', actuator: true,
       blurb: 'Lässt einen kleinen Motor spürbar vibrieren.',
       state: { until: 0, intensity: 0 },
       controls: [],
@@ -4124,7 +4159,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'servo', name: 'Servo 180°', kit: 2, actuator: true,
+      id: 'servo', name: 'Servo 180°', group: 'Antrieb und Schalten', actuator: true,
       blurb: 'Stellt einen Arm auf einen Winkel zwischen 0° und 180°.',
       state: { angle: 90, enabled: true },
       controls: [],
@@ -4150,7 +4185,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'servo360', name: 'Servo 360°', kit: 2, actuator: true,
+      id: 'servo360', name: 'Servo 360°', group: 'Antrieb und Schalten', actuator: true,
       blurb: 'Dreht dauerhaft; der Wert gibt Richtung und Geschwindigkeit an.',
       state: { speed: 0, phase: 0 },
       controls: [],
@@ -4181,7 +4216,7 @@ return Blockly.Msg;
     },
 
     {
-      id: 'strip', name: 'RGB-Streifen', kit: 2, actuator: true, pixels: 30,
+      id: 'strip', name: 'RGB-Streifen', group: 'Anzeigen', actuator: true, pixels: 30,
       blurb: 'Streifen mit 30 RGB-LEDs, auch als Balkenanzeige nutzbar.',
       state: { pixels: Array(30).fill('#000000'), brightness: 20 },
       controls: [],
@@ -4215,6 +4250,292 @@ return Blockly.Msg;
         B('jd_strip_brightness', { inputs: num('VALUE', 20) }),
         B('jd_strip_off')
       ]
+    },
+
+    /* ---------- Informatik: Zustände, Anzeige und Bewegung ---------- */
+    {
+      id: 'switch', name: 'Schalter', group: 'Eingabe',
+      blurb: 'Kippschalter: bleibt an oder aus, anders als der Taster.',
+      state: { on: false },
+      controls: [press('toggle', 'Schalter umlegen')],
+      readout: s => s.on ? 'an' : 'aus',
+      draw(svg, s) {
+        const g = plate(svg, 'Schalter');
+        el('rect', { x: 24, y: 20, width: 24, height: 20, rx: 4, class: 'jdBtnPlate' }, g);
+        this.lever = el('rect', { x: 27, y: 23, width: 18, height: 7, rx: 3, class: 'jdSwitchLever' }, g);
+        this.update(s);
+      },
+      update(s) {
+        if (!this.lever) return;
+        this.lever.setAttribute('y', s.on ? '23' : '30');
+        this.lever.classList.toggle('on', !!s.on);
+      },
+      blocks: [
+        bool('jd_switch_on', 'Schalter an?', 'Wahr, solange der Schalter auf an steht.'),
+        hat('jd_when_switch', 'Wenn Schalter %1',
+          'Läuft los, sobald der Schalter umgelegt wird.',
+          [drop('EVENT', [['eingeschaltet wird', 'on'], ['ausgeschaltet wird', 'off']])])
+      ],
+      toolbox: [B('jd_when_switch'), B('jd_switch_on')]
+    },
+
+    {
+      id: 'motion', name: 'Bewegungsmelder', group: 'Abstand und Bewegung',
+      blurb: 'Meldet, ob sich gerade jemand vor dem Sensor bewegt.',
+      state: { moving: false, movingUntil: 0 },
+      controls: [press('move', 'Bewegung auslösen')],
+      tick(s) {
+        const now = performance.now() < s.movingUntil;
+        if (now === s.moving) return false;
+        s.moving = now;
+        return true;
+      },
+      readout: s => s.moving ? 'Bewegung' : 'ruhig',
+      draw(svg, s) {
+        const g = plate(svg, 'Bewegungsmelder');
+        el('path', { d: 'M24 40 a12 12 0 0 1 24 0 z', class: 'jdPirDome' }, g);
+        this.beams = el('g', { class: 'jdPirBeams' }, g);
+        [-1, 0, 1].forEach(d => el('line', {
+          x1: 36, y1: 28, x2: 36 + d * 13, y2: 15, class: 'jdPirBeam'
+        }, this.beams));
+        this.update(s);
+      },
+      update(s) { if (this.beams) this.beams.classList.toggle('on', !!s.moving); },
+      blocks: [
+        bool('jd_motion_detected', 'Bewegung erkannt?', 'Wahr, solange der Melder eine Bewegung sieht.'),
+        hat('jd_when_motion', 'Wenn Bewegung erkannt wird', 'Läuft los, sobald sich etwas vor dem Melder bewegt.')
+      ],
+      toolbox: [B('jd_when_motion'), B('jd_motion_detected')]
+    },
+
+    {
+      id: 'traffic', name: 'Ampel', group: 'Anzeigen', actuator: true,
+      blurb: 'Drei Lampen in Rot, Gelb und Grün, einzeln oder als Phase schaltbar.',
+      state: { red: false, yellow: false, green: false },
+      controls: [],
+      readout(s) {
+        const on = ['red', 'yellow', 'green'].filter(k => s[k]);
+        const NAME = { red: 'rot', yellow: 'gelb', green: 'grün' };
+        return on.length ? on.map(k => NAME[k]).join('+') : 'aus';
+      },
+      draw(svg, s) {
+        const g = plate(svg, 'Ampel');
+        el('rect', { x: 26, y: 12, width: 20, height: 40, rx: 4, class: 'jdTrafficBox' }, g);
+        this.lamps = {};
+        [['red', 20], ['yellow', 32], ['green', 44]].forEach(([k, cy]) => {
+          this.lamps[k] = el('circle', { cx: 36, cy, r: 5, class: 'jdTrafficLamp ' + k }, g);
+        });
+        this.update(s);
+      },
+      update(s) {
+        if (!this.lamps) return;
+        Object.keys(this.lamps).forEach(k => this.lamps[k].classList.toggle('on', !!s[k]));
+      },
+      blocks: [
+        act('jd_traffic_set', 'schalte Ampel %1 %2', 'Schaltet eine einzelne Lampe der Ampel.',
+          [drop('LAMP', [['rot', 'red'], ['gelb', 'yellow'], ['grün', 'green']]),
+            drop('STATE', [['an', 'on'], ['aus', 'off']])]),
+        act('jd_traffic_phase', 'stelle Ampel auf %1',
+          'Stellt eine ganze Ampelphase ein, wie an einer deutschen Ampel.',
+          [drop('PHASE', [['Rot', 'red'], ['Rot-Gelb', 'redyellow'], ['Grün', 'green'],
+            ['Gelb', 'yellow'], ['aus', 'off']])]),
+        bool('jd_traffic_is', 'Ampel %1 an?', 'Wahr, solange diese Lampe leuchtet.',
+          [drop('LAMP', [['rot', 'red'], ['gelb', 'yellow'], ['grün', 'green']])])
+      ],
+      toolbox: [B('jd_traffic_phase'), B('jd_traffic_set'), B('jd_traffic_is')]
+    },
+
+    {
+      id: 'lcd', name: 'Textdisplay', group: 'Anzeigen', actuator: true,
+      blurb: 'Zwei Zeilen mit je 16 Zeichen – gut für Messwerte mit Einheit.',
+      state: { lines: ['', ''] },
+      controls: [],
+      readout: s => s.lines.some(l => l) ? '2 × 16 Zeichen' : 'leer',
+      draw(svg, s) {
+        const g = plate(svg, 'Textdisplay');
+        el('rect', { x: 8, y: 16, width: 56, height: 26, rx: 2, class: 'jdLcd' }, g);
+        this.rows = [0, 1].map(i => {
+          const t = el('text', { x: 11, y: 26 + i * 11, class: 'jdLcdText' }, g);
+          return t;
+        });
+        this.update(s);
+      },
+      update(s) {
+        if (this.rows) this.rows.forEach((t, i) => { t.textContent = (s.lines[i] || '').slice(0, 16); });
+      },
+      blocks: [
+        act('jd_lcd_line', 'schreibe %1 in Zeile %2 des Textdisplays',
+          'Zeile 1 ist oben, Zeile 2 unten. Längere Texte werden nach 16 Zeichen abgeschnitten.',
+          [{ type: 'input_value', name: 'TEXT' }, drop('LINE', [['1', '0'], ['2', '1']])]),
+        act('jd_lcd_clear', 'lösche Textdisplay', 'Macht beide Zeilen leer.')
+      ],
+      toolbox: [B('jd_lcd_line', { inputs: { TEXT: { shadow: { type: 'cal_txt', fields: { TEXT: 'Hallo!' } } } } }), B('jd_lcd_clear')]
+    },
+
+    {
+      id: 'seg', name: 'Siebensegmentanzeige', group: 'Anzeigen', actuator: true,
+      blurb: 'Vier Ziffern, wie an einer Digitaluhr. Gut für Zähler.',
+      state: { text: '' },
+      controls: [],
+      readout: s => s.text || 'leer',
+      draw(svg, s) {
+        const g = plate(svg, 'Siebensegmentanzeige');
+        el('rect', { x: 8, y: 18, width: 56, height: 22, rx: 2, class: 'jdSegBox' }, g);
+        this.digits = [0, 1, 2, 3].map(i =>
+          el('text', { x: 15 + i * 13, y: 35, class: 'jdSegText' }, g));
+        this.update(s);
+      },
+      update(s) {
+        if (!this.digits) return;
+        const t = (s.text || '').padStart(4, ' ').slice(-4);
+        this.digits.forEach((d, i) => { d.textContent = t[i] === ' ' ? '' : t[i]; });
+      },
+      blocks: [
+        act('jd_seg_number', 'zeige %1 auf der Siebensegmentanzeige',
+          'Zeigt eine Zahl mit bis zu vier Stellen an.', [{ type: 'input_value', name: 'VALUE' }]),
+        act('jd_seg_clear', 'lösche Siebensegmentanzeige', 'Schaltet alle Ziffern aus.')
+      ],
+      toolbox: [B('jd_seg_number', { inputs: num('VALUE', 0) }), B('jd_seg_clear')]
+    },
+
+    /* ---------- Wetterstation ---------- */
+    {
+      id: 'soil', name: 'Bodenfeuchte', group: 'Umwelt und Wetter',
+      blurb: 'Misst, wie feucht die Erde im Blumentopf ist.',
+      state: { moisture: 40 },
+      controls: [slider('moisture', 'Feuchte', 0, 100, 1, ' %')],
+      readout: s => Math.round(s.moisture) + ' %',
+      draw(svg, s) {
+        const g = plate(svg, 'Bodenfeuchte');
+        el('path', { d: 'M34 14 h4 v22 h-4 z M30 36 l6 12 l6 -12 z', class: 'jdProbe' }, g);
+        this.soil = el('rect', { x: 10, y: 38, width: 52, height: 12, rx: 2, class: 'jdSoil' }, g);
+        this.update(s);
+      },
+      update(s) { if (this.soil) this.soil.style.opacity = String(0.25 + (s.moisture / 100) * 0.75); },
+      blocks: [
+        value('jd_soil_moisture', 'Bodenfeuchte (%)', 'Feuchte der Erde: 0 % staubtrocken, 100 % nass.'),
+        hat('jd_when_soil', 'Wenn Bodenfeuchte sich um %1 % ändert',
+          'Läuft los, sobald sich die Feuchte um den angegebenen Wert ändert.', [numIn('THRESHOLD')])
+      ],
+      toolbox: [B('jd_soil_moisture'), B('jd_when_soil', { inputs: num('THRESHOLD', 5) })]
+    },
+
+    {
+      id: 'rain', name: 'Regenmesser', group: 'Umwelt und Wetter',
+      blurb: 'Zählt den gesamten Niederschlag seit dem Start in Millimetern.',
+      state: { precipitation: 0 },
+      controls: [slider('precipitation', 'Niederschlag', 0, 100, 0.2, ' mm')],
+      readout: s => s.precipitation.toFixed(1) + ' mm',
+      draw(svg, s) {
+        const g = plate(svg, 'Regenmesser');
+        el('path', { d: 'M22 18 h28 l-5 30 h-18 z', class: 'jdGauge' }, g);
+        this.water = el('rect', { x: 28, y: 36, width: 16, height: 12, class: 'jdWater' }, g);
+        this.update(s);
+      },
+      update(s) {
+        if (!this.water) return;
+        const h = Math.max(1, Math.min(26, (s.precipitation / 100) * 26));
+        this.water.setAttribute('y', String(48 - h));
+        this.water.setAttribute('height', String(h));
+      },
+      blocks: [
+        value('jd_rain', 'Regenmesser Niederschlag (mm)', 'Gesamter Niederschlag seit dem Start, in Millimetern.'),
+        hat('jd_when_rain', 'Wenn Niederschlag um %1 mm steigt',
+          'Läuft los, sobald so viel Regen dazugekommen ist.', [numIn('THRESHOLD')])
+      ],
+      toolbox: [B('jd_rain'), B('jd_when_rain', { inputs: num('THRESHOLD', 1) })]
+    },
+
+    {
+      id: 'wind', name: 'Windgeschwindigkeit', group: 'Umwelt und Wetter',
+      blurb: 'Misst, wie schnell der Wind weht, in Metern pro Sekunde.',
+      state: { speed: 3, phase: 0 },
+      controls: [slider('speed', 'Wind', 0, 40, 0.5, ' m/s')],
+      readout: s => s.speed.toFixed(1) + ' m/s',
+      draw(svg, s) {
+        const g = plate(svg, 'Windgeschwindigkeit');
+        el('line', { x1: 36, y1: 30, x2: 36, y2: 50, class: 'jdMast' }, g);
+        this.cups = el('g', {}, g);
+        [0, 120, 240].forEach(a => {
+          const r = a * Math.PI / 180;
+          el('line', { x1: 36, y1: 26, x2: 36 + Math.cos(r) * 12, y2: 26 + Math.sin(r) * 12, class: 'jdArm' }, this.cups);
+          el('circle', { cx: 36 + Math.cos(r) * 12, cy: 26 + Math.sin(r) * 12, r: 3.4, class: 'jdCup' }, this.cups);
+        });
+        this.update(s);
+      },
+      update(s) { if (this.cups) this.cups.setAttribute('transform', `rotate(${s.phase} 36 26)`); },
+      /* dreht sich umso schneller, je stärker der Wind weht */
+      tick(s, dt) { if (s.speed > 0) { s.phase = (s.phase + s.speed * dt * 40) % 360; return true; } return false; },
+      blocks: [
+        value('jd_wind_speed', 'Windgeschwindigkeit (m/s)', 'Geschwindigkeit des Windes in Metern pro Sekunde.'),
+        hat('jd_when_wind', 'Wenn Wind sich um %1 m/s ändert',
+          'Läuft los, sobald sich die Windgeschwindigkeit um den angegebenen Wert ändert.', [numIn('THRESHOLD')])
+      ],
+      toolbox: [B('jd_wind_speed'), B('jd_when_wind', { inputs: num('THRESHOLD', 2) })]
+    },
+
+    {
+      id: 'winddir', name: 'Windrichtung', group: 'Umwelt und Wetter',
+      blurb: 'Zeigt, aus welcher Richtung der Wind kommt, in Grad.',
+      state: { direction: 0 },
+      controls: [slider('direction', 'Richtung', 0, 359, 1, ' °')],
+      readout: s => Math.round(s.direction) + ' ° (' + compassName(s.direction) + ')',
+      draw(svg, s) {
+        const g = plate(svg, 'Windrichtung');
+        el('circle', { cx: 36, cy: 30, r: 15, class: 'jdRose' }, g);
+        ['N', 'O', 'S', 'W'].forEach((n, i) => {
+          const a = i * Math.PI / 2 - Math.PI / 2;
+          const t = el('text', {
+            x: 36 + Math.cos(a) * 11, y: 30 + Math.sin(a) * 11 + 2.5, class: 'jdRoseLabel'
+          }, g);
+          t.textContent = n;
+        });
+        this.vane = el('path', { d: 'M36 16 L40 30 L36 27 L32 30 Z', class: 'jdVane' }, g);
+        this.update(s);
+      },
+      update(s) { if (this.vane) this.vane.setAttribute('transform', `rotate(${s.direction} 36 30)`); },
+      blocks: [
+        value('jd_wind_direction', 'Windrichtung (°)', 'Richtung, aus der der Wind kommt: 0° Norden, 90° Osten, 180° Süden, 270° Westen.'),
+        hat('jd_when_winddir', 'Wenn Windrichtung sich um %1 ° ändert',
+          'Läuft los, sobald sich die Windrichtung um den angegebenen Wert dreht.', [numIn('THRESHOLD')])
+      ],
+      toolbox: [B('jd_wind_direction'), B('jd_when_winddir', { inputs: num('THRESHOLD', 45) })]
+    },
+
+    {
+      id: 'uv', name: 'UV-Index', group: 'Umwelt und Wetter',
+      blurb: 'Misst die UV-Belastung der Sonne. Ab 3 ist Sonnenschutz nötig.',
+      state: { index: 2 },
+      controls: [slider('index', 'UV-Index', 0, 11, 0.1, '')],
+      readout: s => s.index.toFixed(1),
+      draw(svg, s) {
+        const g = plate(svg, 'UV-Index');
+        this.sun = el('g', { transform: 'translate(36 27)' }, g);
+        el('circle', { cx: 0, cy: 0, r: 6, class: 'jdUvCore' }, this.sun);
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4;
+          el('line', {
+            x1: Math.cos(a) * 8, y1: Math.sin(a) * 8,
+            x2: Math.cos(a) * 12, y2: Math.sin(a) * 12, class: 'jdUvRay'
+          }, this.sun);
+        }
+        this.bar = el('rect', { x: 10, y: 44, width: 0, height: 5, rx: 2, class: 'jdUvBar' }, g);
+        this.update(s);
+      },
+      update(s) {
+        if (!this.bar) return;
+        const f = Math.max(0, Math.min(1, s.index / 11));
+        this.bar.setAttribute('width', String(f * 52));
+        /* Farbskala wie bei der Wettervorhersage: grün, gelb, rot */
+        this.bar.style.fill = `hsl(${Math.round(120 - f * 120)}, 85%, 50%)`;
+        if (this.sun) this.sun.style.opacity = String(0.3 + f * 0.7);
+      },
+      blocks: [
+        value('jd_uv_index', 'UV-Index', 'UV-Index der Sonne, meist zwischen 0 und 11.'),
+        hat('jd_when_uv', 'Wenn UV-Index sich um %1 ändert',
+          'Läuft los, sobald sich der UV-Index um den angegebenen Wert ändert.', [numIn('THRESHOLD')])
+      ],
+      toolbox: [B('jd_uv_index'), B('jd_when_uv', { inputs: num('THRESHOLD', 1) })]
     }
   ];
 
@@ -4230,6 +4551,10 @@ return Blockly.Msg;
       e.style.filter = on && b > 0.25 ? `drop-shadow(0 0 2px ${hex})` : '';
     });
   }
+
+  /* Themenfolge für Auswahl und Palette */
+  const GROUPS = ['Eingabe', 'Umwelt und Wetter', 'Abstand und Bewegung', 'Anzeigen', 'Antrieb und Schalten'];
+  const ORDERED = GROUPS.flatMap(g => MODULES.filter(m => m.group === g));
 
   const BY_ID = {};
   MODULES.forEach(m => { BY_ID[m.id] = m; });
@@ -4248,7 +4573,7 @@ return Blockly.Msg;
   /* ---------- Palette: ein Abschnitt je aktives Modul ---------- */
   function flyout(activeIds) {
     const items = [{ kind: 'button', text: 'Erweiterungen wählen', callbackkey: 'CAL_JACDAC_PICK' }];
-    MODULES.forEach(m => {
+    ORDERED.forEach(m => {
       if (!activeIds.has(m.id)) return;
       items.push({ kind: 'label', text: m.name });
       items.push(...m.toolbox);
@@ -4304,7 +4629,7 @@ return Blockly.Msg;
     render() {
       const cards = [];
       this.views = {};
-      MODULES.forEach(m => {
+      ORDERED.forEach(m => {
         if (!this.active.has(m.id)) return;
         const s = this.states[m.id];
         const card = document.createElement('div');
@@ -4382,6 +4707,10 @@ return Blockly.Msg;
           b.addEventListener('pointerup', up);
           b.addEventListener('pointercancel', up);
           b.addEventListener('lostpointercapture', up);
+        } else if (c.key === 'toggle') {
+          b.addEventListener('click', () => { s.on = !s.on; this.touch(m.id); });
+        } else if (c.key === 'move') {
+          b.addEventListener('click', () => { s.movingUntil = performance.now() + 1500; this.touch(m.id); });
         } else {
           b.addEventListener('click', () => { s.position += (c.key === 'right' ? 1 : -1); this.touch(m.id); });
         }
@@ -4455,7 +4784,7 @@ return Blockly.Msg;
     return v.toFixed(dec) + (c.unit || '');
   };
 
-  window.CalJacdac = { MODULES, BY_ID, OWNER, defineBlocks, flyout, JacdacHub, JD_GESTURES };
+  window.CalJacdac = { MODULES, ORDERED, GROUPS, BY_ID, OWNER, defineBlocks, flyout, JacdacHub, JD_GESTURES };
 })();
 
 </script>
@@ -4809,7 +5138,15 @@ return Blockly.Msg;
   }
 
   const JD_HATS = ['jd_when_slider', 'jd_when_rotary', 'jd_when_button', 'jd_when_magnet',
-    'jd_when_light', 'jd_when_distance', 'jd_when_accel', 'jd_when_env_temperature'];
+    'jd_when_light', 'jd_when_distance', 'jd_when_accel', 'jd_when_env_temperature',
+    'jd_when_switch', 'jd_when_motion',
+    'jd_when_soil', 'jd_when_rain', 'jd_when_wind', 'jd_when_winddir', 'jd_when_uv'];
+  /* Hüte vom Typ „ändert sich um X": Block -> Feld im Modulzustand */
+  const JD_CHANGE_KEY = {
+    jd_when_slider: 'position', jd_when_light: 'level', jd_when_distance: 'distance',
+    jd_when_env_temperature: 'temperature', jd_when_soil: 'moisture', jd_when_rain: 'precipitation',
+    jd_when_wind: 'speed', jd_when_winddir: 'direction', jd_when_uv: 'index'
+  };
   const HATS = new Set(['cal_when_start', 'cal_when_button', 'cal_when_sensor', 'cal_when_gesture',
     'cal_when_radio', ...JD_HATS]);
 
@@ -4989,11 +5326,13 @@ return Blockly.Msg;
           case 'jd_when_slider':
           case 'jd_when_light':
           case 'jd_when_distance':
-          case 'jd_when_env_temperature': {
-            const key = b.type === 'jd_when_slider' ? 'position'
-              : b.type === 'jd_when_light' ? 'level'
-                : b.type === 'jd_when_distance' ? 'distance' : 'temperature';
-            const now = toNum(st[key]);
+          case 'jd_when_env_temperature':
+          case 'jd_when_soil':
+          case 'jd_when_rain':
+          case 'jd_when_wind':
+          case 'jd_when_winddir':
+          case 'jd_when_uv': {
+            const now = toNum(st[JD_CHANGE_KEY[b.type]]);
             const thr = Math.abs(this.num(b, 'THRESHOLD'));
             const base = this.jdHatState.get(b.id);
             if (base === undefined) keep = now;
@@ -5021,6 +5360,20 @@ return Blockly.Msg;
             const now = toNum(st.strength) > 50 ? 'active' : 'inactive';
             const base = this.jdHatState.get(b.id);
             if (base !== undefined && now !== base && now === b.getFieldValue('EVENT')) fire = true;
+            keep = now;
+            break;
+          }
+          case 'jd_when_switch': {
+            const now = st.on ? 'on' : 'off';
+            const base = this.jdHatState.get(b.id);
+            if (base !== undefined && now !== base && now === b.getFieldValue('EVENT')) fire = true;
+            keep = now;
+            break;
+          }
+          case 'jd_when_motion': {
+            const now = !!st.moving;
+            const base = this.jdHatState.get(b.id);
+            if (base !== undefined && now && !base) fire = true;
             keep = now;
             break;
           }
@@ -5139,6 +5492,14 @@ return Blockly.Msg;
         case 'jd_env_humidity': return this.jdNum('env', st => Math.round(st.humidity));
         case 'jd_env_pressure': return this.jdNum('env', st => Math.round(st.pressure));
         case 'jd_servo_get': return this.jdNum('servo', st => Math.round(st.angle));
+        case 'jd_switch_on': return this.jdNum('switch', st => !!st.on, false);
+        case 'jd_motion_detected': return this.jdNum('motion', st => !!st.moving, false);
+        case 'jd_traffic_is': return this.jdNum('traffic', st => !!st[b.getFieldValue('LAMP')], false);
+        case 'jd_soil_moisture': return this.jdNum('soil', st => Math.round(st.moisture));
+        case 'jd_rain': return this.jdNum('rain', st => Math.round(st.precipitation * 10) / 10);
+        case 'jd_wind_speed': return this.jdNum('wind', st => Math.round(st.speed * 10) / 10);
+        case 'jd_wind_direction': return this.jdNum('winddir', st => Math.round(st.direction));
+        case 'jd_uv_index': return this.jdNum('uv', st => Math.round(st.index * 10) / 10);
 
         /* Operatoren */
         case 'cal_add': return this.num(b, 'A') + this.num(b, 'B');
@@ -5342,6 +5703,46 @@ return Blockly.Msg;
         case 'jd_strip_bar':
           if (this.jd) this.jd.bar('strip', this.num(b, 'VALUE'), this.num(b, 'MAX'));
           break;
+        case 'jd_traffic_set': {
+          const st = this.jdState('traffic');
+          if (st) st[b.getFieldValue('LAMP')] = b.getFieldValue('STATE') === 'on';
+          break;
+        }
+        case 'jd_traffic_phase': {
+          const st = this.jdState('traffic');
+          if (st) {
+            const p = b.getFieldValue('PHASE');
+            st.red = p === 'red' || p === 'redyellow';
+            st.yellow = p === 'yellow' || p === 'redyellow';
+            st.green = p === 'green';
+          }
+          break;
+        }
+        case 'jd_lcd_line': {
+          const st = this.jdState('lcd');
+          if (st) st.lines[Number(b.getFieldValue('LINE'))] = toText(this.input(b, 'TEXT')).slice(0, 16);
+          break;
+        }
+        case 'jd_lcd_clear': {
+          const st = this.jdState('lcd');
+          if (st) st.lines = ['', ''];
+          break;
+        }
+        case 'jd_seg_number': {
+          const st = this.jdState('seg');
+          if (st) {
+            /* vier Stellen; zu große Zahlen zeigt die Anzeige als Striche */
+            const v = this.num(b, 'VALUE');
+            const t = toText(Math.round(v * 10) / 10);
+            st.text = t.length > 4 ? '----' : t;
+          }
+          break;
+        }
+        case 'jd_seg_clear': {
+          const st = this.jdState('seg');
+          if (st) st.text = '';
+          break;
+        }
         case 'jd_relay_set': {
           const st = this.jdState('relay');
           if (st) st.on = b.getFieldValue('STATE') === 'on';
@@ -6470,13 +6871,13 @@ window.CAL_FIRMWARE_GZ_B64 = "H4sICHaQomoCA2NhbGxpb3BlLXYzLmhleACM/dmCLC2ONADez9
     const list = document.createElement('div');
     list.className = 'extList';
     const boxes = [];
-    let kit = 0;
-    CalJacdac.MODULES.forEach(m => {
-      if (m.kit !== kit) {
-        kit = m.kit;
+    let group = '';
+    CalJacdac.ORDERED.forEach(m => {
+      if (m.group !== group) {
+        group = m.group;
         const h = document.createElement('div');
         h.className = 'extKit';
-        h.textContent = 'Starter-Box ' + (kit === 1 ? 'I' : 'II');
+        h.textContent = group;
         list.appendChild(h);
       }
       const row = document.createElement('label');
@@ -6497,7 +6898,7 @@ window.CAL_FIRMWARE_GZ_B64 = "H4sICHaQomoCA2NhbGxpb3BlLXYzLmhleACM/dmCLC2ONADez9
     });
     openModal({
       title: 'Erweiterungen',
-      body: [para('Welche Jacdac-Module sind angeschlossen? Nur aktive Module zeigen ihre Blöcke in der Palette.'), list],
+      body: [para('Welche Module sollen dazukommen? Nur aktive Module zeigen ihre Blöcke in der Palette und erscheinen als Karte unter dem Calliope.'), list],
       okText: 'Übernehmen',
       focus: boxes[0],
       onOk: () => setModules(boxes.filter(b => b.checked).map(b => b.dataset.id))

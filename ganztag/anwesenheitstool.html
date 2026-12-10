@@ -74,6 +74,41 @@ dialog h2{margin-top:0}
 .knopfreihe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
 .info ol{padding-left:20px}
 .info li{margin-bottom:6px}
+/* --- Anwesenheit: kompaktes Layout --- */
+.huelle{max-width:1400px}
+.karte.kompakt{padding:12px 14px;margin-bottom:10px}
+.zweispaltig{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+.zweispaltig .karte{margin-bottom:0}
+@media (min-width:820px){
+  .zweispaltig{grid-template-columns:minmax(0,1fr) 245px}
+  .spalte-rechts{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.chips button{padding:8px 13px;font-size:15px;background:var(--chip);color:var(--navy);border-radius:20px;min-width:52px}
+.chips button.aktiv{background:var(--navy);color:#fff}
+.chips button small{font-weight:500;opacity:.7;margin-left:3px}
+.kacheln-schueler{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+@media (min-width:1100px){.zweispaltig{grid-template-columns:minmax(0,1fr) 300px}}
+.kachel-s{background:#fff;color:var(--tinte);border:1.5px solid var(--linie);border-left:5px solid var(--gruen);
+  border-radius:8px;padding:8px 10px;text-align:left;font-weight:400;min-height:52px;line-height:1.25}
+.kachel-s:active{background:var(--gruen-bg)}
+.kachel-s .nn{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kachel-s .vn{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kachel-s .gr{font-size:11.5px;color:var(--leise)}
+.kachel-s.war{border-left-color:#9aa3b5}
+.liste-schmal{display:flex;flex-direction:column;gap:6px}
+.liste-schmal .eintrag{padding:7px 9px;flex-wrap:wrap;gap:4px}
+.liste-schmal .eintrag>div:first-child{flex:1 1 140px;min-width:0}
+.liste-schmal .eintrag .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste-schmal .eintrag .zeile{gap:6px;margin-left:auto}
+.liste-schmal button{padding:7px 12px}
+.liste-schmal .name{font-size:15px}
+.liste-schmal .leise{font-size:13px}
+h1{font-size:20px}
+.reiter{margin-top:0}
+.kompakt .hinweis{margin:8px 0 0;padding:7px 10px;font-size:14px}
+.kompakt label.wahl{padding:5px 9px}
+.kompakt input[type=date],.kompakt input[type=time]{padding:6px 8px}
 #meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 18px;border-radius:10px;
   font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%}
 #meldung.zeigen{opacity:1}
@@ -82,26 +117,26 @@ dialog h2{margin-top:0}
 <body>
 <div class="huelle">
 
-  <div class="karte">
+  <div class="karte kompakt">
     <div class="kopf">
-      <h1>📋 Anwesenheitstool <span class="badge">Ganztag</span></h1>
-      <div class="zeile">
-        <button class="hell" id="btnInfo">ℹ️ Info</button>
+      <div>
+        <h1>📋 Anwesenheit <span class="badge">Ganztag</span></h1>
+        <div class="leise" id="kopfStatus"></div>
       </div>
-    </div>
-    <div class="leise" id="kopfStatus" style="margin-top:6px"></div>
-    <div class="reiter" id="reiter">
-      <button data-tab="anwesenheit" class="aktiv">Anwesenheit</button>
-      <button data-tab="statistik">Statistik</button>
-      <button data-tab="export">PDF-Export</button>
-      <button data-tab="daten">Schülerliste &amp; Daten</button>
+      <div class="reiter" id="reiter">
+        <button data-tab="anwesenheit" class="aktiv">Anwesenheit</button>
+        <button data-tab="statistik">Statistik</button>
+        <button data-tab="export">PDF</button>
+        <button data-tab="daten">Liste &amp; Daten</button>
+        <button class="hell" id="btnInfo">ℹ️</button>
+      </div>
     </div>
     <div id="globalHinweis"></div>
   </div>
 
   <!-- ================= ANWESENHEIT ================= -->
   <section id="tab-anwesenheit">
-    <div class="karte">
+    <div class="karte kompakt">
       <div class="zeile">
         <label class="leise">Datum <input type="date" id="datum"></label>
         <label class="wahl"><input type="radio" name="zeitmodus" value="jetzt" checked> Aktuelle Uhrzeit</label>
@@ -111,20 +146,23 @@ dialog h2{margin-top:0}
       <div id="offenAlt"></div>
     </div>
 
-    <div class="karte">
-      <h2>Anwesend <span class="badge" id="anzahlDa">0</span></h2>
-      <div class="liste" id="listeDa"></div>
-      <h3>Bereits gegangen</h3>
-      <div class="liste" id="listeFertig"></div>
-    </div>
-
-    <div class="karte">
-      <h2>Schüler anmelden</h2>
-      <div class="zeile">
-        <input type="search" id="suche" placeholder="Name suchen …" autocomplete="off">
-        <select id="filterGruppe"><option value="">Alle Gruppen</option></select>
+    <div class="zweispaltig">
+      <div class="karte kompakt spalte-links">
+        <div class="zeile">
+          <h2 style="margin:0">Schüler anmelden</h2>
+          <input type="search" id="suche" placeholder="Name suchen …" autocomplete="off">
+        </div>
+        <div class="chips" id="gruppenChips"></div>
+        <div class="leise" style="margin:2px 0 8px">Namen antippen = <b>Kommt</b></div>
+        <div class="kacheln-schueler" id="listeSchueler"></div>
       </div>
-      <div class="liste" id="listeSchueler" style="margin-top:12px"></div>
+
+      <div class="karte kompakt spalte-rechts">
+        <h2>Anwesend <span class="badge" id="anzahlDa">0</span></h2>
+        <div class="liste-schmal" id="listeDa"></div>
+        <h3>Bereits gegangen</h3>
+        <div class="liste-schmal" id="listeFertig"></div>
+      </div>
     </div>
   </section>
 
@@ -458,14 +496,26 @@ function gruppenListe() {
 }
 function fuelleGruppen() {
   const gr = gruppenListe();
-  for (const id of ['filterGruppe', 'statGruppe', 'expGruppe']) {
+  if (filterGruppe && !gr.includes(filterGruppe)) filterGruppe = '';
+  for (const id of ['statGruppe', 'expGruppe']) {
     const sel = $(id), alt = sel.value;
-    sel.innerHTML = '<option value="">' + (id === 'filterGruppe' ? 'Alle Gruppen' : 'Alle') + '</option>' +
+    sel.innerHTML = '<option value="">Alle</option>' +
       gr.map((g) => '<option>' + esc(g) + '</option>').join('');
     if (gr.includes(alt)) sel.value = alt;
   }
 }
+let filterGruppe = '';
+function zeichneChips() {
+  const aktiv = Object.values(D.schueler).filter((s) => !s.inaktiv);
+  const n = {}; aktiv.forEach((s) => { n[s.gruppe] = (n[s.gruppe] || 0) + 1; });
+  const gr = gruppenListe();
+  $('gruppenChips').innerHTML = gr.length < 1 ? '' :
+    '<button data-gruppe="" class="' + (filterGruppe ? '' : 'aktiv') + '">Alle<small>' + aktiv.length + '</small></button>' +
+    gr.map((g) => '<button data-gruppe="' + esc(g) + '" class="' + (g === filterGruppe ? 'aktiv' : '') + '">' + esc(g) +
+      '<small>' + n[g] + '</small></button>').join('');
+}
 function zeichneAnwesenheit() {
+  zeichneChips();
   const datum = gewaehltesDatum();
   const tag = D.eintraege.filter((e) => e.datum === datum);
   const offen = tag.filter((e) => !e.ende).sort((a, b) => sortName(D.schueler[a.sid], D.schueler[b.sid]));
@@ -490,7 +540,7 @@ function zeichneAnwesenheit() {
   // Liste zum Anmelden
   const da = new Set(offen.map((e) => e.sid));
   const q = $('suche').value.trim().toLowerCase();
-  const g = $('filterGruppe').value;
+  const g = filterGruppe;
   const alle = Object.entries(D.schueler).filter(([id, s]) => !s.inaktiv && !da.has(id))
     .filter(([, s]) => !g || s.gruppe === g)
     .filter(([, s]) => !q || (s.nachname + ' ' + s.rufname + ' ' + s.rufname + ' ' + s.nachname).toLowerCase().includes(q))
@@ -500,9 +550,9 @@ function zeichneAnwesenheit() {
   } else {
     const warSchonDa = new Set(fertig.map((e) => e.sid));
     $('listeSchueler').innerHTML = alle.length ? alle.map(([id, s]) =>
-      '<div class="eintrag"><div><div class="name">' + esc(sName(s)) + '</div><div class="leise">' +
-      (s.gruppe ? '<span class="badge">' + esc(s.gruppe) + '</span>' : '') + (warSchonDa.has(id) ? ' heute schon da gewesen' : '') +
-      '</div></div><button class="gruen" data-kommt="' + esc(id) + '">Kommt</button></div>').join('')
+      '<button class="kachel-s' + (warSchonDa.has(id) ? ' war' : '') + '" data-kommt="' + esc(id) + '">' +
+      '<span class="nn">' + esc(s.nachname) + '</span><span class="vn">' + esc(s.rufname) + '</span>' +
+      '<span class="gr">' + esc(s.gruppe) + (warSchonDa.has(id) ? ' · war heute da' : '') + '</span></button>').join('')
       : '<div class="leer">Keine Treffer.</div>';
   }
 
@@ -873,7 +923,10 @@ $('datum').onchange = () => {
   zeichneAnwesenheit();
 };
 $('suche').oninput = zeichneAnwesenheit;
-$('filterGruppe').onchange = zeichneAnwesenheit;
+$('gruppenChips').onclick = (ev) => {
+  const b = ev.target.closest('button[data-gruppe]'); if (!b) return;
+  filterGruppe = b.dataset.gruppe; zeichneAnwesenheit();
+};
 ['statWochen', 'statGruppe', 'statSort'].forEach((id) => $(id).onchange = zeichneStatistik);
 $('expGruppe').onchange = fuelleExportSchueler;
 document.querySelectorAll('input[name=expArt]').forEach((r) => r.onchange = aktualisiereExport);

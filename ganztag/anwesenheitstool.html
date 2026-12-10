@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Anwesenheiten der Nachmittagsbetreuung erfassen – Daten bleiben nur auf diesem iPad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anwesenheit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a2c8e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Anwesenheitstool</title>
+<style>
+:root{
+  --bg:#2a2c8e;--karte:#fff;--tinte:#1f2430;--leise:#6b7280;--indigo:#312e91;
+  --navy:#1e2a78;--navy-h:#16205c;--linie:#e3e6ee;--chip:#eef0f5;--badge:#e6e8fb;
+  --gruen:#1a7f37;--gruen-bg:#e7f6ec;--rot:#c62828;--rot-bg:#fdecec;--gelb-bg:#fff6dd;--gelb:#8a5a00;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px 40px;background:var(--bg);color:var(--tinte);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+.huelle{max-width:1100px;margin:0 auto}
+.karte{background:var(--karte);border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,20,60,.12)}
+h1{margin:0;font-size:24px;color:var(--indigo);display:flex;align-items:center;gap:10px}
+h2{margin:0 0 10px;font-size:18px;color:var(--indigo)}
+h3{margin:14px 0 8px;font-size:15px;color:var(--leise);text-transform:uppercase;letter-spacing:.04em}
+.kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.leise{color:var(--leise);font-size:14px}
+button,.knopf{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;border-radius:8px;border:0;
+  background:var(--navy);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{background:var(--navy-h)}
+button.hell{background:var(--chip);color:var(--navy)}
+button.gruen{background:var(--gruen)}
+button.rot{background:var(--rot)}
+button.klein{padding:7px 12px;font-size:14px}
+button:disabled{opacity:.4}
+.reiter{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.reiter button{background:var(--chip);color:var(--navy)}
+.reiter button.aktiv{background:var(--navy);color:#fff}
+input,select{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--linie);border-radius:8px;background:#fff;color:var(--tinte)}
+input[type=search]{flex:1;min-width:180px}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zeile+.zeile{margin-top:10px}
+label.wahl{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--linie);border-radius:8px;cursor:pointer}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.eintrag{border:1.5px solid var(--linie);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.eintrag.da{border-color:#9fd5ae;background:var(--gruen-bg)}
+.eintrag.fertig{background:#fafbfd}
+.name{font-weight:600}
+.badge{display:inline-block;background:var(--badge);color:var(--indigo);border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:600}
+.hinweis{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.hinweis.gelb{background:var(--gelb-bg);color:var(--gelb)}
+.hinweis.rot{background:var(--rot-bg);color:var(--rot)}
+.hinweis.gruen{background:var(--gruen-bg);color:var(--gruen)}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}
+.kachel{background:var(--chip);border-radius:10px;padding:10px 12px}
+.kachel b{display:block;font-size:22px;color:var(--indigo)}
+.kachel span{font-size:13px;color:var(--leise)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie)}
+th{color:var(--leise);font-weight:600;font-size:13px;text-transform:uppercase}
+td.z,th.z{text-align:right;font-variant-numeric:tabular-nums}
+tr.klick{cursor:pointer}
+tr.klick:active{background:var(--chip)}
+.leer{color:var(--leise);font-style:italic;padding:8px 0}
+.versteckt{display:none!important}
+dialog{border:0;border-radius:16px;padding:20px;max-width:560px;width:calc(100% - 28px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,20,60,.45)}
+dialog h2{margin-top:0}
+.knopfreihe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.info ol{padding-left:20px}
+.info li{margin-bottom:6px}
+#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 18px;border-radius:10px;
+  font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%}
+#meldung.zeigen{opacity:1}
+</style>
+</head>
+<body>
+<div class="huelle">
+
+  <div class="karte">
+    <div class="kopf">
+      <h1>📋 Anwesenheitstool <span class="badge">Ganztag</span></h1>
+      <div class="zeile">
+        <button class="hell" id="btnInfo">ℹ️ Info</button>
+      </div>
+    </div>
+    <div class="leise" id="kopfStatus" style="margin-top:6px"></div>
+    <div class="reiter" id="reiter">
+      <button data-tab="anwesenheit" class="aktiv">Anwesenheit</button>
+      <button data-tab="statistik">Statistik</button>
+      <button data-tab="export">PDF-Export</button>
+      <button data-tab="daten">Schülerliste &amp; Daten</button>
+    </div>
+    <div id="globalHinweis"></div>
+  </div>
+
+  <!-- ================= ANWESENHEIT ================= -->
+  <section id="tab-anwesenheit">
+    <div class="karte">
+      <div class="zeile">
+        <label class="leise">Datum <input type="date" id="datum"></label>
+        <label class="wahl"><input type="radio" name="zeitmodus" value="jetzt" checked> Aktuelle Uhrzeit</label>
+        <label class="wahl"><input type="radio" name="zeitmodus" value="hand"> Uhrzeit wählen
+          <input type="time" id="zeitHand" step="60" disabled></label>
+      </div>
+      <div id="offenAlt"></div>
+    </div>
+
+    <div class="karte">
+      <h2>Anwesend <span class="badge" id="anzahlDa">0</span></h2>
+      <div class="liste" id="listeDa"></div>
+      <h3>Bereits gegangen</h3>
+      <div class="liste" id="listeFertig"></div>
+    </div>
+
+    <div class="karte">
+      <h2>Schüler anmelden</h2>
+      <div class="zeile">
+        <input type="search" id="suche" placeholder="Name suchen …" autocomplete="off">
+        <select id="filterGruppe"><option value="">Alle Gruppen</option></select>
+      </div>
+      <div class="liste" id="listeSchueler" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ================= STATISTIK ================= -->
+  <section id="tab-statistik" class="versteckt">
+    <div class="karte">
+      <div class="zeile">
+        <label class="leise">Zeitraum
+          <select id="statWochen">
+            <option value="1">letzte Woche</option><option value="2">letzte 2 Wochen</option>
+            <option value="3">letzte 3 Wochen</option><option value="4" selected>letzte 4 Wochen</option>
+          </select></label>
+        <label class="leise">Gruppe <select id="statGruppe"><option value="">Alle</option></select></label>
+        <label class="leise">Sortierung
+          <select id="statSort">
+            <option value="name">Name</option><option value="summe">Betreuungszeit</option><option value="tage">Tage</option>
+          </select></label>
+      </div>
+      <div class="leise" id="statZeitraum" style="margin-top:8px"></div>
+      <div class="kacheln" id="statKacheln"></div>
+    </div>
+    <div class="karte">
+      <table>
+        <thead><tr><th>Name</th><th>Gruppe</th><th class="z">Tage</th><th class="z">Summe</th><th class="z">Ø pro Tag</th></tr></thead>
+        <tbody id="statTabelle"></tbody>
+      </table>
+      <div class="leise" style="margin-top:8px">Zeile antippen für Einzelansicht.</div>
+    </div>
+  </section>
+
+  <!-- ================= EXPORT ================= -->
+  <section id="tab-export" class="versteckt">
+    <div class="karte">
+      <h2>PDF erstellen</h2>
+      <div class="zeile">
+        <label class="leise">Zeitraum
+          <select id="expWochen">
+            <option value="1">letzte Woche</option><option value="2">letzte 2 Wochen</option>
+            <option value="3">letzte 3 Wochen</option><option value="4" selected>letzte 4 Wochen</option>
+          </select></label>
+        <label class="leise">Gruppe <select id="expGruppe"><option value="">Alle</option></select></label>
+      </div>
+      <h3>Art des Exports</h3>
+      <div class="zeile">
+        <label class="wahl"><input type="radio" name="expArt" value="einzeln" checked> Einzelner Schüler</label>
+        <label class="wahl"><input type="radio" name="expArt" value="namentlich"> Alle – personenbezogen</label>
+        <label class="wahl"><input type="radio" name="expArt" value="anonym"> Alle – anonym</label>
+        <label class="wahl"><input type="radio" name="expArt" value="gesamt"> Nur Gesamt- &amp; Durchschnittswerte</label>
+      </div>
+      <div class="zeile" id="expSchuelerZeile">
+        <label class="leise">Schüler <select id="expSchueler"></select></label>
+      </div>
+      <div class="zeile">
+        <label class="wahl"><input type="checkbox" id="expDurchschnitt" checked> Durchschnittswerte der Gesamtgruppe anhängen</label>
+      </div>
+      <div class="knopfreihe" style="justify-content:flex-start">
+        <button id="btnPdf">📄 PDF erstellen</button>
+      </div>
+      <div class="leise" style="margin-top:10px">Beim anonymen Export werden Namen und Gruppen durch fortlaufende Nummern ersetzt.</div>
+    </div>
+  </section>
+
+  <!-- ================= DATEN ================= -->
+  <section id="tab-daten" class="versteckt">
+    <div class="karte">
+      <h2>Schülerliste (CSV)</h2>
+      <div class="leise" id="listeStatus"></div>
+      <div class="knopfreihe" style="justify-content:flex-start">
+        <button id="btnCsv">📥 CSV einlesen</button>
+        <input type="file" id="dateiCsv" accept=".csv,.txt,text/csv,text/plain" class="versteckt">
+      </div>
+      <div class="leise" style="margin-top:10px">Erwartete Spalten: SchuelerNachname, SchuelerRufname, GruppeBezeichnung, GruppeJahrgangsstufe
+        (getrennt durch Tabulator, Semikolon oder Komma). Adressen werden <b>nicht</b> übernommen.
+        Beim erneuten Einlesen bleiben alle erfassten Zeiten erhalten.</div>
+      <div id="gruppenUebersicht" style="margin-top:12px"></div>
+    </div>
+
+    <div class="karte">
+      <h2>Sicherung</h2>
+      <div class="leise" id="sicherungStatus"></div>
+      <div class="knopfreihe" style="justify-content:flex-start">
+        <button id="btnSichern">💾 Sicherung speichern</button>
+        <button class="hell" id="btnLaden">📂 Sicherung laden</button>
+        <input type="file" id="dateiJson" accept=".json,application/json" class="versteckt">
+      </div>
+      <div class="leise" style="margin-top:10px">Die Sicherung enthält Schülerliste und Zeiten. Am besten in „Dateien → Auf meinem iPad“ ablegen.</div>
+    </div>
+
+    <div class="karte">
+      <h2>Datenhaltung</h2>
+      <div class="leise">Erfasste Zeiten werden nach <b>4 Wochen (28 Tagen)</b> automatisch gelöscht.
+        Dauerhafter Speicher: <b id="persistStatus">–</b></div>
+      <div class="knopfreihe" style="justify-content:flex-start">
+        <button class="rot" id="btnAllesLoeschen">Alle Daten auf diesem Gerät löschen</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= DIALOGE ================= -->
+<dialog id="dlgEintrag">
+  <h2 id="dlgEintragTitel">Eintrag bearbeiten</h2>
+  <div class="zeile">
+    <label class="leise">Datum <input type="date" id="edDatum"></label>
+  </div>
+  <div class="zeile">
+    <label class="leise">Beginn <input type="time" id="edStart"></label>
+    <label class="leise">Ende <input type="time" id="edEnde"></label>
+    <button class="hell klein" id="edEndeLeer">Ende leeren</button>
+  </div>
+  <div id="edFehler"></div>
+  <div class="knopfreihe">
+    <button class="rot" id="edLoeschen" style="margin-right:auto">Löschen</button>
+    <button class="hell" id="edAbbruch">Abbrechen</button>
+    <button id="edSpeichern">Speichern</button>
+  </div>
+</dialog>
+
+<dialog id="dlgDetail">
+  <h2 id="detTitel"></h2>
+  <div class="leise" id="detZeitraum"></div>
+  <div class="kacheln" id="detKacheln"></div>
+  <table>
+    <thead><tr><th>Datum</th><th>Von</th><th>Bis</th><th class="z">Dauer</th></tr></thead>
+    <tbody id="detTabelle"></tbody>
+  </table>
+  <div class="knopfreihe">
+    <button class="hell" id="detPdf">📄 PDF</button>
+    <button id="detSchliessen">Schließen</button>
+  </div>
+</dialog>
+
+<dialog id="dlgInfo" class="info">
+  <h2>ℹ️ Info &amp; Einrichtung</h2>
+  <p><b>Datenschutz:</b> Dieses Tool speichert alle Schülerdaten und Zeiten <b>nur auf diesem iPad</b>.
+    Es wird nichts an einen Server übertragen. Aus der CSV werden nur Name, Vorname, Gruppe und Jahrgang übernommen.</p>
+
+  <h3>Einmalig: Als App auf den Home-Bildschirm legen</h3>
+  <ol>
+    <li>Diese Seite in <b>Safari</b> öffnen (nicht in Chrome).</li>
+    <li>Oben auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil nach oben) tippen.</li>
+    <li><b>„Zum Home-Bildschirm“</b> wählen und mit <b>„Hinzufügen“</b> bestätigen.</li>
+    <li>Ab jetzt <b>nur noch über das neue App-Symbol</b> „Anwesenheit“ öffnen.</li>
+    <li>Dort einmal unter „Schülerliste &amp; Daten“ die CSV einlesen.</li>
+  </ol>
+  <div class="hinweis gelb"><b>Wichtig:</b> Die App auf dem Home-Bildschirm hat einen eigenen Speicher. Daten, die vorher in Safari
+    eingegeben wurden, sind dort nicht sichtbar. Safari löscht Daten normaler Webseiten nach 7 Tagen ohne Nutzung –
+    über das App-Symbol passiert das nicht.</div>
+  <p id="infoModus" class="leise"></p>
+
+  <h3>Bedienung</h3>
+  <ol>
+    <li><b>Kommt:</b> Unter „Schüler anmelden“ den Namen suchen und auf „Kommt“ tippen.</li>
+    <li><b>Geht:</b> Bei „Anwesend“ auf „Geht“ tippen.</li>
+    <li>Normal wird die aktuelle Uhrzeit genommen. Mit „Uhrzeit wählen“ lässt sich eine andere Zeit eintragen.</li>
+    <li>Einträge lassen sich durch Antippen von „Bearbeiten“ korrigieren oder löschen.</li>
+    <li>Für Nachträge an anderen Tagen oben das Datum ändern.</li>
+  </ol>
+
+  <h3>Sicherung</h3>
+  <p>Regelmäßig (z. B. wöchentlich) unter „Schülerliste &amp; Daten“ eine Sicherung speichern. Geht das iPad kaputt oder wird
+    die App gelöscht, lässt sich damit alles wiederherstellen.</p>
+  <div class="knopfreihe"><button id="infoSchliessen">Schließen</button></div>
+</dialog>
+
+<div id="meldung"></div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+/* =========================================================
+   Speicher
+   ========================================================= */
+const SPEICHER_KEY = 'ganztag-anwesenheit-v1';
+const AUFBEWAHRUNG_TAGE = 28;
+let D = { schueler: {}, eintraege: [], importDatum: null, sicherungDatum: null };
+
+function laden() {
+  try {
+    const roh = localStorage.getItem(SPEICHER_KEY);
+    if (roh) D = Object.assign(D, JSON.parse(roh));
+  } catch (e) { meldung('Speicher konnte nicht gelesen werden'); }
+}
+function speichern() {
+  try { localStorage.setItem(SPEICHER_KEY, JSON.stringify(D)); }
+  catch (e) { meldung('⚠️ Speichern fehlgeschlagen!'); }
+}
+
+/* =========================================================
+   Hilfsfunktionen Datum / Zeit
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const isoDatum = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const heute = () => isoDatum(new Date());
+const jetztZeit = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const minuten = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const dauer = (e) => (e.ende ? Math.max(0, minuten(e.ende) - minuten(e.start)) : 0);
+const fmtDauer = (min) => { min = Math.round(min); return Math.floor(min / 60) + ':' + pad(min % 60) + ' h'; };
+const fmtDatum = (iso) => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; };
+const WTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const wtag = (iso) => WTAGE[new Date(iso + 'T12:00').getDay()];
+function tageZurueck(n) { const d = new Date(); d.setDate(d.getDate() - n); return isoDatum(d); }
+function zeitraumStart(wochen) { return tageZurueck(wochen * 7 - 1); }
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function meldung(text) {
+  const m = $('meldung'); m.textContent = text; m.classList.add('zeigen');
+  clearTimeout(meldung.t); meldung.t = setTimeout(() => m.classList.remove('zeigen'), 2600);
+}
+const sName = (s) => s ? s.nachname + ', ' + s.rufname : '(unbekannt)';
+const sortName = (a, b) => sName(a).localeCompare(sName(b), 'de');
+
+/* =========================================================
+   Automatisches Löschen nach 28 Tagen
+   ========================================================= */
+function aufraeumen() {
+  const grenze = tageZurueck(AUFBEWAHRUNG_TAGE - 1);
+  const vorher = D.eintraege.length;
+  D.eintraege = D.eintraege.filter((e) => e.datum >= grenze);
+  // Schüler, die nicht mehr in der Liste stehen und keine Einträge mehr haben, entfernen
+  const mitEintrag = new Set(D.eintraege.map((e) => e.sid));
+  for (const [id, s] of Object.entries(D.schueler))
+    if (s.inaktiv && !mitEintrag.has(id)) delete D.schueler[id];
+  if (D.eintraege.length !== vorher) speichern();
+}
+
+/* =========================================================
+   CSV-Import
+   ========================================================= */
+function dekodieren(buffer) {
+  let text = new TextDecoder('utf-8').decode(buffer);
+  if (text.includes('�')) text = new TextDecoder('windows-1252').decode(buffer);
+  return text.replace(/^﻿/, '');
+}
+function csvZerlegen(text) {
+  const ersteZeile = text.split(/\r?\n/)[0];
+  const zaehle = (z) => ersteZeile.split(z).length - 1;
+  const trenner = ['\t', ';', ','].sort((a, b) => zaehle(b) - zaehle(a))[0];
+  const zeilen = []; let feld = '', zeile = [], inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { feld += '"'; i++; } else inQ = false; }
+      else feld += c;
+    } else if (c === '"') inQ = true;
+    else if (c === trenner) { zeile.push(feld); feld = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      zeile.push(feld); zeilen.push(zeile); zeile = []; feld = '';
+    } else feld += c;
+  }
+  if (feld !== '' || zeile.length) { zeile.push(feld); zeilen.push(zeile); }
+  return zeilen.filter((z) => z.some((f) => f.trim() !== ''));
+}
+function csvEinlesen(text) {
+  const zeilen = csvZerlegen(text);
+  if (zeilen.length < 2) throw new Error('Die Datei enthält keine Schüler.');
+  const kopf = zeilen[0].map((h) => h.trim().toLowerCase());
+  const spalte = (...namen) => kopf.findIndex((h) => namen.includes(h));
+  const iN = spalte('schuelernachname', 'nachname', 'name');
+  const iR = spalte('schuelerrufname', 'rufname', 'vorname');
+  const iG = spalte('gruppebezeichnung', 'gruppe', 'klasse');
+  const iJ = spalte('gruppejahrgangsstufe', 'jahrgangsstufe', 'jahrgang');
+  if (iN < 0 || iR < 0) throw new Error('Spalten „SchuelerNachname“ und „SchuelerRufname“ nicht gefunden.');
+
+  const roh = zeilen.slice(1).map((z) => ({
+    nachname: (z[iN] || '').trim(), rufname: (z[iR] || '').trim(),
+    gruppe: iG >= 0 ? (z[iG] || '').trim() : '', jahrgang: iJ >= 0 ? (z[iJ] || '').trim() : ''
+  })).filter((s) => s.nachname || s.rufname);
+
+  // Schlüssel: Nachname|Rufname – bei Namensgleichheit zusätzlich Gruppe
+  const basis = (s) => (s.nachname + '|' + s.rufname).toLowerCase();
+  const zaehler = {};
+  roh.forEach((s) => { zaehler[basis(s)] = (zaehler[basis(s)] || 0) + 1; });
+  const neu = {};
+  roh.forEach((s) => {
+    const id = zaehler[basis(s)] > 1 ? basis(s) + '|' + s.gruppe.toLowerCase() : basis(s);
+    neu[id] = s;
+  });
+
+  let hinzu = 0, weg = 0;
+  for (const id of Object.keys(neu)) if (!D.schueler[id] || D.schueler[id].inaktiv) hinzu++;
+  const mitEintrag = new Set(D.eintraege.map((e) => e.sid));
+  for (const [id, s] of Object.entries(D.schueler)) {
+    if (neu[id]) continue;
+    if (!s.inaktiv) weg++;
+    if (mitEintrag.has(id)) neu[id] = Object.assign({}, s, { inaktiv: true });
+  }
+  D.schueler = neu;
+  D.importDatum = new Date().toISOString();
+  speichern();
+  return { anzahl: roh.length, hinzu, weg };
+}
+
+/* =========================================================
+   Erfassung
+   ========================================================= */
+const gewaehltesDatum = () => $('datum').value || heute();
+function erfassungsZeit() {
+  const hand = document.querySelector('input[name=zeitmodus]:checked').value === 'hand';
+  if (hand) {
+    if (!$('zeitHand').value) { meldung('Bitte eine Uhrzeit wählen'); return null; }
+    return $('zeitHand').value;
+  }
+  return jetztZeit();
+}
+function kommt(sid) {
+  const zeit = erfassungsZeit(); if (!zeit) return;
+  const datum = gewaehltesDatum();
+  if (D.eintraege.some((e) => e.sid === sid && e.datum === datum && !e.ende)) { meldung('Ist bereits angemeldet'); return; }
+  D.eintraege.push({ id: neueId(), sid, datum, start: zeit, ende: null });
+  speichern(); zeichneAnwesenheit();
+  meldung(sName(D.schueler[sid]) + ' – Kommt ' + zeit);
+}
+function geht(eid) {
+  const zeit = erfassungsZeit(); if (!zeit) return;
+  const e = D.eintraege.find((x) => x.id === eid); if (!e) return;
+  if (minuten(zeit) < minuten(e.start)) { meldung('Ende liegt vor dem Beginn (' + e.start + ')'); return; }
+  e.ende = zeit; speichern(); zeichneAnwesenheit();
+  meldung(sName(D.schueler[e.sid]) + ' – Geht ' + zeit);
+}
+
+/* =========================================================
+   Anzeige: Anwesenheit
+   ========================================================= */
+function gruppenListe() {
+  return [...new Set(Object.values(D.schueler).filter((s) => !s.inaktiv).map((s) => s.gruppe).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+}
+function fuelleGruppen() {
+  const gr = gruppenListe();
+  for (const id of ['filterGruppe', 'statGruppe', 'expGruppe']) {
+    const sel = $(id), alt = sel.value;
+    sel.innerHTML = '<option value="">' + (id === 'filterGruppe' ? 'Alle Gruppen' : 'Alle') + '</option>' +
+      gr.map((g) => '<option>' + esc(g) + '</option>').join('');
+    if (gr.includes(alt)) sel.value = alt;
+  }
+}
+function zeichneAnwesenheit() {
+  const datum = gewaehltesDatum();
+  const tag = D.eintraege.filter((e) => e.datum === datum);
+  const offen = tag.filter((e) => !e.ende).sort((a, b) => sortName(D.schueler[a.sid], D.schueler[b.sid]));
+  const fertig = tag.filter((e) => e.ende).sort((a, b) => b.ende.localeCompare(a.ende));
+
+  $('anzahlDa').textContent = offen.length;
+  $('listeDa').innerHTML = offen.length ? offen.map((e) => {
+    const s = D.schueler[e.sid];
+    return '<div class="eintrag da"><div><div class="name">' + esc(sName(s)) + '</div>' +
+      '<div class="leise">' + (s && s.gruppe ? '<span class="badge">' + esc(s.gruppe) + '</span> ' : '') + 'seit ' + e.start + '</div></div>' +
+      '<div class="zeile"><button class="hell klein" data-bearb="' + e.id + '">✏️</button>' +
+      '<button class="rot" data-geht="' + e.id + '">Geht</button></div></div>';
+  }).join('') : '<div class="leer">Niemand angemeldet.</div>';
+
+  $('listeFertig').innerHTML = fertig.length ? fertig.map((e) => {
+    const s = D.schueler[e.sid];
+    return '<div class="eintrag fertig"><div><div class="name">' + esc(sName(s)) + '</div>' +
+      '<div class="leise">' + e.start + ' – ' + e.ende + ' · ' + fmtDauer(dauer(e)) + '</div></div>' +
+      '<button class="hell klein" data-bearb="' + e.id + '">✏️</button></div>';
+  }).join('') : '<div class="leer">Noch niemand gegangen.</div>';
+
+  // Liste zum Anmelden
+  const da = new Set(offen.map((e) => e.sid));
+  const q = $('suche').value.trim().toLowerCase();
+  const g = $('filterGruppe').value;
+  const alle = Object.entries(D.schueler).filter(([id, s]) => !s.inaktiv && !da.has(id))
+    .filter(([, s]) => !g || s.gruppe === g)
+    .filter(([, s]) => !q || (s.nachname + ' ' + s.rufname + ' ' + s.rufname + ' ' + s.nachname).toLowerCase().includes(q))
+    .sort((a, b) => sortName(a[1], b[1]));
+  if (!Object.keys(D.schueler).length) {
+    $('listeSchueler').innerHTML = '<div class="leer">Noch keine Schülerliste. Bitte unter „Schülerliste &amp; Daten“ die CSV einlesen.</div>';
+  } else {
+    const warSchonDa = new Set(fertig.map((e) => e.sid));
+    $('listeSchueler').innerHTML = alle.length ? alle.map(([id, s]) =>
+      '<div class="eintrag"><div><div class="name">' + esc(sName(s)) + '</div><div class="leise">' +
+      (s.gruppe ? '<span class="badge">' + esc(s.gruppe) + '</span>' : '') + (warSchonDa.has(id) ? ' heute schon da gewesen' : '') +
+      '</div></div><button class="gruen" data-kommt="' + esc(id) + '">Kommt</button></div>').join('')
+      : '<div class="leer">Keine Treffer.</div>';
+  }
+
+  // Offene Einträge von früheren Tagen
+  const alt = D.eintraege.filter((e) => !e.ende && e.datum < heute());
+  $('offenAlt').innerHTML = alt.length ? '<div class="hinweis gelb">⚠️ ' + alt.length +
+    ' Eintrag/Einträge ohne Ende an früheren Tagen – diese zählen nicht in der Statistik:<br>' +
+    alt.map((e) => esc(sName(D.schueler[e.sid])) + ' (' + fmtDatum(e.datum) + ', ab ' + e.start + ') ' +
+      '<button class="hell klein" data-bearb="' + e.id + '">Ende eintragen</button>').join('<br>') + '</div>' : '';
+}
+
+/* =========================================================
+   Bearbeiten-Dialog
+   ========================================================= */
+let edId = null;
+function oeffneBearbeiten(id) {
+  const e = D.eintraege.find((x) => x.id === id); if (!e) return;
+  edId = id;
+  $('dlgEintragTitel').textContent = sName(D.schueler[e.sid]);
+  $('edDatum').value = e.datum; $('edStart').value = e.start; $('edEnde').value = e.ende || '';
+  $('edDatum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1); $('edDatum').max = heute();
+  $('edFehler').innerHTML = '';
+  $('dlgEintrag').showModal();
+}
+$('edSpeichern').onclick = () => {
+  const e = D.eintraege.find((x) => x.id === edId); if (!e) return;
+  const datum = $('edDatum').value, start = $('edStart').value, ende = $('edEnde').value || null;
+  const fehler = (t) => { $('edFehler').innerHTML = '<div class="hinweis rot">' + t + '</div>'; };
+  if (!datum || !start) return fehler('Datum und Beginn sind nötig.');
+  if (ende && minuten(ende) <= minuten(start)) return fehler('Das Ende muss nach dem Beginn liegen (gleicher Tag).');
+  Object.assign(e, { datum, start, ende });
+  speichern(); $('dlgEintrag').close(); allesZeichnen(); meldung('Gespeichert');
+};
+$('edLoeschen').onclick = () => {
+  if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+  D.eintraege = D.eintraege.filter((x) => x.id !== edId);
+  speichern(); $('dlgEintrag').close(); allesZeichnen(); meldung('Eintrag gelöscht');
+};
+$('edAbbruch').onclick = () => $('dlgEintrag').close();
+$('edEndeLeer').onclick = () => { $('edEnde').value = ''; };
+
+/* =========================================================
+   Statistik
+   ========================================================= */
+function auswerten(wochen, gruppe) {
+  const von = zeitraumStart(wochen), bis = heute();
+  const eint = D.eintraege.filter((e) => e.ende && e.datum >= von && e.datum <= bis)
+    .filter((e) => !gruppe || (D.schueler[e.sid] && D.schueler[e.sid].gruppe === gruppe));
+  const pro = {};
+  for (const e of eint) {
+    const p = pro[e.sid] || (pro[e.sid] = { sid: e.sid, tage: new Set(), min: 0, eintraege: [] });
+    p.tage.add(e.datum); p.min += dauer(e); p.eintraege.push(e);
+  }
+  const liste = Object.values(pro).map((p) => ({ ...p, anzTage: p.tage.size, schnitt: p.min / p.tage.size }));
+  const summe = liste.reduce((a, p) => a + p.min, 0);
+  const kindTage = liste.reduce((a, p) => a + p.anzTage, 0);
+  // Betreuungstage (Tage mit mindestens einem Kind) und Kinder pro Tag
+  const proTag = {};
+  for (const e of eint) (proTag[e.datum] || (proTag[e.datum] = new Set())).add(e.sid);
+  const oeffTage = Object.keys(proTag).length;
+  const kinderProTag = oeffTage ? Object.values(proTag).reduce((a, s) => a + s.size, 0) / oeffTage : 0;
+  // Wochentage
+  const wt = {};
+  for (const [d, s] of Object.entries(proTag)) {
+    const w = wtag(d); const x = wt[w] || (wt[w] = { tage: 0, kinder: 0, min: 0 });
+    x.tage++; x.kinder += s.size;
+  }
+  for (const e of eint) wt[wtag(e.datum)].min += dauer(e);
+  return {
+    von, bis, liste, summe, kindTage, oeffTage, kinderProTag, wt,
+    kinder: liste.length,
+    schnittKind: liste.length ? summe / liste.length : 0,
+    schnittKindTag: kindTage ? summe / kindTage : 0
+  };
+}
+function sortiere(liste, art) {
+  const l = [...liste];
+  if (art === 'summe') l.sort((a, b) => b.min - a.min);
+  else if (art === 'tage') l.sort((a, b) => b.anzTage - a.anzTage || b.min - a.min);
+  else l.sort((a, b) => sortName(D.schueler[a.sid], D.schueler[b.sid]));
+  return l;
+}
+function kachelnHtml(a) {
+  const k = (wert, text) => '<div class="kachel"><b>' + wert + '</b><span>' + text + '</span></div>';
+  return k(a.kinder, 'Kinder betreut') + k(a.oeffTage, 'Betreuungstage') + k(fmtDauer(a.summe), 'Betreuungszeit gesamt') +
+    k(fmtDauer(a.schnittKind), 'Ø pro Kind im Zeitraum') + k(fmtDauer(a.schnittKindTag), 'Ø pro Kind und Tag') +
+    k(a.kinderProTag.toFixed(1).replace('.', ','), 'Ø Kinder pro Betreuungstag');
+}
+function zeichneStatistik() {
+  const a = auswerten(+$('statWochen').value, $('statGruppe').value);
+  $('statZeitraum').textContent = 'Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis);
+  $('statKacheln').innerHTML = kachelnHtml(a);
+  const l = sortiere(a.liste, $('statSort').value);
+  $('statTabelle').innerHTML = l.length ? l.map((p) => {
+    const s = D.schueler[p.sid];
+    return '<tr class="klick" data-detail="' + esc(p.sid) + '"><td>' + esc(sName(s)) + '</td><td>' + esc(s ? s.gruppe : '') +
+      '</td><td class="z">' + p.anzTage + '</td><td class="z">' + fmtDauer(p.min) + '</td><td class="z">' + fmtDauer(p.schnitt) + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="leer">Keine abgeschlossenen Einträge im Zeitraum.</td></tr>';
+}
+let detSid = null;
+function oeffneDetail(sid) {
+  detSid = sid;
+  const wochen = +$('statWochen').value;
+  const a = auswerten(wochen, '');
+  const p = a.liste.find((x) => x.sid === sid);
+  $('detTitel').textContent = sName(D.schueler[sid]);
+  $('detZeitraum').textContent = 'Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis);
+  const k = (w, t) => '<div class="kachel"><b>' + w + '</b><span>' + t + '</span></div>';
+  $('detKacheln').innerHTML = p ? k(p.anzTage, 'Tage') + k(fmtDauer(p.min), 'Summe') + k(fmtDauer(p.schnitt), 'Ø pro Tag') : '';
+  const e = p ? [...p.eintraege].sort((x, y) => (x.datum + x.start).localeCompare(y.datum + y.start)) : [];
+  $('detTabelle').innerHTML = e.map((x) => '<tr><td>' + wtag(x.datum) + ', ' + fmtDatum(x.datum) + '</td><td>' + x.start +
+    '</td><td>' + x.ende + '</td><td class="z">' + fmtDauer(dauer(x)) + '</td></tr>').join('');
+  $('dlgDetail').showModal();
+}
+$('detSchliessen').onclick = () => $('dlgDetail').close();
+$('detPdf').onclick = () => { pdfErstellen('einzeln', +$('statWochen').value, '', detSid, true); };
+
+/* =========================================================
+   PDF-Export
+   ========================================================= */
+function pdfErstellen(art, wochen, gruppe, sid, mitSchnitt) {
+  if (!window.jspdf) { meldung('PDF-Bibliothek nicht geladen'); return; }
+  const a = auswerten(wochen, gruppe);
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  const L = 15, R = 195, UNTEN = 280;
+  let y = 18;
+  const titel = { einzeln: 'Einzelnachweis', namentlich: 'Übersicht (personenbezogen)', anonym: 'Übersicht (anonym)', gesamt: 'Gesamt- und Durchschnittswerte' }[art];
+
+  const fuss = () => {
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
+      doc.text('Erstellt am ' + fmtDatum(heute()) + ' ' + jetztZeit(), L, 290);
+      doc.text('Seite ' + i + ' von ' + n, R, 290, { align: 'right' });
+    }
+    doc.setTextColor(0);
+  };
+  const neueSeiteWennNoetig = (h) => { if (y + h > UNTEN) { doc.addPage(); y = 18; return true; } return false; };
+  const ueberschrift = (t) => { neueSeiteWennNoetig(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(t, L, y); y += 7; doc.setFont('helvetica', 'normal'); };
+  const tabelle = (spalten, zeilen) => {
+    // spalten: [{t, w, r}] (r = rechtsbündig)
+    const kopf = () => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setFillColor(230, 232, 251);
+      doc.rect(L, y - 4.5, R - L, 6.5, 'F');
+      let x = L + 1.5;
+      for (const s of spalten) { doc.text(s.t, s.r ? x + s.w - 3 : x, y, s.r ? { align: 'right' } : undefined); x += s.w; }
+      y += 6.5; doc.setFont('helvetica', 'normal');
+    };
+    kopf();
+    zeilen.forEach((z, i) => {
+      if (neueSeiteWennNoetig(6)) kopf();
+      if (z.fett) doc.setFont('helvetica', 'bold');
+      if (i % 2 === 1 && !z.fett) { doc.setFillColor(246, 247, 250); doc.rect(L, y - 4.3, R - L, 6, 'F'); }
+      let x = L + 1.5;
+      z.werte.forEach((w, j) => {
+        const s = spalten[j];
+        const t = doc.splitTextToSize(String(w), s.w - 2)[0];
+        doc.text(t, s.r ? x + s.w - 3 : x, y, s.r ? { align: 'right' } : undefined); x += s.w;
+      });
+      if (z.fett) { doc.setDrawColor(150); doc.line(L, y - 4.5, R, y - 4.5); doc.setFont('helvetica', 'normal'); }
+      y += 6;
+    });
+    y += 4;
+  };
+  const gesamtBlock = () => {
+    ueberschrift('Gesamtwerte' + (gruppe ? ' (Gruppe ' + gruppe + ')' : ' (alle Gruppen)'));
+    tabelle([{ t: 'Kennzahl', w: 120 }, { t: 'Wert', w: 60, r: true }], [
+      { werte: ['Betreute Kinder', a.kinder] },
+      { werte: ['Betreuungstage (Tage mit Betreuung)', a.oeffTage] },
+      { werte: ['Betreuungszeit gesamt', fmtDauer(a.summe)] },
+      { werte: ['Ø Betreuungszeit pro Kind im Zeitraum', fmtDauer(a.schnittKind)] },
+      { werte: ['Ø Betreuungszeit pro Kind und Tag', fmtDauer(a.schnittKindTag)] },
+      { werte: ['Ø Kinder pro Betreuungstag', a.kinderProTag.toFixed(1).replace('.', ',')] }
+    ]);
+    const reihen = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].filter((w) => a.wt[w]).map((w) => {
+      const x = a.wt[w];
+      return { werte: [w, x.tage, (x.kinder / x.tage).toFixed(1).replace('.', ','), fmtDauer(x.min / x.kinder)] };
+    });
+    if (reihen.length) {
+      ueberschrift('Nach Wochentag');
+      tabelle([{ t: 'Wochentag', w: 45 }, { t: 'Tage', w: 40, r: true }, { t: 'Ø Kinder', w: 45, r: true }, { t: 'Ø Zeit pro Kind', w: 50, r: true }], reihen);
+    }
+  };
+
+  // Kopf
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+  doc.text('Nachmittagsbetreuung – Betreuungszeiten', L, y); y += 7;
+  doc.setFontSize(12); doc.text(titel, L, y); y += 6;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  doc.text('Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis) + (gruppe && art !== 'einzeln' ? '   ·   Gruppe: ' + gruppe : ''), L, y); y += 10;
+
+  let dateiname = 'Betreuung_' + art;
+  if (art === 'einzeln') {
+    const s = D.schueler[sid];
+    if (!s) { meldung('Bitte einen Schüler wählen'); return; }
+    const p = a.liste.find((x) => x.sid === sid);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+    doc.text(sName(s) + (s.gruppe ? '   (' + s.gruppe + ')' : ''), L, y); y += 8;
+    doc.setFont('helvetica', 'normal');
+    const eint = p ? [...p.eintraege].sort((x, z) => (x.datum + x.start).localeCompare(z.datum + z.start)) : [];
+    tabelle([{ t: 'Datum', w: 50 }, { t: 'Beginn', w: 35 }, { t: 'Ende', w: 35 }, { t: 'Dauer', w: 60, r: true }],
+      eint.length ? eint.map((e) => ({ werte: [wtag(e.datum) + ', ' + fmtDatum(e.datum), e.start, e.ende, fmtDauer(dauer(e))] }))
+        .concat([{ fett: true, werte: ['Summe (' + (p ? p.anzTage : 0) + ' Tage)', '', '', fmtDauer(p ? p.min : 0)] },
+                 { fett: true, werte: ['Ø pro Tag', '', '', fmtDauer(p ? p.schnitt : 0)] }])
+        : [{ werte: ['Keine Einträge im Zeitraum', '', '', ''] }]);
+    dateiname = 'Betreuung_' + s.nachname + '_' + s.rufname;
+    if (mitSchnitt) {
+      ueberschrift('Vergleich mit der Gesamtgruppe');
+      tabelle([{ t: '', w: 100 }, { t: 'Schüler', w: 40, r: true }, { t: 'Ø Gruppe', w: 40, r: true }], [
+        { werte: ['Betreuungstage', p ? p.anzTage : 0, (a.kinder ? a.kindTage / a.kinder : 0).toFixed(1).replace('.', ',')] },
+        { werte: ['Betreuungszeit im Zeitraum', fmtDauer(p ? p.min : 0), fmtDauer(a.schnittKind)] },
+        { werte: ['Betreuungszeit pro Tag', fmtDauer(p ? p.schnitt : 0), fmtDauer(a.schnittKindTag)] }
+      ]);
+    }
+  } else if (art === 'namentlich' || art === 'anonym') {
+    const l = sortiere(a.liste, 'name');
+    const anonym = art === 'anonym';
+    const sp = anonym
+      ? [{ t: 'Nr.', w: 30 }, { t: 'Tage', w: 45, r: true }, { t: 'Summe', w: 55, r: true }, { t: 'Ø pro Tag', w: 50, r: true }]
+      : [{ t: 'Name', w: 70 }, { t: 'Gruppe', w: 25 }, { t: 'Tage', w: 20, r: true }, { t: 'Summe', w: 35, r: true }, { t: 'Ø pro Tag', w: 30, r: true }];
+    const reihen = (anonym ? [...l].sort((x, z) => z.min - x.min) : l).map((p, i) => {
+      const s = D.schueler[p.sid];
+      return { werte: anonym ? ['Kind ' + (i + 1), p.anzTage, fmtDauer(p.min), fmtDauer(p.schnitt)]
+        : [sName(s), s ? s.gruppe : '', p.anzTage, fmtDauer(p.min), fmtDauer(p.schnitt)] };
+    });
+    if (!reihen.length) reihen.push({ werte: sp.map((x, i) => i === 0 ? 'Keine Einträge im Zeitraum' : '') });
+    tabelle(sp, reihen);
+    if (mitSchnitt) gesamtBlock();
+  } else {
+    gesamtBlock();
+  }
+  fuss();
+  const blob = doc.output('blob');
+  dateiTeilen(blob, dateiname.replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, '_') + '_' + heute() + '.pdf', 'application/pdf');
+}
+
+/* Datei weitergeben: Teilen-Menü (iPad) oder Download */
+function dateiTeilen(blob, name, typ) {
+  const datei = new File([blob], name, { type: typ });
+  if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+    navigator.share({ files: [datei] }).catch((e) => { if (e.name !== 'AbortError') herunterladen(blob, name); });
+  } else herunterladen(blob, name);
+}
+function herunterladen(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+function fuelleExportSchueler() {
+  const g = $('expGruppe').value, alt = $('expSchueler').value;
+  const l = Object.entries(D.schueler).filter(([, s]) => !g || s.gruppe === g).sort((a, b) => sortName(a[1], b[1]));
+  $('expSchueler').innerHTML = l.length ? l.map(([id, s]) => '<option value="' + esc(id) + '">' + esc(sName(s)) +
+    (s.gruppe ? ' (' + esc(s.gruppe) + ')' : '') + '</option>').join('') : '<option value="">– keine Schüler –</option>';
+  if (l.some(([id]) => id === alt)) $('expSchueler').value = alt;
+}
+function exportArt() { return document.querySelector('input[name=expArt]:checked').value; }
+function aktualisiereExport() {
+  const art = exportArt();
+  $('expSchuelerZeile').classList.toggle('versteckt', art !== 'einzeln');
+  $('expDurchschnitt').closest('.zeile').classList.toggle('versteckt', art === 'gesamt');
+  fuelleExportSchueler();
+}
+$('btnPdf').onclick = () => {
+  const art = exportArt();
+  pdfErstellen(art, +$('expWochen').value, art === 'einzeln' ? '' : $('expGruppe').value, $('expSchueler').value, $('expDurchschnitt').checked);
+};
+
+/* =========================================================
+   Daten-Reiter
+   ========================================================= */
+function zeichneDaten() {
+  const aktiv = Object.values(D.schueler).filter((s) => !s.inaktiv);
+  $('listeStatus').innerHTML = aktiv.length
+    ? '<b>' + aktiv.length + ' Schüler</b> geladen' + (D.importDatum ? ' · zuletzt eingelesen am ' + new Date(D.importDatum).toLocaleString('de-DE') : '')
+    : 'Noch keine Schülerliste eingelesen.';
+  const gr = {};
+  aktiv.forEach((s) => { const k = s.gruppe || '(ohne Gruppe)'; gr[k] = (gr[k] || 0) + 1; });
+  $('gruppenUebersicht').innerHTML = Object.keys(gr).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
+    .map((k) => '<span class="badge" style="margin:0 4px 4px 0">' + esc(k) + ': ' + gr[k] + '</span>').join('');
+  $('sicherungStatus').textContent = D.sicherungDatum
+    ? 'Letzte Sicherung: ' + new Date(D.sicherungDatum).toLocaleString('de-DE')
+    : 'Noch keine Sicherung gespeichert.';
+}
+$('btnCsv').onclick = () => $('dateiCsv').click();
+$('dateiCsv').onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const r = csvEinlesen(dekodieren(await f.arrayBuffer()));
+    allesZeichnen();
+    meldung(r.anzahl + ' Schüler eingelesen' + (r.hinzu ? ', ' + r.hinzu + ' neu' : '') + (r.weg ? ', ' + r.weg + ' nicht mehr enthalten' : ''));
+  } catch (e) { alert('CSV konnte nicht eingelesen werden:\n' + e.message); }
+};
+$('btnSichern').onclick = () => {
+  D.sicherungDatum = new Date().toISOString(); speichern();
+  const blob = new Blob([JSON.stringify({ typ: 'ganztag-anwesenheit', version: 1, daten: D }, null, 1)], { type: 'application/json' });
+  dateiTeilen(blob, 'Anwesenheit_Sicherung_' + heute() + '.json', 'application/json');
+  allesZeichnen();
+};
+$('btnLaden').onclick = () => $('dateiJson').click();
+$('dateiJson').onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.typ !== 'ganztag-anwesenheit' || !j.daten || !j.daten.schueler) throw new Error('Keine gültige Sicherungsdatei.');
+    if (!confirm('Die aktuellen Daten auf diesem iPad werden durch die Sicherung ersetzt. Fortfahren?')) return;
+    D = Object.assign({ schueler: {}, eintraege: [], importDatum: null, sicherungDatum: null }, j.daten);
+    aufraeumen(); speichern(); allesZeichnen(); meldung('Sicherung geladen');
+  } catch (e) { alert('Sicherung konnte nicht geladen werden:\n' + e.message); }
+};
+$('btnAllesLoeschen').onclick = () => {
+  if (!confirm('Wirklich ALLE Schüler und Zeiten auf diesem iPad löschen?')) return;
+  if (!confirm('Letzte Rückfrage: Das kann nicht rückgängig gemacht werden. Löschen?')) return;
+  D = { schueler: {}, eintraege: [], importDatum: null, sicherungDatum: null };
+  speichern(); allesZeichnen(); meldung('Alle Daten gelöscht');
+};
+
+/* =========================================================
+   Kopf / Hinweise
+   ========================================================= */
+const istHomeApp = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function zeichneKopf() {
+  const n = Object.values(D.schueler).filter((s) => !s.inaktiv).length;
+  const d = new Date();
+  $('kopfStatus').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+    ' · ' + n + ' Schüler in der Liste';
+  let h = '';
+  if (!istHomeApp()) h += '<div class="hinweis gelb">Diese Seite läuft im Browser. Für dauerhaftes Speichern bitte als App auf den Home-Bildschirm legen – siehe <b>ℹ️ Info</b>.</div>';
+  const tageSeitSicherung = D.sicherungDatum ? (Date.now() - new Date(D.sicherungDatum)) / 864e5 : Infinity;
+  if (D.eintraege.length && tageSeitSicherung > 7)
+    h += '<div class="hinweis gelb">💾 Seit über einer Woche keine Sicherung. Unter „Schülerliste &amp; Daten“ sichern.</div>';
+  $('globalHinweis').innerHTML = h;
+  $('infoModus').textContent = istHomeApp() ? '✅ Läuft gerade als App vom Home-Bildschirm.' : '⚠️ Läuft gerade im Browser, nicht als App.';
+}
+function allesZeichnen() {
+  fuelleGruppen(); zeichneKopf(); zeichneAnwesenheit(); zeichneStatistik(); aktualisiereExport(); zeichneDaten();
+}
+
+/* =========================================================
+   Ereignisse
+   ========================================================= */
+$('reiter').onclick = (ev) => {
+  const b = ev.target.closest('button[data-tab]'); if (!b) return;
+  document.querySelectorAll('#reiter button').forEach((x) => x.classList.toggle('aktiv', x === b));
+  document.querySelectorAll('section[id^=tab-]').forEach((s) => s.classList.toggle('versteckt', s.id !== 'tab-' + b.dataset.tab));
+  aufraeumen(); allesZeichnen();
+};
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-kommt],[data-geht],[data-bearb],[data-detail]'); if (!t) return;
+  if (t.dataset.kommt) kommt(t.dataset.kommt);
+  else if (t.dataset.geht) geht(t.dataset.geht);
+  else if (t.dataset.bearb) oeffneBearbeiten(t.dataset.bearb);
+  else if (t.dataset.detail) oeffneDetail(t.dataset.detail);
+});
+document.querySelectorAll('input[name=zeitmodus]').forEach((r) => r.onchange = () => {
+  const hand = document.querySelector('input[name=zeitmodus]:checked').value === 'hand';
+  $('zeitHand').disabled = !hand;
+  if (hand && !$('zeitHand').value) $('zeitHand').value = jetztZeit();
+});
+$('datum').onchange = () => {
+  if (!$('datum').value) $('datum').value = heute();
+  if ($('datum').value !== heute()) {   // Nachtrag: Uhrzeit von Hand
+    document.querySelector('input[name=zeitmodus][value=hand]').checked = true;
+    $('zeitHand').disabled = false;
+    if (!$('zeitHand').value) $('zeitHand').value = jetztZeit();
+  }
+  zeichneAnwesenheit();
+};
+$('suche').oninput = zeichneAnwesenheit;
+$('filterGruppe').onchange = zeichneAnwesenheit;
+['statWochen', 'statGruppe', 'statSort'].forEach((id) => $(id).onchange = zeichneStatistik);
+$('expGruppe').onchange = fuelleExportSchueler;
+document.querySelectorAll('input[name=expArt]').forEach((r) => r.onchange = aktualisiereExport);
+$('btnInfo').onclick = () => $('dlgInfo').showModal();
+$('infoSchliessen').onclick = () => $('dlgInfo').close();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { aufraeumen(); allesZeichnen(); }
+});
+
+/* =========================================================
+   Start
+   ========================================================= */
+laden();
+aufraeumen();
+$('datum').value = heute();
+$('datum').max = heute();
+$('datum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1);
+allesZeichnen();
+setInterval(() => {      // Tageswechsel und Aufräumen bei Dauerbetrieb
+  const war = $('datum').max;
+  if (war !== heute()) { $('datum').max = heute(); $('datum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1); if ($('datum').value === war) $('datum').value = heute(); }
+  aufraeumen(); zeichneKopf();
+}, 60000);
+
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().then((p) => { $('persistStatus').textContent = p ? 'ja' : 'nein (bitte als App nutzen)'; })
+    .catch(() => { $('persistStatus').textContent = 'unbekannt'; });
+} else $('persistStatus').textContent = 'nicht unterstützt';
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (!localStorage.getItem(SPEICHER_KEY) && istHomeApp() === false) {
+  // Erster Aufruf im Browser: Einrichtungshinweis zeigen
+  setTimeout(() => $('dlgInfo').showModal(), 400);
+}
+</script>
+</body>
+</html>

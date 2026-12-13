@@ -1,7 +1,0 @@
-{
-  "name": "Sprintmessung",
-  "adresse": "/sport/sprintmessung/",
-  "welten": ["schule", "handball"],
-  "sql": [],
-  "hinweis": "Speicher gebündelt, UMZUG.md angelegt (noch keine Datenbank)."
-}

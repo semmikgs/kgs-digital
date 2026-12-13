@@ -6,7 +6,8 @@
   – Repo ist **noch nicht auf dem Server**: Einrichtung mit Ole absprechen (Handarbeit).
 - **Adresse:** `/sport/sprintmessung/`
 - **Welten:** `["schule", "handball"]` (Sportunterricht und Training)
-- Bisherige Adresse auf GitHub Pages: `sport/tools/sprint-zeitmessung.html` leitet auf den neuen Ordner weiter.
+- Bisherige Adresse auf GitHub Pages: `sport/tools/sprint-zeitmessung.html` zeigt (Branch `entwicklung`, vom Server-Claude) einen Hinweis mit Link auf lehrkram.de und bietet alte Daten als Sicherung an. Erst nach `main`, wenn das Tool auf lehrkram.de live ist.
+- Daten ziehen nicht von selbst mit (andere Adresse = anderer Browser-Speicher): Sicherung herunterladen und im Tool unter „Sicherung laden“ einspielen. Innerhalb derselben Adresse übernimmt `lib/speicher.js` das alte Format `kgs-sprint-v1` automatisch.
 
 ## Was gespeichert wird
 Alle Zugriffe laufen über `lib/speicher.js` (Form wie `Lehrkram.speicher`). Schlüssel im Browser:

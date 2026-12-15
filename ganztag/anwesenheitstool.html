@@ -163,9 +163,9 @@ table.heat td:first-child{font-weight:600}
     <div id="sHinweis"></div>
   </div>
   <div class="karte" id="sEingabeKarte">
-    <div class="s-titel">Wie heißt du mit Nachnamen?</div>
-    <div class="leise" style="font-size:16px">Tippe deinen Nachnamen ein. Danach wählst du deine Klasse und deinen Namen.</div>
-    <input id="sEingabe" type="text" placeholder="Nachname …" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+    <div class="s-titel">Wie heißt du?</div>
+    <div class="leise" style="font-size:16px">Tippe deinen Vornamen ein. Danach wählst du deine Klasse und deinen Namen.</div>
+    <input id="sEingabe" type="text" placeholder="Vorname …" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
     <div class="s-vorschlaege" id="sVorschlaege"></div>
     <div class="s-hilfe" id="sHilfe"></div>
   </div>
@@ -701,19 +701,22 @@ function sZuruecksetzen() {
   sZeichnen(); zeichneKopf(); sFokus();
 }
 function sTreffer() {
+  // Vorname zuerst (z. B. „Lisa“ oder „Lisa M“), ab 3 Buchstaben – kürzere nur bei genau passendem Vornamen („Jo“)
   const q = $('sEingabe').value.trim().toLowerCase().replace(/\s+/g, ' ');
-  if (q.length < 2) return null;
+  const alle = aktiveSchueler();
+  if (q.length < 3 && !(q.length === 2 && alle.some(([, s]) => s.rufname.toLowerCase() === q))) return null;
   const [t0, ...rest] = q.split(' '); const t1 = rest.join(' ');
-  return aktiveSchueler().filter(([, s]) => s.nachname.toLowerCase().startsWith(t0) &&
-    (!t1 || s.rufname.toLowerCase().startsWith(t1)) ||
-    // ganzer Nachname mit Leerzeichen (z. B. „von Berg“)
-    s.nachname.toLowerCase().startsWith(q));
+  const vn = (s) => s.rufname.toLowerCase(), nn = (s) => s.nachname.toLowerCase();
+  let t = alle.filter(([, s]) => (vn(s).startsWith(t0) && (!t1 || nn(s).startsWith(t1))) || vn(s).startsWith(q));
+  // Rückfall: Kind tippt doch den Nachnamen (oder „Nachname Vorname“)
+  if (!t.length) t = alle.filter(([, s]) => (nn(s).startsWith(t0) && (!t1 || vn(s).startsWith(t1))) || nn(s).startsWith(q));
+  return t;
 }
 function sZeichnen() {
   const t = sTreffer();
   const box = $('sVorschlaege'), hilfe = $('sHilfe');
   if (!Object.keys(D.schueler).length) { box.innerHTML = ''; hilfe.textContent = 'Noch keine Schülerliste vorhanden – bitte eine Lehrkraft fragen.'; return; }
-  if (t === null) { box.innerHTML = ''; hilfe.textContent = 'Mindestens 2 Buchstaben eintippen.'; return; }
+  if (t === null) { box.innerHTML = ''; hilfe.textContent = 'Mindestens 3 Buchstaben deines Vornamens eintippen.'; return; }
   if (!t.length) { box.innerHTML = ''; hilfe.textContent = 'Kein Name gefunden. Bitte genau prüfen oder bei der Aufsicht melden.'; return; }
   const gruppen = [...new Set(t.map(([, s]) => s.gruppe))].sort(sortGruppe);
   if (sGruppe && !gruppen.includes(sGruppe)) sGruppe = '';

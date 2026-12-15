@@ -628,6 +628,16 @@ function csvEinlesen(text) {
     gruppe: iG >= 0 ? (z[iG] || '').trim() : '', jahrgang: iJ >= 0 ? (z[iJ] || '').trim() : ''
   })).filter((s) => s.nachname || s.rufname);
 
+  // Sternchen am Nachnamen (Doppeleintrag „Meier*“) entfernen: gibt es dieselbe Person ohne Sternchen,
+  // fällt die Sternchen-Zeile weg, sonst bleibt sie ohne Sternchen erhalten. Das Merkmal wird nicht gespeichert.
+  const ohneStern = new Set(roh.filter((s) => !/\*\s*$/.test(s.nachname)).map((s) => (s.nachname + '|' + s.rufname).toLowerCase()));
+  for (let i = roh.length - 1; i >= 0; i--) {
+    const s = roh[i];
+    if (!/\*\s*$/.test(s.nachname)) continue;
+    s.nachname = s.nachname.replace(/\s*\*+\s*$/, '');
+    if (ohneStern.has((s.nachname + '|' + s.rufname).toLowerCase())) roh.splice(i, 1);
+  }
+
   const basis = (s) => (s.nachname + '|' + s.rufname).toLowerCase();
   const zaehler = {};
   roh.forEach((s) => { zaehler[basis(s)] = (zaehler[basis(s)] || 0) + 1; });

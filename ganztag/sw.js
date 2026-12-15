@@ -1,5 +1,5 @@
 // Offline-Speicher für das Anwesenheitstool (nur Programmdateien, keine Schülerdaten)
-const CACHE = 'ganztag-anwesenheit-v5';
+const CACHE = 'ganztag-anwesenheit-v6';
 const FILES = ['anwesenheitstool.html', 'manifest.webmanifest', 'icon-180.png',
                'icon-192.png', 'icon-512.png', 'lib/jspdf.umd.min.js'];
 

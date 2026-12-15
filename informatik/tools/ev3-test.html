@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TEST – EV3 Text per Bluetooth</title>
+  <style>
+    :root { --paper:#f3efe6; --cream:#fffdf8; --ink:#1a1714; --muted:#6b6560; --accent:#1e3a5f; --line:#e2dcd0; --warn:#9a3412; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; background:var(--paper); color:var(--ink); }
+    .wrap { max-width:520px; margin:0 auto; padding:18px; display:grid; gap:14px; }
+    .card { background:var(--cream); border:1px solid var(--line); border-radius:16px; padding:16px; }
+    h1 { font-size:1.2rem; margin:0 0 4px; }
+    .test { color:var(--warn); font-weight:600; font-size:.85rem; }
+    button { width:100%; padding:14px; font-size:1.05rem; border-radius:12px; border:1px solid var(--accent); background:var(--accent); color:var(--cream); cursor:pointer; }
+    button:disabled { opacity:.4; cursor:default; }
+    textarea { width:100%; font:1.1rem monospace; padding:10px; border-radius:10px; border:1px solid var(--line); resize:vertical; }
+    #status { font-size:.9rem; color:var(--muted); white-space:pre-wrap; }
+    ol { margin:6px 0 0; padding-left:20px; font-size:.9rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>EV3 – Text auf dem Display</h1>
+    <div class="test">Nur Test: Funktioniert Bluetooth zwischen Handy-Browser und EV3?</div>
+    <ol>
+      <li>Android-Handy, Chrome-Browser</li>
+      <li>EV3: Bluetooth an, „Visibility“ an</li>
+      <li>Handy: EV3 in den Bluetooth-Einstellungen koppeln (PIN meist 1234)</li>
+      <li>Hier „Verbinden“ tippen und den EV3 auswählen</li>
+    </ol>
+  </div>
+
+  <div class="card" style="display:grid; gap:10px;">
+    <button id="btnVerbinden">Verbinden</button>
+    <textarea id="text" rows="3" maxlength="120">Hallo EV3!</textarea>
+    <button id="btnSenden" disabled>Text anzeigen</button>
+    <div id="status">Nicht verbunden.</div>
+  </div>
+</div>
+
+<script>
+// Seriell-Profil (SPP) – darüber nimmt der EV3 "Direct Commands" an
+const SPP = "00001101-0000-1000-8000-00805f9b34fb";
+let port = null, writer = null, zaehler = 0;
+
+const statusEl = document.getElementById("status");
+const zeige = t => statusEl.textContent = t;
+
+if (!("serial" in navigator)) {
+  zeige("Dieser Browser kann kein Web Serial.\nBitte Chrome auf Android (aktuell) oder Chrome am PC verwenden. Auf iPad/iPhone geht es nicht.");
+  document.getElementById("btnVerbinden").disabled = true;
+}
+
+document.getElementById("btnVerbinden").onclick = async () => {
+  try {
+    port = await navigator.serial.requestPort({
+      filters: [{ bluetoothServiceClassId: SPP }],
+      allowedBluetoothServiceClassIds: [SPP]
+    });
+    await port.open({ baudRate: 9600 }); // Wert wird bei Bluetooth ignoriert
+    writer = port.writable.getWriter();
+    document.getElementById("btnSenden").disabled = false;
+    zeige("Verbunden ✔");
+  } catch (e) {
+    zeige("Verbinden fehlgeschlagen:\n" + e.message);
+  }
+};
+
+// Zahl als 2-Byte-Parameter (LC2)
+const lc2 = n => [0x82, n & 0xff, (n >> 8) & 0xff];
+// Text als Parameter (LCS), nur ASCII, nullterminiert
+function lcs(text) {
+  const t = text.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue")
+                .replace(/Ä/g,"Ae").replace(/Ö/g,"Oe").replace(/Ü/g,"Ue").replace(/ß/g,"ss")
+                .replace(/[^\x20-\x7e]/g, "?");
+  return [0x84, ...[...t].map(c => c.charCodeAt(0)), 0x00];
+}
+
+async function sende(opcodes) {
+  // Aufbau: Länge(2) | Zähler(2) | Typ 0x80 = ohne Antwort | Variablen(2) | Befehle
+  const body = [zaehler & 0xff, (zaehler >> 8) & 0xff, 0x80, 0x00, 0x00, ...opcodes];
+  zaehler = (zaehler + 1) & 0xffff;
+  const msg = new Uint8Array([body.length & 0xff, body.length >> 8, ...body]);
+  await writer.write(msg);
+}
+
+document.getElementById("btnSenden").onclick = async () => {
+  const zeilen = document.getElementById("text").value.split("\n").slice(0, 6);
+  const ops = [
+    0x84, 0x12, 0x00,             // UI_DRAW TOPLINE aus
+    0x84, 0x13, 0x00, 0x00, 0x00, // UI_DRAW FILLWINDOW: Display leeren
+    0x84, 0x11, 0x02              // UI_DRAW SELECT_FONT: große Schrift
+  ];
+  zeilen.forEach((z, i) => {
+    ops.push(0x84, 0x05, 0x01, ...lc2(4), ...lc2(10 + i * 18), ...lcs(z.slice(0, 16))); // UI_DRAW TEXT
+  });
+  ops.push(0x84, 0x00);           // UI_DRAW UPDATE
+  try {
+    await sende(ops);
+    zeige("Gesendet ✔ – steht der Text auf dem EV3?");
+  } catch (e) {
+    zeige("Senden fehlgeschlagen:\n" + e.message);
+  }
+};
+</script>
+</body>
+</html>

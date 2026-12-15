@@ -77,6 +77,18 @@ dialog h2{margin-top:0}
 .knopfreihe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 .info ol{padding-left:20px}
 .info li{margin-bottom:6px}
+.zaehler{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--rot);color:#fff;font-size:12px;line-height:19px;margin-left:4px;text-align:center}
+.zaehler.gruen{background:var(--gruen)}
+.reiter button.aktiv .zaehler.gruen{background:#fff;color:var(--gruen)}
+.heute-datum{font-size:24px;font-weight:700;color:var(--indigo)}
+.kachel.klick{cursor:pointer;border:0;text-align:left;font:inherit}
+.kachel.k-gruen b{color:var(--gruen)} .kachel.k-rot b{color:var(--rot)} .kachel.klick{background:var(--chip)}
+.kacheln-da{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.kacheln-da .eintrag .name{font-size:17px}
+.meldung-z{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--linie)}
+.meldung-z:last-child{border-bottom:0}
+.balken{height:14px;border-radius:4px;background:var(--indigo);display:inline-block;vertical-align:middle;min-width:2px}
+td.bal{width:45%}
 #meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 18px;border-radius:10px;
   font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%}
 #meldung.zeigen{opacity:1}
@@ -171,7 +183,9 @@ table.heat td:first-child{font-weight:600}
         <div class="leise" id="kopfStatus"></div>
       </div>
       <div class="reiter" id="reiter">
-        <button data-tab="anwesenheit" class="aktiv">Anwesenheit</button>
+        <button data-tab="uebersicht" class="aktiv">Übersicht <span class="zaehler versteckt" id="zMeldungen"></span></button>
+        <button data-tab="anwesenheit">Anwesend <span class="zaehler gruen" id="zDa">0</span></button>
+        <button data-tab="anmeldung">Anmeldung</button>
         <button data-tab="schueler">Schüler</button>
         <button data-tab="statistik">Statistik</button>
         <button data-tab="export">PDF</button>
@@ -180,11 +194,49 @@ table.heat td:first-child{font-weight:600}
         <button class="rot" id="btnSperren">🔒 Schülermodus</button>
       </div>
     </div>
-    <div id="globalHinweis"></div>
   </div>
 
-  <!-- ANWESENHEIT -->
-  <section id="tab-anwesenheit">
+  <!-- ÜBERSICHT -->
+  <section id="tab-uebersicht">
+    <div class="karte">
+      <div class="heute-datum" id="uDatum"></div>
+      <div class="kacheln" id="uKacheln"></div>
+    </div>
+    <div class="karte">
+      <h2>⚠️ Meldungen <span class="badge" id="uMeldAnz">0</span></h2>
+      <div id="uMeldungen"></div>
+    </div>
+    <div class="karte">
+      <h2>🚫 Gesperrt</h2>
+      <div id="uSperren"></div>
+    </div>
+    <div class="karte">
+      <h2>📝 Neueste Vorkommnisse &amp; Bemerkungen</h2>
+      <div id="uNotizen"></div>
+    </div>
+  </section>
+
+  <!-- ANWESEND -->
+  <section id="tab-anwesenheit" class="versteckt">
+    <div class="karte">
+      <div class="kopf">
+        <h2 style="margin:0">Gerade in der Betreuung <span class="badge" id="anzahlDa">0</span></h2>
+        <div class="zeile">
+          <label class="wahl"><input type="radio" name="zeitmodusG" value="jetzt" checked> Geht: jetzt</label>
+          <label class="wahl"><input type="radio" name="zeitmodusG" value="hand"> Uhrzeit
+            <input type="time" id="zeitHandG" step="60" disabled></label>
+        </div>
+      </div>
+      <div class="kacheln-da" id="listeDa" style="margin-top:12px"></div>
+    </div>
+    <div class="karte">
+      <h2>Heute bereits gegangen <span class="badge" id="anzahlFertig">0</span></h2>
+      <div class="kacheln-da" id="listeFertig"></div>
+    </div>
+  </section>
+
+  <!-- ANMELDUNG -->
+  <section id="tab-anmeldung" class="versteckt">
     <div class="karte">
       <div class="zeile">
         <label class="leise">Datum <input type="date" id="datum"></label>
@@ -192,24 +244,12 @@ table.heat td:first-child{font-weight:600}
         <label class="wahl"><input type="radio" name="zeitmodus" value="hand"> Uhrzeit wählen
           <input type="time" id="zeitHand" step="60" disabled></label>
       </div>
-      <div id="offenAlt"></div>
-    </div>
-    <div class="zweispaltig">
-      <div class="karte spalte-links">
-        <div class="zeile">
-          <h2 style="margin:0">Schüler anmelden</h2>
-          <input type="search" id="suche" placeholder="Name suchen …" autocomplete="off">
-        </div>
-        <div class="chips" id="gruppenChips"></div>
-        <div class="leise" style="margin:2px 0 8px">Namen antippen = <b>Kommt</b> · 🚫 = gesperrt</div>
-        <div class="kacheln-schueler" id="listeSchueler"></div>
+      <div class="zeile">
+        <input type="search" id="suche" placeholder="Name suchen …" autocomplete="off">
       </div>
-      <div class="karte spalte-rechts">
-        <h2>Anwesend <span class="badge" id="anzahlDa">0</span></h2>
-        <div class="liste-schmal" id="listeDa"></div>
-        <h3>Bereits gegangen</h3>
-        <div class="liste-schmal" id="listeFertig"></div>
-      </div>
+      <div class="chips" id="gruppenChips"></div>
+      <div class="leise" style="margin:2px 0 8px">Namen antippen = <b>Kommt</b> · 🚫 = gesperrt · Wer schon da ist, steht unter „Anwesend“.</div>
+      <div class="kacheln-schueler" id="listeSchueler"></div>
     </div>
   </section>
 
@@ -244,21 +284,32 @@ table.heat td:first-child{font-weight:600}
             <option value="3">letzte 3 Wochen</option><option value="4" selected>letzte 4 Wochen</option>
           </select></label>
         <label class="leise">Gruppe <select id="statGruppe"><option value="">Alle</option></select></label>
-        <label class="wahl"><input type="checkbox" id="statNurDa" checked> nur Kinder, die da waren</label>
       </div>
       <div class="leise" id="statZeitraum" style="margin-top:8px"></div>
       <div class="kacheln" id="statKacheln"></div>
-    </div>
-    <div class="karte">
-      <h2>Wer war wann da?</h2>
-      <div class="leise" style="margin-bottom:8px">Grün = da (Kommen / Gehen) · Gelb = ohne Ende · Name antippen für Details.</div>
-      <div class="scroll-x" id="statMatrix"></div>
     </div>
     <div class="karte">
       <h2>Stoßzeiten</h2>
       <div class="leise" style="margin-bottom:8px">Durchschnittliche Zahl anwesender Kinder je halbe Stunde und Wochentag
         (gezählt werden nur Tage, an denen Betreuung stattfand).</div>
       <div class="scroll-x" id="statHeat"></div>
+    </div>
+    <div class="karte">
+      <h2>Wochentage im Vergleich</h2>
+      <div id="statWochentage"></div>
+    </div>
+    <div class="karte">
+      <h2>Wie viel war an den einzelnen Tagen los?</h2>
+      <div class="leise" style="margin-bottom:8px">Balken = Kinder an dem Tag · „gleichzeitig“ = meiste Kinder zur selben Zeit.</div>
+      <div class="scroll-x" id="statTage"></div>
+    </div>
+    <div class="karte">
+      <h2>Wer war wann da?</h2>
+      <div class="zeile" style="margin-bottom:8px">
+        <span class="leise">Grün = da (Kommen / Gehen) · Gelb = ohne Ende · Name antippen für Details.</span>
+        <label class="wahl"><input type="checkbox" id="statNurDa" checked> nur Kinder, die da waren</label>
+      </div>
+      <div class="scroll-x" id="statMatrix"></div>
     </div>
   </section>
 
@@ -613,7 +664,7 @@ function zeigeModus(m) {
   $('lehrerBereich').classList.toggle('versteckt', m !== 'lehrer');
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   if (m === 'schueler') { sZuruecksetzen(); }
-  else { aufraeumen(); allesZeichnen(); aktivitaet(); }
+  else { zeigeTab('uebersicht'); aufraeumen(); allesZeichnen(); aktivitaet(); }
 }
 function aktivitaet() {
   clearTimeout(inaktivTimer);
@@ -734,11 +785,11 @@ $('sBestaetigung').onclick = (ev) => {
    Lehrer: Erfassung
    ========================================================= */
 const gewaehltesDatum = () => $('datum').value || heute();
-function erfassungsZeit() {
-  const hand = document.querySelector('input[name=zeitmodus]:checked').value === 'hand';
+function erfassungsZeit(suffix = '') {
+  const hand = document.querySelector('input[name=zeitmodus' + suffix + ']:checked').value === 'hand';
   if (hand) {
-    if (!$('zeitHand').value) { meldung('Bitte eine Uhrzeit wählen'); return null; }
-    return $('zeitHand').value;
+    if (!$('zeitHand' + suffix).value) { meldung('Bitte eine Uhrzeit wählen'); return null; }
+    return $('zeitHand' + suffix).value;
   }
   return jetztZeit();
 }
@@ -750,14 +801,14 @@ function kommt(sid) {
   if (sp && !confirm(sName(D.schueler[sid]) + ' ist gesperrt (' + fmtDatum(sp.von) + ' – ' + fmtDatum(sp.bis) + ')' +
     (sp.grund ? ': ' + sp.grund : '') + '.\nTrotzdem eintragen?')) return;
   D.eintraege.push({ id: neueId(), sid, datum, start: zeit, ende: null });
-  speichern(); zeichneAnwesenheit();
+  speichern(); allesZeichnen();
   meldung(sName(D.schueler[sid]) + ' – Kommt ' + zeit);
 }
 function geht(eid) {
-  const zeit = erfassungsZeit(); if (!zeit) return;
+  const zeit = erfassungsZeit('G'); if (!zeit) return;
   const e = D.eintraege.find((x) => x.id === eid); if (!e) return;
   if (minuten(zeit) < minuten(e.start)) { meldung('Ende liegt vor dem Beginn (' + e.start + ')'); return; }
-  e.ende = zeit; speichern(); zeichneAnwesenheit();
+  e.ende = zeit; speichern(); allesZeichnen();
   meldung(sName(D.schueler[e.sid]) + ' – Geht ' + zeit);
 }
 
@@ -787,30 +838,34 @@ function chipsHtml(aktiv) {
       '<small>' + n[g] + '</small></button>').join('');
 }
 let filterGruppe = '', akteGruppe = '';
-function zeichneAnwesenheit() {
-  $('gruppenChips').innerHTML = chipsHtml(filterGruppe);
-  const datum = gewaehltesDatum();
-  const tag = D.eintraege.filter((e) => e.datum === datum);
+function zeichneAnwesenheit() {        // Reiter „Anwesend“ – immer heute
+  const h = heute();
+  const tag = D.eintraege.filter((e) => e.datum === h);
   const offen = tag.filter((e) => !e.ende).sort((a, b) => sortName(D.schueler[a.sid], D.schueler[b.sid]));
   const fertig = tag.filter((e) => e.ende).sort((a, b) => b.ende.localeCompare(a.ende));
-
-  $('anzahlDa').textContent = offen.length;
+  $('anzahlDa').textContent = offen.length; $('zDa').textContent = offen.length;
+  $('anzahlFertig').textContent = fertig.length;
   $('listeDa').innerHTML = offen.length ? offen.map((e) => {
     const s = D.schueler[e.sid];
     return '<div class="eintrag da"><div><div class="name">' + esc(sName(s)) + '</div>' +
       '<div class="leise">' + (s && s.gruppe ? '<span class="badge">' + esc(s.gruppe) + '</span> ' : '') + 'seit ' + e.start + '</div></div>' +
-      '<div class="zeile"><button class="hell klein" data-bearb="' + e.id + '">✏️</button>' +
+      '<div class="zeile"><button class="hell klein" data-vorfall="' + esc(e.sid) + '" title="Vorfall / Sperre eintragen" style="color:var(--rot);font-weight:800">❗</button>' +
+      '<button class="hell klein" data-bearb="' + e.id + '">✏️</button>' +
       '<button class="rot" data-geht="' + e.id + '">Geht</button></div></div>';
-  }).join('') : '<div class="leer">Niemand angemeldet.</div>';
-
+  }).join('') : '<div class="leer">Gerade ist niemand angemeldet. Neue Kinder unter „Anmeldung“ eintragen.</div>';
   $('listeFertig').innerHTML = fertig.length ? fertig.map((e) => {
     const s = D.schueler[e.sid];
     return '<div class="eintrag fertig"><div><div class="name">' + esc(sName(s)) + '</div>' +
       '<div class="leise">' + e.start + ' – ' + e.ende + ' · ' + fmtDauer(dauer(e)) + '</div></div>' +
       '<div class="zeile"><button class="hell klein" data-bearb="' + e.id + '">✏️</button></div></div>';
   }).join('') : '<div class="leer">Noch niemand gegangen.</div>';
-
-  const da = new Set(offen.map((e) => e.sid));
+}
+function zeichneAnmeldung() {          // Reiter „Anmeldung“
+  $('gruppenChips').innerHTML = chipsHtml(filterGruppe);
+  const datum = gewaehltesDatum();
+  const tag = D.eintraege.filter((e) => e.datum === datum);
+  const da = new Set(tag.filter((e) => !e.ende).map((e) => e.sid));
+  const warSchonDa = new Set(tag.filter((e) => e.ende).map((e) => e.sid));
   const q = $('suche').value.trim().toLowerCase();
   const alle = aktiveSchueler().filter(([id]) => !da.has(id))
     .filter(([, s]) => !filterGruppe || s.gruppe === filterGruppe)
@@ -818,21 +873,67 @@ function zeichneAnwesenheit() {
     .sort((a, b) => sortName(a[1], b[1]));
   if (!Object.keys(D.schueler).length) {
     $('listeSchueler').innerHTML = '<div class="leer">Noch keine Schülerliste. Bitte unter „Liste &amp; Daten“ die CSV einlesen.</div>';
-  } else {
-    const warSchonDa = new Set(fertig.map((e) => e.sid));
-    $('listeSchueler').innerHTML = alle.length ? alle.map(([id, s]) => {
-      const sp = sperreAm(id, datum);
-      return '<button class="kachel-s' + (sp ? ' gesperrt' : warSchonDa.has(id) ? ' war' : '') + '" data-kommt="' + esc(id) + '">' +
-        '<span class="nn">' + (sp ? '🚫 ' : '') + esc(s.nachname) + '</span><span class="vn">' + esc(s.rufname) + '</span>' +
-        '<span class="gr">' + esc(s.gruppe) + (sp ? ' · gesperrt' : warSchonDa.has(id) ? ' · war heute da' : '') + '</span></button>';
-    }).join('') : '<div class="leer">Keine Treffer.</div>';
+    return;
   }
+  $('listeSchueler').innerHTML = alle.length ? alle.map(([id, s]) => {
+    const sp = sperreAm(id, datum);
+    return '<button class="kachel-s' + (sp ? ' gesperrt' : warSchonDa.has(id) ? ' war' : '') + '" data-kommt="' + esc(id) + '">' +
+      '<span class="nn">' + (sp ? '🚫 ' : '') + esc(s.nachname) + '</span><span class="vn">' + esc(s.rufname) + '</span>' +
+      '<span class="gr">' + esc(s.gruppe) + (sp ? ' · gesperrt' : warSchonDa.has(id) ? ' · war heute da' : '') + '</span></button>';
+  }).join('') : '<div class="leer">Keine Treffer.</div>';
+}
 
-  const alt = D.eintraege.filter((e) => !e.ende && e.datum < heute());
-  $('offenAlt').innerHTML = alt.length ? '<div class="hinweis gelb">⚠️ ' + alt.length +
-    ' Eintrag/Einträge ohne Ende an früheren Tagen:<br>' +
-    alt.map((e) => esc(sName(D.schueler[e.sid])) + ' (' + fmtDatum(e.datum) + ', ab ' + e.start + ') ' +
-      '<button class="hell klein" data-bearb="' + e.id + '">Ende eintragen</button>').join('<br>') + '</div>' : '';
+/* =========================================================
+   Übersicht (Startseite Lehrerbereich)
+   ========================================================= */
+function meldungenListe() {
+  const m = [];
+  if (!Object.keys(D.schueler).length) m.push({ t: '📥 Noch keine Schülerliste eingelesen.', knopf: '<button class="klein" data-tabziel="daten">Zur Liste</button>' });
+  for (const e of D.eintraege.filter((x) => !x.ende && x.datum < heute()).sort((a, b) => a.datum.localeCompare(b.datum)))
+    m.push({ t: '⏱ <b>' + esc(sName(D.schueler[e.sid])) + '</b> – ' + wtag(e.datum) + ', ' + fmtDatum(e.datum) + ' ab ' + e.start + ': Ende fehlt',
+      knopf: '<button class="hell klein" data-bearb="' + e.id + '">Ende eintragen</button>' });
+  if (!D.pwHash) m.push({ t: '🔑 Startpasswort „lehrer123“ ist noch aktiv.', knopf: '<button class="hell klein" data-tabziel="daten">Ändern</button>' });
+  const tageSeitSicherung = D.sicherungDatum ? (Date.now() - new Date(D.sicherungDatum)) / 864e5 : Infinity;
+  if (D.eintraege.length && tageSeitSicherung > 7) m.push({ t: '💾 Seit über einer Woche keine Sicherung.', knopf: '<button class="hell klein" data-tabziel="daten">Sichern</button>' });
+  if (!istHomeApp()) m.push({ t: '📱 Läuft im Browser – bitte als App auf den Home-Bildschirm legen, sonst können Daten verloren gehen.', knopf: '<button class="hell klein" data-info="1">Anleitung</button>' });
+  return m;
+}
+function zeichneUebersicht() {
+  const h = heute(), jetzt = new Date();
+  $('uDatum').textContent = jetzt.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + jetztZeit() + ' Uhr';
+  const tag = D.eintraege.filter((e) => e.datum === h);
+  const da = tag.filter((e) => !e.ende).length;
+  const heuteDa = new Set(tag.map((e) => e.sid)).size;
+  const gesperrtHeute = D.sperren.filter((x) => x.von <= h && x.bis >= h);
+  const k = (w, t, cls, ziel) => '<button class="kachel klick ' + cls + '" data-tabziel="' + ziel + '"><b>' + w + '</b><span>' + t + '</span></button>';
+  $('uKacheln').innerHTML = k(da, 'gerade anwesend', 'k-gruen', 'anwesenheit') + k(heuteDa, 'heute insgesamt da', '', 'anwesenheit') +
+    k(new Set(gesperrtHeute.map((x) => x.sid)).size, 'heute gesperrt', gesperrtHeute.length ? 'k-rot' : '', 'uebersicht') +
+    k(aktiveSchueler().length, 'Schüler in der Liste', '', 'daten');
+
+  const m = meldungenListe();
+  $('uMeldAnz').textContent = m.length;
+  $('zMeldungen').textContent = m.length; $('zMeldungen').classList.toggle('versteckt', !m.length);
+  $('uMeldungen').innerHTML = m.length ? m.map((x) => '<div class="meldung-z"><span>' + x.t + '</span>' + (x.knopf || '') + '</div>').join('')
+    : '<div class="leer">✅ Nichts zu erledigen.</div>';
+
+  const sp = D.sperren.filter((x) => x.bis >= h).sort((a, b) => a.von.localeCompare(b.von) || sortName(D.schueler[a.sid], D.schueler[b.sid]));
+  $('uSperren').innerHTML = sp.length ? '<table><thead><tr><th>Name</th><th>Gruppe</th><th>Zeitraum</th><th>Grund</th></tr></thead><tbody>' +
+    sp.map((x) => { const s = D.schueler[x.sid], aktiv = x.von <= h;
+      return '<tr class="klick" data-akte="' + esc(x.sid) + '"><td><b>' + esc(sName(s)) + '</b></td><td>' + esc(s ? s.gruppe : '') + '</td><td>' +
+        (aktiv ? '<span class="badge rot">jetzt</span> ' : '<span class="badge">ab ' + fmtKurz(x.von) + '</span> ') + 'bis ' + fmtDatum(x.bis) +
+        '</td><td>' + esc(x.grund || '–') + '</td></tr>'; }).join('') + '</tbody></table>'
+    : '<div class="leer">Niemand gesperrt. Sperren werden unter „Schüler“ eingetragen.</div>';
+
+  const no = [...D.notizen].sort((a, b) => b.datum.localeCompare(a.datum) || b.erstellt - a.erstellt).slice(0, 5);
+  $('uNotizen').innerHTML = no.length ? no.map((x) => '<div class="notiz klick" data-akte="' + esc(x.sid) + '" style="cursor:pointer"><div class="kopfz"><span><span class="badge' +
+    (x.art === 'vorkommnis' ? ' rot' : '') + '">' + (x.art === 'vorkommnis' ? 'Vorkommnis' : 'Bemerkung') + '</span> <b>' + esc(sName(D.schueler[x.sid])) +
+    '</b> · ' + wtag(x.datum) + ', ' + fmtDatum(x.datum) + '</span></div><div style="white-space:pre-wrap;margin-top:4px">' + esc(x.text) + '</div></div>').join('')
+    : '<div class="leer">Keine Einträge in den letzten 4 Wochen.</div>';
+}
+function zeigeTab(name) {
+  document.querySelectorAll('#reiter button[data-tab]').forEach((x) => x.classList.toggle('aktiv', x.dataset.tab === name));
+  document.querySelectorAll('section[id^=tab-]').forEach((sec) => sec.classList.toggle('versteckt', sec.id !== 'tab-' + name));
+  window.scrollTo(0, 0);
 }
 
 /* =========================================================
@@ -994,47 +1095,100 @@ function heatFarbe(v, max) {
   const r = Math.round(245 + (49 - 245) * t), g = Math.round(246 + (46 - 246) * t), b = Math.round(252 + (145 - 252) * t);
   return { css: 'rgb(' + r + ',' + g + ',' + b + ')', rgb: [r, g, b], hellText: t > 0.55 };
 }
+function tagesWerte(a) {
+  // pro Tag: Kinder, meiste gleichzeitig (+ Uhrzeit), erstes Kommen, letztes Gehen, Ø Dauer
+  return a.tage.map((d) => {
+    const es = a.alle.filter((e) => e.datum === d), fertig = es.filter((e) => e.ende);
+    const ev = [];
+    for (const e of es) {
+      const ende = e.ende ? minuten(e.ende) : (d === heute() ? Math.max(minuten(e.start) + 1, minuten(jetztZeit())) : null);
+      if (ende === null) continue;
+      ev.push([minuten(e.start), 1], [ende, -1]);
+    }
+    ev.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    let n = 0, max = 0, maxZeit = null;
+    for (const [m, dz] of ev) { n += dz; if (n > max) { max = n; maxZeit = m; } }
+    return {
+      d, kinder: new Set(es.map((e) => e.sid)).size, max, maxZeit,
+      erstes: es.length ? es.map((e) => e.start).sort()[0] : null,
+      letztes: fertig.length ? fertig.map((e) => e.ende).sort().pop() : null,
+      schnitt: fertig.length ? fertig.reduce((x, e) => x + dauer(e), 0) / fertig.length : 0
+    };
+  });
+}
 function zeichneStatistik() {
   const a = auswerten(+$('statWochen').value, $('statGruppe').value);
-  $('statZeitraum').textContent = 'Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis);
+  $('statZeitraum').textContent = 'Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis) + ($('statGruppe').value ? ' · Gruppe ' + $('statGruppe').value : ' · alle Gruppen');
+  const tw = tagesWerte(a);
   const k = (w, t) => '<div class="kachel"><b>' + w + '</b><span>' + t + '</span></div>';
-  $('statKacheln').innerHTML = k(a.kinder, 'Kinder waren da') + k(a.tage.length, 'Tage mit Betreuung') + k(a.kindTage, 'Anwesenheiten gesamt');
+  const vollsterTag = tw.reduce((x, t) => (!x || t.kinder > x.kinder ? t : x), null);
+  const spitze = tw.reduce((x, t) => (!x || t.max > x.max ? t : x), null);
+  const fertigAlle = a.alle.filter((e) => e.ende);
+  $('statKacheln').innerHTML = k(a.kinder, 'verschiedene Kinder waren da') + k(a.tage.length, 'Tage mit Betreuung') +
+    k(a.tage.length ? zahl1(a.kindTage / a.tage.length) : '–', 'Ø Kinder pro Tag') +
+    k(vollsterTag ? vollsterTag.kinder : '–', vollsterTag ? 'Kinder am vollsten Tag (' + wtag(vollsterTag.d) + ', ' + fmtKurz(vollsterTag.d) + ')' : 'Kinder am vollsten Tag') +
+    k(spitze ? spitze.max : '–', spitze && spitze.maxZeit !== null ? 'max. gleichzeitig (' + fmtKurz(spitze.d) + ', ' + zeitAus(spitze.maxZeit) + ')' : 'max. gleichzeitig') +
+    k(fertigAlle.length ? fmtDauer(fertigAlle.reduce((x, e) => x + dauer(e), 0) / fertigAlle.length) : '–', 'Ø Aufenthaltsdauer');
 
-  // Matrix
+  // Stoßzeiten
+  const st = stosszeiten(a);
+  if (!st) { $('statHeat').innerHTML = '<div class="leer">Noch keine abgeschlossenen Anwesenheiten im Zeitraum.</div>'; }
+  else {
+    const zelle = (v) => { const f = heatFarbe(v, st.maxWert); return '<td style="background:' + f.css + ';color:' + (f.hellText ? '#fff' : '#1f2430') + '">' + (v ? zahl1(v) : '') + '</td>'; };
+    let h = '<table class="matrix heat"><thead><tr><th>Tag</th>' + st.slots.map((m) => '<th>' + zeitAus(m) + '</th>').join('') + '</tr></thead><tbody>';
+    for (const r of st.reihen) h += '<tr><td>' + r.wt + ' <span class="leise">(' + r.tage + ' T.)</span></td>' + r.werte.map(zelle).join('') + '</tr>';
+    h += '<tr><td><b>Ø alle</b></td>' + st.gesamt.map(zelle).join('') + '</tr>';
+    $('statHeat').innerHTML = h + '</tbody></table>';
+  }
+
+  // Wochentage im Vergleich
+  const wt = {};
+  for (const t of tw) { const w = wtag(t.d); (wt[w] || (wt[w] = [])).push(t); }
+  const wtReihen = WT_REIHE.filter((w) => wt[w]);
+  const maxWtKinder = Math.max(1, ...wtReihen.map((w) => wt[w].reduce((x, t) => x + t.kinder, 0) / wt[w].length));
+  $('statWochentage').innerHTML = wtReihen.length ? '<table><thead><tr><th>Tag</th><th class="z">Tage</th><th>Ø Kinder</th><th class="z">Ø max. gleichz.</th><th class="z">Hauptzeit</th><th class="z">Ø Dauer</th></tr></thead><tbody>' +
+    wtReihen.map((w) => {
+      const l = wt[w], n = l.length;
+      const kinder = l.reduce((x, t) => x + t.kinder, 0) / n, max = l.reduce((x, t) => x + t.max, 0) / n;
+      const fertigW = l.filter((t) => t.schnitt), dauerW = fertigW.length ? fertigW.reduce((x, t) => x + t.schnitt, 0) / fertigW.length : 0;
+      let haupt = '–';
+      if (st) { const r = st.reihen.find((x) => x.wt === w); if (r) { const i = r.werte.indexOf(Math.max(...r.werte)); haupt = zeitAus(st.slots[i]) + '–' + zeitAus(st.slots[i] + 30); } }
+      return '<tr><td><b>' + w + '</b></td><td class="z">' + n + '</td><td class="bal"><span class="balken" style="width:' + Math.round(kinder / maxWtKinder * 70) + '%"></span> ' + zahl1(kinder) +
+        '</td><td class="z">' + zahl1(max) + '</td><td class="z">' + haupt + '</td><td class="z">' + (dauerW ? fmtDauer(dauerW) : '–') + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="leer">Keine Daten im Zeitraum.</div>';
+
+  // Einzelne Tage
+  const maxK = Math.max(1, ...tw.map((t) => t.kinder));
+  $('statTage').innerHTML = tw.length ? '<table><thead><tr><th>Datum</th><th>Kinder</th><th class="z">gleichzeitig</th><th class="z">erstes Kommen</th><th class="z">letztes Gehen</th><th class="z">Ø Dauer</th></tr></thead><tbody>' +
+    [...tw].reverse().map((t) => '<tr><td>' + wtag(t.d) + ', ' + fmtDatum(t.d) + '</td><td class="bal"><span class="balken" style="width:' + Math.round(t.kinder / maxK * 70) + '%"></span> ' + t.kinder +
+      '</td><td class="z">' + t.max + (t.maxZeit !== null ? ' <span class="leise">(' + zeitAus(t.maxZeit) + ')</span>' : '') + '</td><td class="z">' + (t.erstes || '–') +
+      '</td><td class="z">' + (t.letztes || '–') + '</td><td class="z">' + (t.schnitt ? fmtDauer(t.schnitt) : '–') + '</td></tr>').join('') + '</tbody></table>'
+    : '<div class="leer">Keine Daten im Zeitraum.</div>';
+
+  // Wer war wann da?
   let reihen = a.liste.map((p) => p.sid);
   if (!$('statNurDa').checked) {
     const g = $('statGruppe').value;
     reihen = [...new Set(reihen.concat(aktiveSchueler().filter(([, s]) => !g || s.gruppe === g).map(([id]) => id)))];
   }
   reihen.sort((x, y) => sortName(D.schueler[x], D.schueler[y]));
-  if (!reihen.length) { $('statMatrix').innerHTML = '<div class="leer">Keine Anwesenheiten im Zeitraum.</div>'; }
-  else {
-    const proSid = {}; a.liste.forEach((p) => { proSid[p.sid] = p; });
-    let h = '<table class="matrix"><thead><tr><th>Name</th><th>Tage</th>' +
-      a.tage.map((d) => '<th>' + wtag(d) + '<br>' + fmtKurz(d) + '</th>').join('') + '</tr></thead><tbody>';
-    for (const sid of reihen) {
-      const p = proSid[sid], s = D.schueler[sid];
-      h += '<tr><td class="klick" data-akte="' + esc(sid) + '" style="cursor:pointer"><b>' + esc(sName(s)) + '</b> <span class="leise">' + esc(s ? s.gruppe : '') + '</span></td>' +
-        '<td>' + (p ? p.anzTage : 0) + '</td>';
-      for (const d of a.tage) {
-        const es = p ? p.eintraege.filter((e) => e.datum === d) : [];
-        if (!es.length) { h += '<td></td>'; continue; }
-        const offen = es.some((e) => !e.ende);
-        h += '<td class="' + (offen ? 'offen' : 'da') + '">' + es.map((e) => e.start + '<br>' + (e.ende || '…')).join('<br>') + '</td>';
-      }
-      h += '</tr>';
+  if (!reihen.length) { $('statMatrix').innerHTML = '<div class="leer">Keine Anwesenheiten im Zeitraum.</div>'; return; }
+  const proSid = {}; a.liste.forEach((p) => { proSid[p.sid] = p; });
+  let h = '<table class="matrix"><thead><tr><th>Name</th><th>Tage</th>' +
+    a.tage.map((d) => '<th>' + wtag(d) + '<br>' + fmtKurz(d) + '</th>').join('') + '</tr></thead><tbody>';
+  for (const sid of reihen) {
+    const p = proSid[sid], s = D.schueler[sid];
+    h += '<tr><td class="klick" data-akte="' + esc(sid) + '" style="cursor:pointer"><b>' + esc(sName(s)) + '</b> <span class="leise">' + esc(s ? s.gruppe : '') + '</span></td>' +
+      '<td>' + (p ? p.anzTage : 0) + '</td>';
+    for (const d of a.tage) {
+      const es = p ? p.eintraege.filter((e) => e.datum === d) : [];
+      if (!es.length) { h += '<td></td>'; continue; }
+      const offen = es.some((e) => !e.ende);
+      h += '<td class="' + (offen ? 'offen' : 'da') + '">' + es.map((e) => e.start + '<br>' + (e.ende || '…')).join('<br>') + '</td>';
     }
-    $('statMatrix').innerHTML = h + '</tbody></table>';
+    h += '</tr>';
   }
-
-  // Stoßzeiten
-  const st = stosszeiten(a);
-  if (!st) { $('statHeat').innerHTML = '<div class="leer">Noch keine abgeschlossenen Anwesenheiten im Zeitraum.</div>'; return; }
-  const zelle = (v) => { const f = heatFarbe(v, st.maxWert); return '<td style="background:' + f.css + ';color:' + (f.hellText ? '#fff' : '#1f2430') + '">' + (v ? zahl1(v) : '') + '</td>'; };
-  let h = '<table class="matrix heat"><thead><tr><th>Tag</th>' + st.slots.map((m) => '<th>' + zeitAus(m) + '</th>').join('') + '</tr></thead><tbody>';
-  for (const r of st.reihen) h += '<tr><td>' + r.wt + ' <span class="leise">(' + r.tage + ' T.)</span></td>' + r.werte.map(zelle).join('') + '</tr>';
-  h += '<tr><td><b>Ø alle</b></td>' + st.gesamt.map(zelle).join('') + '</tr>';
-  $('statHeat').innerHTML = h + '</tbody></table>';
+  $('statMatrix').innerHTML = h + '</tbody></table>';
 }
 
 /* =========================================================
@@ -1293,23 +1447,14 @@ $('btnAllesLoeschen').onclick = () => {
    ========================================================= */
 const istHomeApp = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 function zeichneKopf() {
-  const n = aktiveSchueler().length;
-  $('kopfStatus').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
-    ' · ' + n + ' Schüler in der Liste';
-  let h = '';
-  if (!istHomeApp()) h += '<div class="hinweis gelb">Diese Seite läuft im Browser. Für dauerhaftes Speichern bitte als App auf den Home-Bildschirm legen – siehe <b>ℹ️</b>.</div>';
-  const tageSeitSicherung = D.sicherungDatum ? (Date.now() - new Date(D.sicherungDatum)) / 864e5 : Infinity;
-  if (D.eintraege.length && tageSeitSicherung > 7)
-    h += '<div class="hinweis gelb">💾 Seit über einer Woche keine Sicherung. Unter „Liste &amp; Daten“ sichern.</div>';
-  if (!D.pwHash) h += '<div class="hinweis gelb">🔑 Startpasswort noch aktiv – bitte unter „Liste &amp; Daten“ ändern.</div>';
-  $('globalHinweis').innerHTML = h;
+  $('kopfStatus').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   $('sHinweis').innerHTML = istHomeApp() ? '' : '<div class="hinweis gelb">Einrichtung noch nicht abgeschlossen – bitte eine Lehrkraft fragen.</div>';
   $('infoModus').textContent = istHomeApp() ? '✅ Läuft gerade als App vom Home-Bildschirm.' : '⚠️ Läuft gerade im Browser, nicht als App.';
 }
 function allesZeichnen() {
   fuelleGruppen(); zeichneKopf();
   if (modus !== 'lehrer') return;
-  zeichneAnwesenheit(); zeichneAkteListe(); zeichneStatistik(); aktualisiereExport(); zeichneDaten();
+  zeichneUebersicht(); zeichneAnwesenheit(); zeichneAnmeldung(); zeichneAkteListe(); zeichneStatistik(); aktualisiereExport(); zeichneDaten();
 }
 
 /* =========================================================
@@ -1317,22 +1462,23 @@ function allesZeichnen() {
    ========================================================= */
 $('reiter').onclick = (ev) => {
   const b = ev.target.closest('button[data-tab]'); if (!b) return;
-  document.querySelectorAll('#reiter button[data-tab]').forEach((x) => x.classList.toggle('aktiv', x === b));
-  document.querySelectorAll('section[id^=tab-]').forEach((s) => s.classList.toggle('versteckt', s.id !== 'tab-' + b.dataset.tab));
-  aufraeumen(); allesZeichnen();
+  zeigeTab(b.dataset.tab); aufraeumen(); allesZeichnen();
 };
 document.addEventListener('click', (ev) => {
   if (modus !== 'lehrer') return;
-  const t = ev.target.closest('[data-kommt],[data-geht],[data-bearb],[data-akte]'); if (!t) return;
-  if (t.dataset.kommt) kommt(t.dataset.kommt);
+  const t = ev.target.closest('[data-kommt],[data-geht],[data-bearb],[data-akte],[data-vorfall],[data-tabziel],[data-info]'); if (!t) return;
+  if (t.dataset.vorfall) { oeffneAkte(t.dataset.vorfall); setTimeout(() => { $('noText').scrollIntoView({ block: 'center' }); $('noText').focus(); }, 80); return; }
+  if (t.dataset.tabziel) { zeigeTab(t.dataset.tabziel); allesZeichnen(); }
+  else if (t.dataset.info) $('dlgInfo').showModal();
+  else if (t.dataset.kommt) kommt(t.dataset.kommt);
   else if (t.dataset.geht) geht(t.dataset.geht);
   else if (t.dataset.bearb) oeffneBearbeiten(t.dataset.bearb);
   else if (t.dataset.akte) oeffneAkte(t.dataset.akte);
 });
-document.querySelectorAll('input[name=zeitmodus]').forEach((r) => r.onchange = () => {
-  const hand = document.querySelector('input[name=zeitmodus]:checked').value === 'hand';
-  $('zeitHand').disabled = !hand;
-  if (hand && !$('zeitHand').value) $('zeitHand').value = jetztZeit();
+for (const suf of ['', 'G']) document.querySelectorAll('input[name=zeitmodus' + suf + ']').forEach((r) => r.onchange = () => {
+  const hand = document.querySelector('input[name=zeitmodus' + suf + ']:checked').value === 'hand';
+  $('zeitHand' + suf).disabled = !hand;
+  if (hand && !$('zeitHand' + suf).value) $('zeitHand' + suf).value = jetztZeit();
 });
 $('datum').onchange = () => {
   if (!$('datum').value) $('datum').value = heute();
@@ -1341,12 +1487,12 @@ $('datum').onchange = () => {
     $('zeitHand').disabled = false;
     if (!$('zeitHand').value) $('zeitHand').value = jetztZeit();
   }
-  zeichneAnwesenheit();
+  zeichneAnmeldung();
 };
-$('suche').oninput = zeichneAnwesenheit;
+$('suche').oninput = zeichneAnmeldung;
 $('gruppenChips').onclick = (ev) => {
   const b = ev.target.closest('button[data-gruppe]'); if (!b) return;
-  filterGruppe = b.dataset.gruppe; zeichneAnwesenheit();
+  filterGruppe = b.dataset.gruppe; zeichneAnmeldung();
 };
 $('akteChips').onclick = (ev) => {
   const b = ev.target.closest('button[data-gruppe]'); if (!b) return;
@@ -1375,7 +1521,7 @@ zeigeModus('schueler');
 setInterval(() => {
   const war = $('datum').max;
   if (war !== heute()) { $('datum').max = heute(); $('datum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1); if ($('datum').value === war) $('datum').value = heute(); }
-  aufraeumen(); zeichneKopf();
+  aufraeumen(); zeichneKopf(); if (modus === 'lehrer') zeichneUebersicht();
 }, 60000);
 
 if (navigator.storage && navigator.storage.persist) {

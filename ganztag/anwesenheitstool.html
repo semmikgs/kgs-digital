@@ -21,74 +21,79 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px 40px;background:var(--bg);color:var(--tinte);
+body{margin:0;padding:calc(10px + env(safe-area-inset-top)) 12px 40px;background:var(--bg);color:var(--tinte);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
-.huelle{max-width:1100px;margin:0 auto}
-.karte{background:var(--karte);border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,20,60,.12)}
-h1{margin:0;font-size:24px;color:var(--indigo);display:flex;align-items:center;gap:10px}
+.huelle{max-width:1400px;margin:0 auto}
+.karte{background:var(--karte);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(15,20,60,.12)}
+h1{margin:0;font-size:20px;color:var(--indigo);display:flex;align-items:center;gap:10px}
 h2{margin:0 0 10px;font-size:18px;color:var(--indigo)}
-h3{margin:14px 0 8px;font-size:15px;color:var(--leise);text-transform:uppercase;letter-spacing:.04em}
+h3{margin:14px 0 8px;font-size:14px;color:var(--leise);text-transform:uppercase;letter-spacing:.04em}
 .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .leise{color:var(--leise);font-size:14px}
-button,.knopf{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;border-radius:8px;border:0;
+button{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;border-radius:8px;border:0;
   background:var(--navy);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{background:var(--navy-h)}
 button.hell{background:var(--chip);color:var(--navy)}
 button.gruen{background:var(--gruen)}
 button.rot{background:var(--rot)}
-button.klein{padding:7px 12px;font-size:14px}
+button.klein{padding:6px 11px;font-size:14px}
 button:disabled{opacity:.4}
-.reiter{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.reiter{display:flex;gap:6px;flex-wrap:wrap}
 .reiter button{background:var(--chip);color:var(--navy)}
 .reiter button.aktiv{background:var(--navy);color:#fff}
-input,select{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--linie);border-radius:8px;background:#fff;color:var(--tinte)}
+input,select,textarea{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--linie);border-radius:8px;background:#fff;color:var(--tinte)}
+textarea{width:100%;min-height:70px;resize:vertical}
 input[type=search]{flex:1;min-width:180px}
 .zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .zeile+.zeile{margin-top:10px}
-label.wahl{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--linie);border-radius:8px;cursor:pointer}
-.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-.eintrag{border:1.5px solid var(--linie);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+label.wahl{display:flex;align-items:center;gap:8px;padding:5px 9px;border:1.5px solid var(--linie);border-radius:8px;cursor:pointer}
+.eintrag{border:1.5px solid var(--linie);border-radius:10px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
 .eintrag.da{border-color:#9fd5ae;background:var(--gruen-bg)}
 .eintrag.fertig{background:#fafbfd}
-.name{font-weight:600}
+.eintrag>div:first-child{flex:1 1 140px;min-width:0}
+.eintrag .zeile{gap:6px;margin-left:auto}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{display:inline-block;background:var(--badge);color:var(--indigo);border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:600}
-.hinweis{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.badge.rot{background:var(--rot-bg);color:var(--rot)}
+.hinweis{border-radius:10px;padding:8px 11px;margin:8px 0 0;font-size:14.5px}
 .hinweis.gelb{background:var(--gelb-bg);color:var(--gelb)}
 .hinweis.rot{background:var(--rot-bg);color:var(--rot)}
 .hinweis.gruen{background:var(--gruen-bg);color:var(--gruen)}
-.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:10px 0}
-.kachel{background:var(--chip);border-radius:10px;padding:10px 12px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kachel{background:var(--chip);border-radius:10px;padding:9px 12px}
 .kachel b{display:block;font-size:22px;color:var(--indigo)}
 .kachel span{font-size:13px;color:var(--leise)}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linie)}
-th{color:var(--leise);font-weight:600;font-size:13px;text-transform:uppercase}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--linie)}
+th{color:var(--leise);font-weight:600;font-size:12.5px;text-transform:uppercase}
 td.z,th.z{text-align:right;font-variant-numeric:tabular-nums}
 tr.klick{cursor:pointer}
 tr.klick:active{background:var(--chip)}
 .leer{color:var(--leise);font-style:italic;padding:8px 0}
 .versteckt{display:none!important}
-dialog{border:0;border-radius:16px;padding:20px;max-width:560px;width:calc(100% - 28px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog{border:0;border-radius:16px;padding:18px;max-width:620px;width:calc(100% - 24px);max-height:calc(100vh - 40px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(20,20,60,.45)}
 dialog h2{margin-top:0}
-.knopfreihe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.knopfreihe{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
 .info ol{padding-left:20px}
 .info li{margin-bottom:6px}
-/* --- Anwesenheit: kompaktes Layout --- */
-.huelle{max-width:1400px}
-.karte.kompakt{padding:12px 14px;margin-bottom:10px}
+#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 18px;border-radius:10px;
+  font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%}
+#meldung.zeigen{opacity:1}
+
+/* --- Lehrer: Anwesenheit --- */
 .zweispaltig{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
 .zweispaltig .karte{margin-bottom:0}
 @media (min-width:820px){
   .zweispaltig{grid-template-columns:minmax(0,1fr) 245px}
   .spalte-rechts{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
 }
+@media (min-width:1100px){.zweispaltig{grid-template-columns:minmax(0,1fr) 300px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .chips button{padding:8px 13px;font-size:15px;background:var(--chip);color:var(--navy);border-radius:20px;min-width:52px}
 .chips button.aktiv{background:var(--navy);color:#fff}
 .chips button small{font-weight:500;opacity:.7;margin-left:3px}
 .kacheln-schueler{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
-@media (min-width:1100px){.zweispaltig{grid-template-columns:minmax(0,1fr) 300px}}
 .kachel-s{background:#fff;color:var(--tinte);border:1.5px solid var(--linie);border-left:5px solid var(--gruen);
   border-radius:8px;padding:8px 10px;text-align:left;font-weight:400;min-height:52px;line-height:1.25}
 .kachel-s:active{background:var(--gruen-bg)}
@@ -96,47 +101,91 @@ dialog h2{margin-top:0}
 .kachel-s .vn{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kachel-s .gr{font-size:11.5px;color:var(--leise)}
 .kachel-s.war{border-left-color:#9aa3b5}
+.kachel-s.gesperrt{border-left-color:var(--rot);background:#fff8f8}
 .liste-schmal{display:flex;flex-direction:column;gap:6px}
-.liste-schmal .eintrag{padding:7px 9px;flex-wrap:wrap;gap:4px}
-.liste-schmal .eintrag>div:first-child{flex:1 1 140px;min-width:0}
-.liste-schmal .eintrag .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.liste-schmal .eintrag .zeile{gap:6px;margin-left:auto}
-.liste-schmal button{padding:7px 12px}
 .liste-schmal .name{font-size:15px}
 .liste-schmal .leise{font-size:13px}
-h1{font-size:20px}
-.reiter{margin-top:0}
-.kompakt .hinweis{margin:8px 0 0;padding:7px 10px;font-size:14px}
-.kompakt label.wahl{padding:5px 9px}
-.kompakt input[type=date],.kompakt input[type=time]{padding:6px 8px}
-#meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 18px;border-radius:10px;
-  font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%}
-#meldung.zeigen{opacity:1}
+.liste-schmal button{padding:7px 12px}
+
+/* --- Schülerbereich --- */
+#schuelerBereich .karte{padding:22px 24px}
+.s-titel{font-size:26px;color:var(--indigo);margin:0 0 4px;font-weight:700}
+#sEingabe{width:100%;font-size:30px;padding:14px 18px;border-width:2.5px;border-radius:14px;margin-top:12px}
+#sEingabe:focus{outline:none;border-color:var(--navy)}
+.s-vorschlaege{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;min-height:60px}
+.s-vorschlaege button{font-size:22px;padding:16px 24px;border-radius:14px}
+.s-vorschlaege button.klasse{background:var(--chip);color:var(--navy);min-width:110px}
+.s-vorschlaege button.name{background:var(--navy);color:#fff}
+.s-hilfe{font-size:18px;color:var(--leise);margin-top:14px}
+.s-bestaetigung{text-align:center;padding:10px 0}
+.s-bestaetigung .gross{font-size:32px;font-weight:700;color:var(--indigo)}
+.s-bestaetigung button{font-size:24px;padding:18px 34px;border-radius:14px;margin:12px 6px 0}
+.s-erfolg{font-size:30px;font-weight:700;text-align:center;padding:30px 10px;border-radius:14px}
+
+/* --- Statistik --- */
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.matrix{border-collapse:separate;border-spacing:0;font-size:13px;width:auto}
+table.matrix th,table.matrix td{border-bottom:1px solid var(--linie);padding:4px 5px;text-align:center;white-space:nowrap}
+table.matrix th:first-child,table.matrix td:first-child{position:sticky;left:0;background:#fff;text-align:left;z-index:1;min-width:150px}
+table.matrix td.da{background:var(--gruen-bg);color:var(--gruen);font-size:11.5px;line-height:1.15}
+table.matrix td.offen{background:var(--gelb-bg);color:var(--gelb);font-size:11.5px;line-height:1.15}
+table.matrix th{text-transform:none;font-size:11.5px;line-height:1.2}
+table.heat td{padding:6px 2px;font-size:12px;min-width:38px;font-variant-numeric:tabular-nums}
+table.heat td:first-child{font-weight:600}
+.notiz{border:1.5px solid var(--linie);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.notiz .kopfz{display:flex;justify-content:space-between;gap:8px;align-items:center}
 </style>
 </head>
 <body>
 <div class="huelle">
 
-  <div class="karte kompakt">
+<!-- ======================================================
+     SCHÜLERBEREICH
+     ====================================================== -->
+<div id="schuelerBereich">
+  <div class="karte">
+    <div class="kopf">
+      <h1>📋 Betreuung <span class="badge">Ganztag</span></h1>
+      <button class="hell klein" id="btnLehrer">🔒 Lehrkräfte</button>
+    </div>
+    <div id="sHinweis"></div>
+  </div>
+  <div class="karte" id="sEingabeKarte">
+    <div class="s-titel">Wie heißt du mit Nachnamen?</div>
+    <div class="leise" style="font-size:16px">Tippe deinen Nachnamen ein. Danach wählst du deine Klasse und deinen Namen.</div>
+    <input id="sEingabe" type="text" placeholder="Nachname …" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+    <div class="s-vorschlaege" id="sVorschlaege"></div>
+    <div class="s-hilfe" id="sHilfe"></div>
+  </div>
+  <div class="karte versteckt" id="sBestaetigung"></div>
+</div>
+
+<!-- ======================================================
+     LEHRERBEREICH
+     ====================================================== -->
+<div id="lehrerBereich" class="versteckt">
+  <div class="karte">
     <div class="kopf">
       <div>
-        <h1>📋 Anwesenheit <span class="badge">Ganztag</span></h1>
+        <h1>📋 Anwesenheit <span class="badge">Lehrkräfte</span></h1>
         <div class="leise" id="kopfStatus"></div>
       </div>
       <div class="reiter" id="reiter">
         <button data-tab="anwesenheit" class="aktiv">Anwesenheit</button>
+        <button data-tab="schueler">Schüler</button>
         <button data-tab="statistik">Statistik</button>
         <button data-tab="export">PDF</button>
         <button data-tab="daten">Liste &amp; Daten</button>
         <button class="hell" id="btnInfo">ℹ️</button>
+        <button class="rot" id="btnSperren">🔒 Schülermodus</button>
       </div>
     </div>
     <div id="globalHinweis"></div>
   </div>
 
-  <!-- ================= ANWESENHEIT ================= -->
+  <!-- ANWESENHEIT -->
   <section id="tab-anwesenheit">
-    <div class="karte kompakt">
+    <div class="karte">
       <div class="zeile">
         <label class="leise">Datum <input type="date" id="datum"></label>
         <label class="wahl"><input type="radio" name="zeitmodus" value="jetzt" checked> Aktuelle Uhrzeit</label>
@@ -145,19 +194,17 @@ h1{font-size:20px}
       </div>
       <div id="offenAlt"></div>
     </div>
-
     <div class="zweispaltig">
-      <div class="karte kompakt spalte-links">
+      <div class="karte spalte-links">
         <div class="zeile">
           <h2 style="margin:0">Schüler anmelden</h2>
           <input type="search" id="suche" placeholder="Name suchen …" autocomplete="off">
         </div>
         <div class="chips" id="gruppenChips"></div>
-        <div class="leise" style="margin:2px 0 8px">Namen antippen = <b>Kommt</b></div>
+        <div class="leise" style="margin:2px 0 8px">Namen antippen = <b>Kommt</b> · 🚫 = gesperrt</div>
         <div class="kacheln-schueler" id="listeSchueler"></div>
       </div>
-
-      <div class="karte kompakt spalte-rechts">
+      <div class="karte spalte-rechts">
         <h2>Anwesend <span class="badge" id="anzahlDa">0</span></h2>
         <div class="liste-schmal" id="listeDa"></div>
         <h3>Bereits gegangen</h3>
@@ -166,7 +213,28 @@ h1{font-size:20px}
     </div>
   </section>
 
-  <!-- ================= STATISTIK ================= -->
+  <!-- SCHÜLER (Akte) -->
+  <section id="tab-schueler" class="versteckt">
+    <div class="karte">
+      <div class="zeile">
+        <h2 style="margin:0">Schüler</h2>
+        <input type="search" id="akteSuche" placeholder="Name suchen …" autocomplete="off">
+      </div>
+      <div class="chips" id="akteChips"></div>
+      <div class="zeile">
+        <label class="wahl"><input type="checkbox" id="akteNurMit"> nur mit Bemerkungen / Sperren</label>
+      </div>
+    </div>
+    <div class="karte">
+      <table>
+        <thead><tr><th>Name</th><th>Gruppe</th><th class="z">Tage da</th><th>Hinweise</th></tr></thead>
+        <tbody id="akteTabelle"></tbody>
+      </table>
+      <div class="leise" style="margin-top:8px">Zeile antippen: Anwesenheiten, Vorkommnisse, Bemerkungen und Sperrzeiten.</div>
+    </div>
+  </section>
+
+  <!-- STATISTIK -->
   <section id="tab-statistik" class="versteckt">
     <div class="karte">
       <div class="zeile">
@@ -176,24 +244,25 @@ h1{font-size:20px}
             <option value="3">letzte 3 Wochen</option><option value="4" selected>letzte 4 Wochen</option>
           </select></label>
         <label class="leise">Gruppe <select id="statGruppe"><option value="">Alle</option></select></label>
-        <label class="leise">Sortierung
-          <select id="statSort">
-            <option value="name">Name</option><option value="summe">Betreuungszeit</option><option value="tage">Tage</option>
-          </select></label>
+        <label class="wahl"><input type="checkbox" id="statNurDa" checked> nur Kinder, die da waren</label>
       </div>
       <div class="leise" id="statZeitraum" style="margin-top:8px"></div>
       <div class="kacheln" id="statKacheln"></div>
     </div>
     <div class="karte">
-      <table>
-        <thead><tr><th>Name</th><th>Gruppe</th><th class="z">Tage</th><th class="z">Summe</th><th class="z">Ø pro Tag</th></tr></thead>
-        <tbody id="statTabelle"></tbody>
-      </table>
-      <div class="leise" style="margin-top:8px">Zeile antippen für Einzelansicht.</div>
+      <h2>Wer war wann da?</h2>
+      <div class="leise" style="margin-bottom:8px">Grün = da (Kommen / Gehen) · Gelb = ohne Ende · Name antippen für Details.</div>
+      <div class="scroll-x" id="statMatrix"></div>
+    </div>
+    <div class="karte">
+      <h2>Stoßzeiten</h2>
+      <div class="leise" style="margin-bottom:8px">Durchschnittliche Zahl anwesender Kinder je halbe Stunde und Wochentag
+        (gezählt werden nur Tage, an denen Betreuung stattfand).</div>
+      <div class="scroll-x" id="statHeat"></div>
     </div>
   </section>
 
-  <!-- ================= EXPORT ================= -->
+  <!-- EXPORT -->
   <section id="tab-export" class="versteckt">
     <div class="karte">
       <h2>PDF erstellen</h2>
@@ -210,13 +279,17 @@ h1{font-size:20px}
         <label class="wahl"><input type="radio" name="expArt" value="einzeln" checked> Einzelner Schüler</label>
         <label class="wahl"><input type="radio" name="expArt" value="namentlich"> Alle – personenbezogen</label>
         <label class="wahl"><input type="radio" name="expArt" value="anonym"> Alle – anonym</label>
-        <label class="wahl"><input type="radio" name="expArt" value="gesamt"> Nur Gesamt- &amp; Durchschnittswerte</label>
+        <label class="wahl"><input type="radio" name="expArt" value="stoss"> Nur Stoßzeiten</label>
+        <label class="wahl"><input type="radio" name="expArt" value="notizen"> Vorkommnisse &amp; Bemerkungen</label>
       </div>
       <div class="zeile" id="expSchuelerZeile">
         <label class="leise">Schüler <select id="expSchueler"></select></label>
       </div>
-      <div class="zeile">
-        <label class="wahl"><input type="checkbox" id="expDurchschnitt" checked> Durchschnittswerte der Gesamtgruppe anhängen</label>
+      <div class="zeile" id="expNotizZeile">
+        <label class="wahl"><input type="checkbox" id="expNotizen" checked> Vorkommnisse, Bemerkungen &amp; Sperrzeiten aufnehmen</label>
+      </div>
+      <div class="zeile" id="expStossZeile">
+        <label class="wahl"><input type="checkbox" id="expStoss" checked> Stoßzeiten-Übersicht anhängen</label>
       </div>
       <div class="knopfreihe" style="justify-content:flex-start">
         <button id="btnPdf">📄 PDF erstellen</button>
@@ -225,7 +298,7 @@ h1{font-size:20px}
     </div>
   </section>
 
-  <!-- ================= DATEN ================= -->
+  <!-- DATEN -->
   <section id="tab-daten" class="versteckt">
     <div class="karte">
       <h2>Schülerliste (CSV)</h2>
@@ -236,10 +309,9 @@ h1{font-size:20px}
       </div>
       <div class="leise" style="margin-top:10px">Erwartete Spalten: SchuelerNachname, SchuelerRufname, GruppeBezeichnung, GruppeJahrgangsstufe
         (getrennt durch Tabulator, Semikolon oder Komma). Adressen werden <b>nicht</b> übernommen.
-        Beim erneuten Einlesen bleiben alle erfassten Zeiten erhalten.</div>
+        Beim erneuten Einlesen bleiben alle erfassten Zeiten, Bemerkungen und Sperren erhalten.</div>
       <div id="gruppenUebersicht" style="margin-top:12px"></div>
     </div>
-
     <div class="karte">
       <h2>Sicherung</h2>
       <div class="leise" id="sicherungStatus"></div>
@@ -248,26 +320,44 @@ h1{font-size:20px}
         <button class="hell" id="btnLaden">📂 Sicherung laden</button>
         <input type="file" id="dateiJson" accept=".json,application/json" class="versteckt">
       </div>
-      <div class="leise" style="margin-top:10px">Die Sicherung enthält Schülerliste und Zeiten. Am besten in „Dateien → Auf meinem iPad“ ablegen.</div>
+      <div class="leise" style="margin-top:10px">Die Sicherung enthält Schülerliste, Zeiten, Bemerkungen und Sperren. Am besten in „Dateien → Auf meinem iPad“ ablegen.</div>
     </div>
-
+    <div class="karte">
+      <h2>Passwort Lehrerbereich</h2>
+      <div class="zeile">
+        <input type="password" id="pwAlt" placeholder="bisheriges Passwort" autocomplete="off">
+        <input type="password" id="pwNeu1" placeholder="neues Passwort" autocomplete="new-password">
+        <input type="password" id="pwNeu2" placeholder="neues Passwort wiederholen" autocomplete="new-password">
+        <button id="btnPw">Ändern</button>
+      </div>
+      <div class="leise" style="margin-top:8px" id="pwStatus"></div>
+    </div>
     <div class="karte">
       <h2>Datenhaltung</h2>
-      <div class="leise">Erfasste Zeiten werden nach <b>4 Wochen (28 Tagen)</b> automatisch gelöscht.
-        Dauerhafter Speicher: <b id="persistStatus">–</b></div>
+      <div class="leise">Zeiten, Vorkommnisse und Bemerkungen werden nach <b>4 Wochen (28 Tagen)</b> automatisch gelöscht,
+        Sperrzeiten nach ihrem letzten Tag. Dauerhafter Speicher: <b id="persistStatus">–</b></div>
       <div class="knopfreihe" style="justify-content:flex-start">
         <button class="rot" id="btnAllesLoeschen">Alle Daten auf diesem Gerät löschen</button>
       </div>
     </div>
   </section>
 </div>
+</div>
 
 <!-- ================= DIALOGE ================= -->
+<dialog id="dlgLogin">
+  <h2>🔒 Lehrerbereich</h2>
+  <input type="password" id="loginPw" placeholder="Passwort" autocomplete="off" style="width:100%;font-size:20px">
+  <div id="loginFehler"></div>
+  <div class="knopfreihe">
+    <button class="hell" id="loginAbbruch">Abbrechen</button>
+    <button id="loginOk">Öffnen</button>
+  </div>
+</dialog>
+
 <dialog id="dlgEintrag">
   <h2 id="dlgEintragTitel">Eintrag bearbeiten</h2>
-  <div class="zeile">
-    <label class="leise">Datum <input type="date" id="edDatum"></label>
-  </div>
+  <div class="zeile"><label class="leise">Datum <input type="date" id="edDatum"></label></div>
   <div class="zeile">
     <label class="leise">Beginn <input type="time" id="edStart"></label>
     <label class="leise">Ende <input type="time" id="edEnde"></label>
@@ -281,23 +371,42 @@ h1{font-size:20px}
   </div>
 </dialog>
 
-<dialog id="dlgDetail">
-  <h2 id="detTitel"></h2>
-  <div class="leise" id="detZeitraum"></div>
-  <div class="kacheln" id="detKacheln"></div>
+<dialog id="dlgAkte">
+  <div class="kopf"><h2 id="akTitel" style="margin:0"></h2><button class="hell klein" id="akSchliessen">✕</button></div>
+  <div class="leise" id="akStatus" style="margin-top:4px"></div>
+
+  <h3>Sperrzeiten</h3>
+  <div id="akSperren"></div>
+  <div class="zeile">
+    <label class="leise">von <input type="date" id="spVon"></label>
+    <label class="leise">bis <input type="date" id="spBis"></label>
+    <input type="text" id="spGrund" placeholder="Grund (optional)" style="flex:1;min-width:150px">
+    <button class="rot klein" id="spNeu">Sperre eintragen</button>
+  </div>
+
+  <h3>Vorkommnisse &amp; Bemerkungen</h3>
+  <div id="akNotizen"></div>
+  <div class="zeile">
+    <select id="noArt"><option value="vorkommnis">Vorkommnis</option><option value="bemerkung">Bemerkung</option></select>
+    <input type="date" id="noDatum">
+  </div>
+  <div class="zeile"><textarea id="noText" placeholder="Was ist passiert / was ist zu beachten?"></textarea></div>
+  <div class="zeile"><button class="klein" id="noNeu">Eintragen</button></div>
+
+  <h3>Anwesenheit (letzte 4 Wochen)</h3>
   <table>
-    <thead><tr><th>Datum</th><th>Von</th><th>Bis</th><th class="z">Dauer</th></tr></thead>
-    <tbody id="detTabelle"></tbody>
+    <thead><tr><th>Datum</th><th>Kommt</th><th>Geht</th><th class="z">Dauer</th></tr></thead>
+    <tbody id="akTabelle"></tbody>
   </table>
   <div class="knopfreihe">
-    <button class="hell" id="detPdf">📄 PDF</button>
-    <button id="detSchliessen">Schließen</button>
+    <button class="hell" id="akPdf">📄 PDF dieses Schülers</button>
+    <button id="akFertig">Schließen</button>
   </div>
 </dialog>
 
 <dialog id="dlgInfo" class="info">
   <h2>ℹ️ Info &amp; Einrichtung</h2>
-  <p><b>Datenschutz:</b> Dieses Tool speichert alle Schülerdaten und Zeiten <b>nur auf diesem iPad</b>.
+  <p><b>Datenschutz:</b> Dieses Tool speichert alle Schülerdaten, Zeiten, Bemerkungen und Sperren <b>nur auf diesem iPad</b>.
     Es wird nichts an einen Server übertragen. Aus der CSV werden nur Name, Vorname, Gruppe und Jahrgang übernommen.</p>
 
   <h3>Einmalig: Als App auf den Home-Bildschirm legen</h3>
@@ -306,24 +415,30 @@ h1{font-size:20px}
     <li>Oben auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil nach oben) tippen.</li>
     <li><b>„Zum Home-Bildschirm“</b> wählen und mit <b>„Hinzufügen“</b> bestätigen.</li>
     <li>Ab jetzt <b>nur noch über das neue App-Symbol</b> „Anwesenheit“ öffnen.</li>
-    <li>Dort einmal unter „Schülerliste &amp; Daten“ die CSV einlesen.</li>
+    <li>Dort einmal im Lehrerbereich unter „Liste &amp; Daten“ die CSV einlesen.</li>
   </ol>
   <div class="hinweis gelb"><b>Wichtig:</b> Die App auf dem Home-Bildschirm hat einen eigenen Speicher. Daten, die vorher in Safari
     eingegeben wurden, sind dort nicht sichtbar. Safari löscht Daten normaler Webseiten nach 7 Tagen ohne Nutzung –
     über das App-Symbol passiert das nicht.</div>
   <p id="infoModus" class="leise"></p>
 
-  <h3>Bedienung</h3>
+  <h3>iPad auslegen (Schülerbereich)</h3>
   <ol>
-    <li><b>Kommt:</b> Unter „Schüler anmelden“ den Namen suchen und auf „Kommt“ tippen.</li>
-    <li><b>Geht:</b> Bei „Anwesend“ auf „Geht“ tippen.</li>
-    <li>Normal wird die aktuelle Uhrzeit genommen. Mit „Uhrzeit wählen“ lässt sich eine andere Zeit eintragen.</li>
-    <li>Einträge lassen sich durch Antippen von „Bearbeiten“ korrigieren oder löschen.</li>
-    <li>Für Nachträge an anderen Tagen oben das Datum ändern.</li>
+    <li>Die App startet immer im <b>Schülerbereich</b>: Kinder tippen ihren Nachnamen, wählen Klasse und Namen und tippen „Ich bin da“ bzw. „Ich gehe“.</li>
+    <li>Gesperrte Kinder werden nicht eingetragen und bekommen den Hinweis, sich bei der Aufsicht zu melden.</li>
+    <li>Tipp: Mit <b>Geführter Zugriff</b> (Einstellungen → Bedienungshilfen → Geführter Zugriff, dann 3× Seitentaste)
+      können Kinder die App nicht verlassen.</li>
+  </ol>
+
+  <h3>Lehrerbereich</h3>
+  <ol>
+    <li>Oben „🔒 Lehrkräfte“ antippen und Passwort eingeben (Start: <b>lehrer123</b> – bitte unter „Liste &amp; Daten“ ändern).</li>
+    <li>Nach 5 Minuten ohne Eingabe wechselt die App automatisch zurück in den Schülerbereich.</li>
+    <li>Unter „Schüler“ lassen sich zu jedem Kind Vorkommnisse, Bemerkungen und Sperrzeiten eintragen.</li>
   </ol>
 
   <h3>Sicherung</h3>
-  <p>Regelmäßig (z. B. wöchentlich) unter „Schülerliste &amp; Daten“ eine Sicherung speichern. Geht das iPad kaputt oder wird
+  <p>Regelmäßig (z. B. wöchentlich) unter „Liste &amp; Daten“ eine Sicherung speichern. Geht das iPad kaputt oder wird
     die App gelöscht, lässt sich damit alles wiederherstellen.</p>
   <div class="knopfreihe"><button id="infoSchliessen">Schließen</button></div>
 </dialog>
@@ -338,12 +453,13 @@ h1{font-size:20px}
    ========================================================= */
 const SPEICHER_KEY = 'ganztag-anwesenheit-v1';
 const AUFBEWAHRUNG_TAGE = 28;
-let D = { schueler: {}, eintraege: [], importDatum: null, sicherungDatum: null };
+const LEER = () => ({ schueler: {}, eintraege: [], notizen: [], sperren: [], importDatum: null, sicherungDatum: null, pwHash: null });
+let D = LEER();
 
 function laden() {
   try {
     const roh = localStorage.getItem(SPEICHER_KEY);
-    if (roh) D = Object.assign(D, JSON.parse(roh));
+    if (roh) D = Object.assign(LEER(), JSON.parse(roh));
   } catch (e) { meldung('Speicher konnte nicht gelesen werden'); }
 }
 function speichern() {
@@ -352,7 +468,7 @@ function speichern() {
 }
 
 /* =========================================================
-   Hilfsfunktionen Datum / Zeit
+   Hilfsfunktionen
    ========================================================= */
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');
@@ -360,35 +476,61 @@ const isoDatum = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pa
 const heute = () => isoDatum(new Date());
 const jetztZeit = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const minuten = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const zeitAus = (min) => pad(Math.floor(min / 60)) + ':' + pad(min % 60);
 const dauer = (e) => (e.ende ? Math.max(0, minuten(e.ende) - minuten(e.start)) : 0);
 const fmtDauer = (min) => { min = Math.round(min); return Math.floor(min / 60) + ':' + pad(min % 60) + ' h'; };
 const fmtDatum = (iso) => { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; };
+const fmtKurz = (iso) => { const [, m, d] = iso.split('-'); return d + '.' + m + '.'; };
 const WTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const wtag = (iso) => WTAGE[new Date(iso + 'T12:00').getDay()];
 function tageZurueck(n) { const d = new Date(); d.setDate(d.getDate() - n); return isoDatum(d); }
-function zeitraumStart(wochen) { return tageZurueck(wochen * 7 - 1); }
+const zeitraumStart = (wochen) => tageZurueck(wochen * 7 - 1);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sName = (s) => s ? s.nachname + ', ' + s.rufname : '(unbekannt)';
+const sortName = (a, b) => sName(a).localeCompare(sName(b), 'de');
+const sortGruppe = (a, b) => a.localeCompare(b, 'de', { numeric: true });
+const aktiveSchueler = () => Object.entries(D.schueler).filter(([, s]) => !s.inaktiv);
 
 function meldung(text) {
   const m = $('meldung'); m.textContent = text; m.classList.add('zeigen');
   clearTimeout(meldung.t); meldung.t = setTimeout(() => m.classList.remove('zeigen'), 2600);
 }
-const sName = (s) => s ? s.nachname + ', ' + s.rufname : '(unbekannt)';
-const sortName = (a, b) => sName(a).localeCompare(sName(b), 'de');
+function sperreAm(sid, datum) {
+  return D.sperren.find((s) => s.sid === sid && s.von <= datum && s.bis >= datum) || null;
+}
+function offenerEintrag(sid, datum) {
+  return D.eintraege.find((e) => e.sid === sid && e.datum === datum && !e.ende) || null;
+}
 
 /* =========================================================
-   Automatisches Löschen nach 28 Tagen
+   Automatisches Löschen
    ========================================================= */
 function aufraeumen() {
-  const grenze = tageZurueck(AUFBEWAHRUNG_TAGE - 1);
-  const vorher = D.eintraege.length;
+  const grenze = tageZurueck(AUFBEWAHRUNG_TAGE - 1), h = heute();
+  const vorher = D.eintraege.length + D.notizen.length + D.sperren.length;
   D.eintraege = D.eintraege.filter((e) => e.datum >= grenze);
-  // Schüler, die nicht mehr in der Liste stehen und keine Einträge mehr haben, entfernen
-  const mitEintrag = new Set(D.eintraege.map((e) => e.sid));
+  D.notizen = D.notizen.filter((n) => n.datum >= grenze);
+  D.sperren = D.sperren.filter((s) => s.bis >= h);
+  const benutzt = new Set([...D.eintraege, ...D.notizen, ...D.sperren].map((x) => x.sid));
   for (const [id, s] of Object.entries(D.schueler))
-    if (s.inaktiv && !mitEintrag.has(id)) delete D.schueler[id];
-  if (D.eintraege.length !== vorher) speichern();
+    if (s.inaktiv && !benutzt.has(id)) delete D.schueler[id];
+  if (D.eintraege.length + D.notizen.length + D.sperren.length !== vorher) speichern();
+}
+
+/* =========================================================
+   Passwort
+   ========================================================= */
+async function hash(pw) {
+  const txt = 'ganztag-anwesenheit:' + pw;
+  if (window.crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0; for (const c of txt) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h;   // Notlösung ohne HTTPS
+}
+async function pwPruefen(pw) {
+  return (await hash(pw)) === (D.pwHash || await hash('lehrer123'));
 }
 
 /* =========================================================
@@ -435,7 +577,6 @@ function csvEinlesen(text) {
     gruppe: iG >= 0 ? (z[iG] || '').trim() : '', jahrgang: iJ >= 0 ? (z[iJ] || '').trim() : ''
   })).filter((s) => s.nachname || s.rufname);
 
-  // Schlüssel: Nachname|Rufname – bei Namensgleichheit zusätzlich Gruppe
   const basis = (s) => (s.nachname + '|' + s.rufname).toLowerCase();
   const zaehler = {};
   roh.forEach((s) => { zaehler[basis(s)] = (zaehler[basis(s)] || 0) + 1; });
@@ -447,11 +588,11 @@ function csvEinlesen(text) {
 
   let hinzu = 0, weg = 0;
   for (const id of Object.keys(neu)) if (!D.schueler[id] || D.schueler[id].inaktiv) hinzu++;
-  const mitEintrag = new Set(D.eintraege.map((e) => e.sid));
+  const benutzt = new Set([...D.eintraege, ...D.notizen, ...D.sperren].map((x) => x.sid));
   for (const [id, s] of Object.entries(D.schueler)) {
     if (neu[id]) continue;
     if (!s.inaktiv) weg++;
-    if (mitEintrag.has(id)) neu[id] = Object.assign({}, s, { inaktiv: true });
+    if (benutzt.has(id)) neu[id] = Object.assign({}, s, { inaktiv: true });
   }
   D.schueler = neu;
   D.importDatum = new Date().toISOString();
@@ -460,7 +601,137 @@ function csvEinlesen(text) {
 }
 
 /* =========================================================
-   Erfassung
+   Modus: Schüler / Lehrer
+   ========================================================= */
+let modus = 'schueler';
+let inaktivTimer = null;
+const SPERRE_NACH_MS = 5 * 60 * 1000;
+
+function zeigeModus(m) {
+  modus = m;
+  $('schuelerBereich').classList.toggle('versteckt', m !== 'schueler');
+  $('lehrerBereich').classList.toggle('versteckt', m !== 'lehrer');
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  if (m === 'schueler') { sZuruecksetzen(); }
+  else { aufraeumen(); allesZeichnen(); aktivitaet(); }
+}
+function aktivitaet() {
+  clearTimeout(inaktivTimer);
+  if (modus === 'lehrer') inaktivTimer = setTimeout(() => { zeigeModus('schueler'); }, SPERRE_NACH_MS);
+}
+['pointerdown', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, aktivitaet, { passive: true, capture: true }));
+
+$('btnLehrer').onclick = () => {
+  $('loginPw').value = ''; $('loginFehler').innerHTML = '';
+  $('dlgLogin').showModal(); setTimeout(() => $('loginPw').focus(), 50);
+};
+$('loginAbbruch').onclick = () => { $('dlgLogin').close(); sFokus(); };
+async function login() {
+  if (await pwPruefen($('loginPw').value)) { $('dlgLogin').close(); zeigeModus('lehrer'); }
+  else { $('loginFehler').innerHTML = '<div class="hinweis rot">Falsches Passwort.</div>'; $('loginPw').select(); }
+}
+$('loginOk').onclick = login;
+$('loginPw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+$('btnSperren').onclick = () => zeigeModus('schueler');
+
+/* =========================================================
+   Schülerbereich
+   ========================================================= */
+let sGruppe = '', sAuswahl = null, sResetTimer = null;
+const MAX_NAMEN = 12;
+
+function sFokus() { if (modus === 'schueler') setTimeout(() => $('sEingabe').focus(), 50); }
+function sZuruecksetzen() {
+  clearTimeout(sResetTimer);
+  sGruppe = ''; sAuswahl = null;
+  $('sEingabe').value = '';
+  $('sEingabeKarte').classList.remove('versteckt');
+  $('sBestaetigung').classList.add('versteckt');
+  sZeichnen(); zeichneKopf(); sFokus();
+}
+function sTreffer() {
+  const q = $('sEingabe').value.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (q.length < 2) return null;
+  const [t0, ...rest] = q.split(' '); const t1 = rest.join(' ');
+  return aktiveSchueler().filter(([, s]) => s.nachname.toLowerCase().startsWith(t0) &&
+    (!t1 || s.rufname.toLowerCase().startsWith(t1)) ||
+    // ganzer Nachname mit Leerzeichen (z. B. „von Berg“)
+    s.nachname.toLowerCase().startsWith(q));
+}
+function sZeichnen() {
+  const t = sTreffer();
+  const box = $('sVorschlaege'), hilfe = $('sHilfe');
+  if (!Object.keys(D.schueler).length) { box.innerHTML = ''; hilfe.textContent = 'Noch keine Schülerliste vorhanden – bitte eine Lehrkraft fragen.'; return; }
+  if (t === null) { box.innerHTML = ''; hilfe.textContent = 'Mindestens 2 Buchstaben eintippen.'; return; }
+  if (!t.length) { box.innerHTML = ''; hilfe.textContent = 'Kein Name gefunden. Bitte genau prüfen oder bei der Aufsicht melden.'; return; }
+  const gruppen = [...new Set(t.map(([, s]) => s.gruppe))].sort(sortGruppe);
+  if (sGruppe && !gruppen.includes(sGruppe)) sGruppe = '';
+  const imKlasse = sGruppe ? t.filter(([, s]) => s.gruppe === sGruppe) : t;
+  if (!sGruppe && gruppen.length > 1) {
+    box.innerHTML = gruppen.map((g) => '<button class="klasse" data-sgruppe="' + esc(g) + '">' + esc(g || '–') + '</button>').join('');
+    hilfe.textContent = 'Wähle deine Klasse – oder tippe weiter.';
+    return;
+  }
+  if (imKlasse.length > MAX_NAMEN) {
+    box.innerHTML = sGruppe ? '<button class="klasse" data-sgruppe="">← andere Klasse</button>' : '';
+    hilfe.textContent = 'Bitte weiter tippen.';
+    return;
+  }
+  imKlasse.sort((a, b) => sortName(a[1], b[1]));
+  box.innerHTML = (sGruppe && gruppen.length > 1 ? '<button class="klasse" data-sgruppe="">← Klasse</button>' : '') +
+    imKlasse.map(([id, s]) => '<button class="name" data-sname="' + esc(id) + '">' + esc(s.rufname) + ' ' + esc(s.nachname) +
+      ' <small style="opacity:.7">' + esc(s.gruppe) + '</small></button>').join('');
+  hilfe.textContent = 'Tippe auf deinen Namen.';
+}
+function sBestaetigen(sid) {
+  sAuswahl = sid;
+  const s = D.schueler[sid], h = heute();
+  const offen = offenerEintrag(sid, h), sp = sperreAm(sid, h);
+  let html = '<div class="s-bestaetigung"><div class="gross">' + esc(s.rufname) + ' ' + esc(s.nachname) + '</div>' +
+    '<div class="leise" style="font-size:18px">' + esc(s.gruppe) + '</div>';
+  if (offen) {
+    html += '<p style="font-size:20px">Du bist seit <b>' + offen.start + ' Uhr</b> da.</p>' +
+      '<button class="rot" data-saktion="geht">👋 Ich gehe jetzt</button>';
+  } else if (sp) {
+    html += '<div class="hinweis rot" style="font-size:20px;margin-top:14px">🚫 Du kannst dich gerade nicht selbst anmelden.<br>' +
+      '<b>Bitte melde dich bei der Aufsicht.</b></div>';
+  } else {
+    html += '<button class="gruen" data-saktion="kommt">✅ Ich bin da</button>';
+  }
+  html += '<br><button class="hell" data-saktion="zurueck">Das bin ich nicht</button></div>';
+  $('sBestaetigung').innerHTML = html;
+  $('sEingabeKarte').classList.add('versteckt');
+  $('sBestaetigung').classList.remove('versteckt');
+  $('sEingabe').blur();
+  clearTimeout(sResetTimer); sResetTimer = setTimeout(sZuruecksetzen, 30000);
+}
+function sErfolg(text, farbe) {
+  $('sBestaetigung').innerHTML = '<div class="s-erfolg" style="background:' + (farbe === 'rot' ? 'var(--rot-bg);color:var(--rot)' : 'var(--gruen-bg);color:var(--gruen)') + '">' + text + '</div>';
+  clearTimeout(sResetTimer); sResetTimer = setTimeout(sZuruecksetzen, 2500);
+}
+$('sEingabe').oninput = () => { sGruppe = ''; sZeichnen(); };
+$('sVorschlaege').onclick = (ev) => {
+  const g = ev.target.closest('[data-sgruppe]'), n = ev.target.closest('[data-sname]');
+  if (g) { sGruppe = g.dataset.sgruppe; sZeichnen(); }
+  else if (n) sBestaetigen(n.dataset.sname);
+};
+$('sBestaetigung').onclick = (ev) => {
+  const b = ev.target.closest('[data-saktion]'); if (!b || !sAuswahl) return;
+  const s = D.schueler[sAuswahl], h = heute(), z = jetztZeit();
+  if (b.dataset.saktion === 'zurueck') { sZuruecksetzen(); return; }
+  if (b.dataset.saktion === 'kommt') {
+    if (sperreAm(sAuswahl, h)) return sBestaetigen(sAuswahl);
+    if (!offenerEintrag(sAuswahl, h)) { D.eintraege.push({ id: neueId(), sid: sAuswahl, datum: h, start: z, ende: null }); speichern(); }
+    sErfolg('Hallo ' + esc(s.rufname) + '! 👋<br><span style="font-size:22px">Angemeldet um ' + z + ' Uhr</span>');
+  } else if (b.dataset.saktion === 'geht') {
+    const e = offenerEintrag(sAuswahl, h);
+    if (e) { e.ende = minuten(z) < minuten(e.start) ? e.start : z; speichern(); }
+    sErfolg('Tschüss ' + esc(s.rufname) + '! 👋<br><span style="font-size:22px">Abgemeldet um ' + z + ' Uhr</span>');
+  }
+};
+
+/* =========================================================
+   Lehrer: Erfassung
    ========================================================= */
 const gewaehltesDatum = () => $('datum').value || heute();
 function erfassungsZeit() {
@@ -474,7 +745,10 @@ function erfassungsZeit() {
 function kommt(sid) {
   const zeit = erfassungsZeit(); if (!zeit) return;
   const datum = gewaehltesDatum();
-  if (D.eintraege.some((e) => e.sid === sid && e.datum === datum && !e.ende)) { meldung('Ist bereits angemeldet'); return; }
+  if (offenerEintrag(sid, datum)) { meldung('Ist bereits angemeldet'); return; }
+  const sp = sperreAm(sid, datum);
+  if (sp && !confirm(sName(D.schueler[sid]) + ' ist gesperrt (' + fmtDatum(sp.von) + ' – ' + fmtDatum(sp.bis) + ')' +
+    (sp.grund ? ': ' + sp.grund : '') + '.\nTrotzdem eintragen?')) return;
   D.eintraege.push({ id: neueId(), sid, datum, start: zeit, ende: null });
   speichern(); zeichneAnwesenheit();
   meldung(sName(D.schueler[sid]) + ' – Kommt ' + zeit);
@@ -488,34 +762,33 @@ function geht(eid) {
 }
 
 /* =========================================================
-   Anzeige: Anwesenheit
+   Lehrer: Anwesenheit anzeigen
    ========================================================= */
 function gruppenListe() {
-  return [...new Set(Object.values(D.schueler).filter((s) => !s.inaktiv).map((s) => s.gruppe).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  return [...new Set(aktiveSchueler().map(([, s]) => s.gruppe).filter(Boolean))].sort(sortGruppe);
 }
 function fuelleGruppen() {
   const gr = gruppenListe();
   if (filterGruppe && !gr.includes(filterGruppe)) filterGruppe = '';
+  if (akteGruppe && !gr.includes(akteGruppe)) akteGruppe = '';
   for (const id of ['statGruppe', 'expGruppe']) {
     const sel = $(id), alt = sel.value;
-    sel.innerHTML = '<option value="">Alle</option>' +
-      gr.map((g) => '<option>' + esc(g) + '</option>').join('');
+    sel.innerHTML = '<option value="">Alle</option>' + gr.map((g) => '<option>' + esc(g) + '</option>').join('');
     if (gr.includes(alt)) sel.value = alt;
   }
 }
-let filterGruppe = '';
-function zeichneChips() {
-  const aktiv = Object.values(D.schueler).filter((s) => !s.inaktiv);
-  const n = {}; aktiv.forEach((s) => { n[s.gruppe] = (n[s.gruppe] || 0) + 1; });
+function chipsHtml(aktiv) {
+  const alle = aktiveSchueler();
+  const n = {}; alle.forEach(([, s]) => { n[s.gruppe] = (n[s.gruppe] || 0) + 1; });
   const gr = gruppenListe();
-  $('gruppenChips').innerHTML = gr.length < 1 ? '' :
-    '<button data-gruppe="" class="' + (filterGruppe ? '' : 'aktiv') + '">Alle<small>' + aktiv.length + '</small></button>' +
-    gr.map((g) => '<button data-gruppe="' + esc(g) + '" class="' + (g === filterGruppe ? 'aktiv' : '') + '">' + esc(g) +
+  if (!gr.length) return '';
+  return '<button data-gruppe="" class="' + (aktiv ? '' : 'aktiv') + '">Alle<small>' + alle.length + '</small></button>' +
+    gr.map((g) => '<button data-gruppe="' + esc(g) + '" class="' + (g === aktiv ? 'aktiv' : '') + '">' + esc(g) +
       '<small>' + n[g] + '</small></button>').join('');
 }
+let filterGruppe = '', akteGruppe = '';
 function zeichneAnwesenheit() {
-  zeichneChips();
+  $('gruppenChips').innerHTML = chipsHtml(filterGruppe);
   const datum = gewaehltesDatum();
   const tag = D.eintraege.filter((e) => e.datum === datum);
   const offen = tag.filter((e) => !e.ende).sort((a, b) => sortName(D.schueler[a.sid], D.schueler[b.sid]));
@@ -534,32 +807,30 @@ function zeichneAnwesenheit() {
     const s = D.schueler[e.sid];
     return '<div class="eintrag fertig"><div><div class="name">' + esc(sName(s)) + '</div>' +
       '<div class="leise">' + e.start + ' – ' + e.ende + ' · ' + fmtDauer(dauer(e)) + '</div></div>' +
-      '<button class="hell klein" data-bearb="' + e.id + '">✏️</button></div>';
+      '<div class="zeile"><button class="hell klein" data-bearb="' + e.id + '">✏️</button></div></div>';
   }).join('') : '<div class="leer">Noch niemand gegangen.</div>';
 
-  // Liste zum Anmelden
   const da = new Set(offen.map((e) => e.sid));
   const q = $('suche').value.trim().toLowerCase();
-  const g = filterGruppe;
-  const alle = Object.entries(D.schueler).filter(([id, s]) => !s.inaktiv && !da.has(id))
-    .filter(([, s]) => !g || s.gruppe === g)
+  const alle = aktiveSchueler().filter(([id]) => !da.has(id))
+    .filter(([, s]) => !filterGruppe || s.gruppe === filterGruppe)
     .filter(([, s]) => !q || (s.nachname + ' ' + s.rufname + ' ' + s.rufname + ' ' + s.nachname).toLowerCase().includes(q))
     .sort((a, b) => sortName(a[1], b[1]));
   if (!Object.keys(D.schueler).length) {
-    $('listeSchueler').innerHTML = '<div class="leer">Noch keine Schülerliste. Bitte unter „Schülerliste &amp; Daten“ die CSV einlesen.</div>';
+    $('listeSchueler').innerHTML = '<div class="leer">Noch keine Schülerliste. Bitte unter „Liste &amp; Daten“ die CSV einlesen.</div>';
   } else {
     const warSchonDa = new Set(fertig.map((e) => e.sid));
-    $('listeSchueler').innerHTML = alle.length ? alle.map(([id, s]) =>
-      '<button class="kachel-s' + (warSchonDa.has(id) ? ' war' : '') + '" data-kommt="' + esc(id) + '">' +
-      '<span class="nn">' + esc(s.nachname) + '</span><span class="vn">' + esc(s.rufname) + '</span>' +
-      '<span class="gr">' + esc(s.gruppe) + (warSchonDa.has(id) ? ' · war heute da' : '') + '</span></button>').join('')
-      : '<div class="leer">Keine Treffer.</div>';
+    $('listeSchueler').innerHTML = alle.length ? alle.map(([id, s]) => {
+      const sp = sperreAm(id, datum);
+      return '<button class="kachel-s' + (sp ? ' gesperrt' : warSchonDa.has(id) ? ' war' : '') + '" data-kommt="' + esc(id) + '">' +
+        '<span class="nn">' + (sp ? '🚫 ' : '') + esc(s.nachname) + '</span><span class="vn">' + esc(s.rufname) + '</span>' +
+        '<span class="gr">' + esc(s.gruppe) + (sp ? ' · gesperrt' : warSchonDa.has(id) ? ' · war heute da' : '') + '</span></button>';
+    }).join('') : '<div class="leer">Keine Treffer.</div>';
   }
 
-  // Offene Einträge von früheren Tagen
   const alt = D.eintraege.filter((e) => !e.ende && e.datum < heute());
   $('offenAlt').innerHTML = alt.length ? '<div class="hinweis gelb">⚠️ ' + alt.length +
-    ' Eintrag/Einträge ohne Ende an früheren Tagen – diese zählen nicht in der Statistik:<br>' +
+    ' Eintrag/Einträge ohne Ende an früheren Tagen:<br>' +
     alt.map((e) => esc(sName(D.schueler[e.sid])) + ' (' + fmtDatum(e.datum) + ', ab ' + e.start + ') ' +
       '<button class="hell klein" data-bearb="' + e.id + '">Ende eintragen</button>').join('<br>') + '</div>' : '';
 }
@@ -584,116 +855,212 @@ $('edSpeichern').onclick = () => {
   if (!datum || !start) return fehler('Datum und Beginn sind nötig.');
   if (ende && minuten(ende) <= minuten(start)) return fehler('Das Ende muss nach dem Beginn liegen (gleicher Tag).');
   Object.assign(e, { datum, start, ende });
-  speichern(); $('dlgEintrag').close(); allesZeichnen(); meldung('Gespeichert');
+  speichern(); $('dlgEintrag').close(); allesZeichnen(); if ($('dlgAkte').open) zeichneAkte(); meldung('Gespeichert');
 };
 $('edLoeschen').onclick = () => {
   if (!confirm('Diesen Eintrag wirklich löschen?')) return;
   D.eintraege = D.eintraege.filter((x) => x.id !== edId);
-  speichern(); $('dlgEintrag').close(); allesZeichnen(); meldung('Eintrag gelöscht');
+  speichern(); $('dlgEintrag').close(); allesZeichnen(); if ($('dlgAkte').open) zeichneAkte(); meldung('Eintrag gelöscht');
 };
 $('edAbbruch').onclick = () => $('dlgEintrag').close();
 $('edEndeLeer').onclick = () => { $('edEnde').value = ''; };
+
+/* =========================================================
+   Schüler-Akte (Bemerkungen, Vorkommnisse, Sperren)
+   ========================================================= */
+function zeichneAkteListe() {
+  $('akteChips').innerHTML = chipsHtml(akteGruppe);
+  const q = $('akteSuche').value.trim().toLowerCase(), nurMit = $('akteNurMit').checked;
+  const von = zeitraumStart(4);
+  const l = Object.entries(D.schueler)
+    .filter(([, s]) => !akteGruppe || s.gruppe === akteGruppe)
+    .filter(([, s]) => !q || (s.nachname + ' ' + s.rufname + ' ' + s.rufname + ' ' + s.nachname).toLowerCase().includes(q))
+    .map(([id, s]) => ({
+      id, s,
+      tage: new Set(D.eintraege.filter((e) => e.sid === id && e.datum >= von).map((e) => e.datum)).size,
+      n: D.notizen.filter((x) => x.sid === id).length,
+      sp: D.sperren.filter((x) => x.sid === id)
+    }))
+    .filter((x) => !nurMit || x.n || x.sp.length)
+    .sort((a, b) => sortName(a.s, b.s));
+  $('akteTabelle').innerHTML = l.length ? l.map((x) =>
+    '<tr class="klick" data-akte="' + esc(x.id) + '"><td>' + esc(sName(x.s)) + (x.s.inaktiv ? ' <span class="leise">(nicht mehr in Liste)</span>' : '') +
+    '</td><td>' + esc(x.s.gruppe) + '</td><td class="z">' + x.tage + '</td><td>' +
+    (x.sp.length ? '<span class="badge rot">🚫 bis ' + fmtKurz(x.sp.map((s) => s.bis).sort().pop()) + '</span> ' : '') +
+    (x.n ? '<span class="badge">📝 ' + x.n + '</span>' : '') + '</td></tr>').join('')
+    : '<tr><td colspan="4" class="leer">Keine Treffer.</td></tr>';
+}
+let akteSid = null;
+function oeffneAkte(sid) {
+  akteSid = sid;
+  $('spVon').value = heute(); $('spBis').value = heute(); $('spGrund').value = '';
+  $('noDatum').value = heute(); $('noText').value = ''; $('noArt').value = 'vorkommnis';
+  $('noDatum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1); $('noDatum').max = heute();
+  $('spVon').min = heute(); $('spBis').min = heute();
+  zeichneAkte();
+  if (!$('dlgAkte').open) $('dlgAkte').showModal();
+}
+function zeichneAkte() {
+  const sid = akteSid, s = D.schueler[sid]; if (!s) return;
+  const h = heute();
+  $('akTitel').textContent = sName(s) + (s.gruppe ? ' (' + s.gruppe + ')' : '');
+  const offen = offenerEintrag(sid, h), sp = sperreAm(sid, h);
+  $('akStatus').innerHTML = (offen ? '🟢 Heute da seit ' + offen.start : 'Heute nicht angemeldet') +
+    (sp ? ' · <span class="badge rot">🚫 heute gesperrt</span>' : '');
+
+  const sperren = D.sperren.filter((x) => x.sid === sid).sort((a, b) => a.von.localeCompare(b.von));
+  $('akSperren').innerHTML = sperren.length ? sperren.map((x) =>
+    '<div class="notiz"><div class="kopfz"><span><b>🚫 ' + fmtDatum(x.von) + ' – ' + fmtDatum(x.bis) + '</b>' +
+    (x.grund ? ' · ' + esc(x.grund) : '') + '</span><button class="hell klein" data-spweg="' + x.id + '">Aufheben</button></div></div>').join('')
+    : '<div class="leer">Keine Sperrzeiten.</div>';
+
+  const notizen = D.notizen.filter((x) => x.sid === sid).sort((a, b) => b.datum.localeCompare(a.datum) || b.erstellt - a.erstellt);
+  $('akNotizen').innerHTML = notizen.length ? notizen.map((x) =>
+    '<div class="notiz"><div class="kopfz"><span><span class="badge' + (x.art === 'vorkommnis' ? ' rot' : '') + '">' +
+    (x.art === 'vorkommnis' ? 'Vorkommnis' : 'Bemerkung') + '</span> <b>' + wtag(x.datum) + ', ' + fmtDatum(x.datum) + '</b></span>' +
+    '<button class="hell klein" data-noweg="' + x.id + '">🗑</button></div><div style="white-space:pre-wrap;margin-top:4px">' + esc(x.text) + '</div></div>').join('')
+    : '<div class="leer">Keine Einträge.</div>';
+
+  const eint = D.eintraege.filter((e) => e.sid === sid).sort((a, b) => (b.datum + b.start).localeCompare(a.datum + a.start));
+  $('akTabelle').innerHTML = eint.length ? eint.map((e) => '<tr class="klick" data-bearb="' + e.id + '"><td>' + wtag(e.datum) + ', ' + fmtDatum(e.datum) +
+    '</td><td>' + e.start + '</td><td>' + (e.ende || '<i>offen</i>') + '</td><td class="z">' + (e.ende ? fmtDauer(dauer(e)) : '') + '</td></tr>').join('')
+    : '<tr><td colspan="4" class="leer">Keine Anwesenheiten.</td></tr>';
+}
+$('spNeu').onclick = () => {
+  const von = $('spVon').value, bis = $('spBis').value;
+  if (!von || !bis) return meldung('Bitte Zeitraum wählen');
+  if (bis < von) return meldung('„bis“ liegt vor „von“');
+  D.sperren.push({ id: neueId(), sid: akteSid, von, bis, grund: $('spGrund').value.trim() });
+  speichern(); $('spGrund').value = ''; zeichneAkte(); allesZeichnen(); meldung('Sperre eingetragen');
+};
+$('noNeu').onclick = () => {
+  const text = $('noText').value.trim(), datum = $('noDatum').value;
+  if (!text) return meldung('Bitte einen Text eingeben');
+  if (!datum) return meldung('Bitte ein Datum wählen');
+  D.notizen.push({ id: neueId(), sid: akteSid, datum, art: $('noArt').value, text, erstellt: Date.now() });
+  speichern(); $('noText').value = ''; zeichneAkte(); allesZeichnen(); meldung('Eingetragen');
+};
+$('dlgAkte').addEventListener('click', (ev) => {
+  const sp = ev.target.closest('[data-spweg]'), no = ev.target.closest('[data-noweg]');
+  if (sp && confirm('Sperre aufheben?')) { D.sperren = D.sperren.filter((x) => x.id !== sp.dataset.spweg); speichern(); zeichneAkte(); allesZeichnen(); }
+  if (no && confirm('Eintrag löschen?')) { D.notizen = D.notizen.filter((x) => x.id !== no.dataset.noweg); speichern(); zeichneAkte(); allesZeichnen(); }
+});
+$('akSchliessen').onclick = $('akFertig').onclick = () => $('dlgAkte').close();
+$('akPdf').onclick = () => pdfErstellen({ art: 'einzeln', wochen: 4, gruppe: '', sid: akteSid, notizen: true, stoss: false });
 
 /* =========================================================
    Statistik
    ========================================================= */
 function auswerten(wochen, gruppe) {
   const von = zeitraumStart(wochen), bis = heute();
-  const eint = D.eintraege.filter((e) => e.ende && e.datum >= von && e.datum <= bis)
-    .filter((e) => !gruppe || (D.schueler[e.sid] && D.schueler[e.sid].gruppe === gruppe));
+  const passt = (sid) => !gruppe || (D.schueler[sid] && D.schueler[sid].gruppe === gruppe);
+  const alle = D.eintraege.filter((e) => e.datum >= von && e.datum <= bis && passt(e.sid));
+  const fertig = alle.filter((e) => e.ende);
   const pro = {};
-  for (const e of eint) {
+  for (const e of alle) {
     const p = pro[e.sid] || (pro[e.sid] = { sid: e.sid, tage: new Set(), min: 0, eintraege: [] });
     p.tage.add(e.datum); p.min += dauer(e); p.eintraege.push(e);
   }
-  const liste = Object.values(pro).map((p) => ({ ...p, anzTage: p.tage.size, schnitt: p.min / p.tage.size }));
-  const summe = liste.reduce((a, p) => a + p.min, 0);
-  const kindTage = liste.reduce((a, p) => a + p.anzTage, 0);
-  // Betreuungstage (Tage mit mindestens einem Kind) und Kinder pro Tag
-  const proTag = {};
-  for (const e of eint) (proTag[e.datum] || (proTag[e.datum] = new Set())).add(e.sid);
-  const oeffTage = Object.keys(proTag).length;
-  const kinderProTag = oeffTage ? Object.values(proTag).reduce((a, s) => a + s.size, 0) / oeffTage : 0;
-  // Wochentage
-  const wt = {};
-  for (const [d, s] of Object.entries(proTag)) {
-    const w = wtag(d); const x = wt[w] || (wt[w] = { tage: 0, kinder: 0, min: 0 });
-    x.tage++; x.kinder += s.size;
+  const liste = Object.values(pro).map((p) => ({ ...p, anzTage: p.tage.size }));
+  const tage = [...new Set(alle.map((e) => e.datum))].sort();
+  return { von, bis, alle, fertig, liste, tage, kinder: liste.length, kindTage: liste.reduce((a, p) => a + p.anzTage, 0) };
+}
+const WT_REIHE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+function stosszeiten(a) {
+  if (!a.fertig.length) return null;
+  let min = Math.min(...a.fertig.map((e) => minuten(e.start)));
+  let max = Math.max(...a.fertig.map((e) => minuten(e.ende)));
+  min = Math.floor(min / 30) * 30; max = Math.ceil(max / 30) * 30;
+  if (max <= min) max = min + 30;
+  const slots = []; for (let m = min; m < max; m += 30) slots.push(m);
+  const tageMit = [...new Set(a.fertig.map((e) => e.datum))];
+  const zeilen = {};
+  for (const d of tageMit) {
+    const w = wtag(d); const z = zeilen[w] || (zeilen[w] = { tage: 0, summe: slots.map(() => 0) });
+    z.tage++;
+    const es = a.fertig.filter((e) => e.datum === d);
+    slots.forEach((m, i) => { z.summe[i] += es.filter((e) => minuten(e.start) < m + 30 && minuten(e.ende) > m).length; });
   }
-  for (const e of eint) wt[wtag(e.datum)].min += dauer(e);
-  return {
-    von, bis, liste, summe, kindTage, oeffTage, kinderProTag, wt,
-    kinder: liste.length,
-    schnittKind: liste.length ? summe / liste.length : 0,
-    schnittKindTag: kindTage ? summe / kindTage : 0
-  };
+  const reihen = WT_REIHE.filter((w) => zeilen[w]).map((w) => ({ wt: w, tage: zeilen[w].tage, werte: zeilen[w].summe.map((s) => s / zeilen[w].tage) }));
+  const gesamtTage = tageMit.length;
+  const gesamt = slots.map((_, i) => reihen.reduce((x, r) => x + r.werte[i] * r.tage, 0) / gesamtTage);
+  const maxWert = Math.max(...reihen.flatMap((r) => r.werte), 0.0001);
+  return { slots, reihen, gesamt, gesamtTage, maxWert };
 }
-function sortiere(liste, art) {
-  const l = [...liste];
-  if (art === 'summe') l.sort((a, b) => b.min - a.min);
-  else if (art === 'tage') l.sort((a, b) => b.anzTage - a.anzTage || b.min - a.min);
-  else l.sort((a, b) => sortName(D.schueler[a.sid], D.schueler[b.sid]));
-  return l;
-}
-function kachelnHtml(a) {
-  const k = (wert, text) => '<div class="kachel"><b>' + wert + '</b><span>' + text + '</span></div>';
-  return k(a.kinder, 'Kinder betreut') + k(a.oeffTage, 'Betreuungstage') + k(fmtDauer(a.summe), 'Betreuungszeit gesamt') +
-    k(fmtDauer(a.schnittKind), 'Ø pro Kind im Zeitraum') + k(fmtDauer(a.schnittKindTag), 'Ø pro Kind und Tag') +
-    k(a.kinderProTag.toFixed(1).replace('.', ','), 'Ø Kinder pro Betreuungstag');
+const zahl1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+function heatFarbe(v, max) {
+  const t = Math.min(1, v / max);
+  // hell → Indigo
+  const r = Math.round(245 + (49 - 245) * t), g = Math.round(246 + (46 - 246) * t), b = Math.round(252 + (145 - 252) * t);
+  return { css: 'rgb(' + r + ',' + g + ',' + b + ')', rgb: [r, g, b], hellText: t > 0.55 };
 }
 function zeichneStatistik() {
   const a = auswerten(+$('statWochen').value, $('statGruppe').value);
   $('statZeitraum').textContent = 'Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis);
-  $('statKacheln').innerHTML = kachelnHtml(a);
-  const l = sortiere(a.liste, $('statSort').value);
-  $('statTabelle').innerHTML = l.length ? l.map((p) => {
-    const s = D.schueler[p.sid];
-    return '<tr class="klick" data-detail="' + esc(p.sid) + '"><td>' + esc(sName(s)) + '</td><td>' + esc(s ? s.gruppe : '') +
-      '</td><td class="z">' + p.anzTage + '</td><td class="z">' + fmtDauer(p.min) + '</td><td class="z">' + fmtDauer(p.schnitt) + '</td></tr>';
-  }).join('') : '<tr><td colspan="5" class="leer">Keine abgeschlossenen Einträge im Zeitraum.</td></tr>';
-}
-let detSid = null;
-function oeffneDetail(sid) {
-  detSid = sid;
-  const wochen = +$('statWochen').value;
-  const a = auswerten(wochen, '');
-  const p = a.liste.find((x) => x.sid === sid);
-  $('detTitel').textContent = sName(D.schueler[sid]);
-  $('detZeitraum').textContent = 'Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis);
   const k = (w, t) => '<div class="kachel"><b>' + w + '</b><span>' + t + '</span></div>';
-  $('detKacheln').innerHTML = p ? k(p.anzTage, 'Tage') + k(fmtDauer(p.min), 'Summe') + k(fmtDauer(p.schnitt), 'Ø pro Tag') : '';
-  const e = p ? [...p.eintraege].sort((x, y) => (x.datum + x.start).localeCompare(y.datum + y.start)) : [];
-  $('detTabelle').innerHTML = e.map((x) => '<tr><td>' + wtag(x.datum) + ', ' + fmtDatum(x.datum) + '</td><td>' + x.start +
-    '</td><td>' + x.ende + '</td><td class="z">' + fmtDauer(dauer(x)) + '</td></tr>').join('');
-  $('dlgDetail').showModal();
+  $('statKacheln').innerHTML = k(a.kinder, 'Kinder waren da') + k(a.tage.length, 'Tage mit Betreuung') + k(a.kindTage, 'Anwesenheiten gesamt');
+
+  // Matrix
+  let reihen = a.liste.map((p) => p.sid);
+  if (!$('statNurDa').checked) {
+    const g = $('statGruppe').value;
+    reihen = [...new Set(reihen.concat(aktiveSchueler().filter(([, s]) => !g || s.gruppe === g).map(([id]) => id)))];
+  }
+  reihen.sort((x, y) => sortName(D.schueler[x], D.schueler[y]));
+  if (!reihen.length) { $('statMatrix').innerHTML = '<div class="leer">Keine Anwesenheiten im Zeitraum.</div>'; }
+  else {
+    const proSid = {}; a.liste.forEach((p) => { proSid[p.sid] = p; });
+    let h = '<table class="matrix"><thead><tr><th>Name</th><th>Tage</th>' +
+      a.tage.map((d) => '<th>' + wtag(d) + '<br>' + fmtKurz(d) + '</th>').join('') + '</tr></thead><tbody>';
+    for (const sid of reihen) {
+      const p = proSid[sid], s = D.schueler[sid];
+      h += '<tr><td class="klick" data-akte="' + esc(sid) + '" style="cursor:pointer"><b>' + esc(sName(s)) + '</b> <span class="leise">' + esc(s ? s.gruppe : '') + '</span></td>' +
+        '<td>' + (p ? p.anzTage : 0) + '</td>';
+      for (const d of a.tage) {
+        const es = p ? p.eintraege.filter((e) => e.datum === d) : [];
+        if (!es.length) { h += '<td></td>'; continue; }
+        const offen = es.some((e) => !e.ende);
+        h += '<td class="' + (offen ? 'offen' : 'da') + '">' + es.map((e) => e.start + '<br>' + (e.ende || '…')).join('<br>') + '</td>';
+      }
+      h += '</tr>';
+    }
+    $('statMatrix').innerHTML = h + '</tbody></table>';
+  }
+
+  // Stoßzeiten
+  const st = stosszeiten(a);
+  if (!st) { $('statHeat').innerHTML = '<div class="leer">Noch keine abgeschlossenen Anwesenheiten im Zeitraum.</div>'; return; }
+  const zelle = (v) => { const f = heatFarbe(v, st.maxWert); return '<td style="background:' + f.css + ';color:' + (f.hellText ? '#fff' : '#1f2430') + '">' + (v ? zahl1(v) : '') + '</td>'; };
+  let h = '<table class="matrix heat"><thead><tr><th>Tag</th>' + st.slots.map((m) => '<th>' + zeitAus(m) + '</th>').join('') + '</tr></thead><tbody>';
+  for (const r of st.reihen) h += '<tr><td>' + r.wt + ' <span class="leise">(' + r.tage + ' T.)</span></td>' + r.werte.map(zelle).join('') + '</tr>';
+  h += '<tr><td><b>Ø alle</b></td>' + st.gesamt.map(zelle).join('') + '</tr>';
+  $('statHeat').innerHTML = h + '</tbody></table>';
 }
-$('detSchliessen').onclick = () => $('dlgDetail').close();
-$('detPdf').onclick = () => { pdfErstellen('einzeln', +$('statWochen').value, '', detSid, true); };
 
 /* =========================================================
    PDF-Export
    ========================================================= */
-function pdfErstellen(art, wochen, gruppe, sid, mitSchnitt) {
+function pdfErstellen(o) {
   if (!window.jspdf) { meldung('PDF-Bibliothek nicht geladen'); return; }
-  const a = auswerten(wochen, gruppe);
+  const a = auswerten(o.wochen, o.gruppe);
   const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
   const L = 15, R = 195, UNTEN = 280;
   let y = 18;
-  const titel = { einzeln: 'Einzelnachweis', namentlich: 'Übersicht (personenbezogen)', anonym: 'Übersicht (anonym)', gesamt: 'Gesamt- und Durchschnittswerte' }[art];
+  const titel = { einzeln: 'Einzelnachweis', namentlich: 'Anwesenheit (personenbezogen)', anonym: 'Anwesenheit (anonym)',
+    stoss: 'Stoßzeiten', notizen: 'Vorkommnisse und Bemerkungen' }[o.art];
 
   const fuss = () => {
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) {
       doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
-      doc.text('Erstellt am ' + fmtDatum(heute()) + ' ' + jetztZeit(), L, 290);
+      doc.text('Erstellt am ' + fmtDatum(heute()) + ' ' + jetztZeit() + ' – vertraulich', L, 290);
       doc.text('Seite ' + i + ' von ' + n, R, 290, { align: 'right' });
     }
     doc.setTextColor(0);
   };
-  const neueSeiteWennNoetig = (h) => { if (y + h > UNTEN) { doc.addPage(); y = 18; return true; } return false; };
-  const ueberschrift = (t) => { neueSeiteWennNoetig(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(t, L, y); y += 7; doc.setFont('helvetica', 'normal'); };
+  const platz = (h) => { if (y + h > UNTEN) { doc.addPage(); y = 18; return true; } return false; };
+  const ueberschrift = (t) => { platz(16); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(t, L, y); y += 7; doc.setFont('helvetica', 'normal'); };
   const tabelle = (spalten, zeilen) => {
-    // spalten: [{t, w, r}] (r = rechtsbündig)
     const kopf = () => {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setFillColor(230, 232, 251);
       doc.rect(L, y - 4.5, R - L, 6.5, 'F');
@@ -703,93 +1070,131 @@ function pdfErstellen(art, wochen, gruppe, sid, mitSchnitt) {
     };
     kopf();
     zeilen.forEach((z, i) => {
-      if (neueSeiteWennNoetig(6)) kopf();
+      // mehrzeilige Zellen (Text umbrechen)
+      doc.setFontSize(9.5);
+      const teile = z.werte.map((w, j) => spalten[j].umbruch ? doc.splitTextToSize(String(w), spalten[j].w - 3) : [doc.splitTextToSize(String(w), spalten[j].w - 2)[0] || '']);
+      const hoehe = Math.max(...teile.map((t) => t.length)) * 4.4 + 1.6;
+      if (platz(hoehe)) kopf();
       if (z.fett) doc.setFont('helvetica', 'bold');
-      if (i % 2 === 1 && !z.fett) { doc.setFillColor(246, 247, 250); doc.rect(L, y - 4.3, R - L, 6, 'F'); }
+      if (i % 2 === 1 && !z.fett) { doc.setFillColor(246, 247, 250); doc.rect(L, y - 4.3, R - L, hoehe, 'F'); }
       let x = L + 1.5;
-      z.werte.forEach((w, j) => {
+      teile.forEach((t, j) => {
         const s = spalten[j];
-        const t = doc.splitTextToSize(String(w), s.w - 2)[0];
-        doc.text(t, s.r ? x + s.w - 3 : x, y, s.r ? { align: 'right' } : undefined); x += s.w;
+        t.forEach((zeile, k) => doc.text(zeile, s.r ? x + s.w - 3 : x, y + k * 4.4, s.r ? { align: 'right' } : undefined));
+        x += s.w;
       });
       if (z.fett) { doc.setDrawColor(150); doc.line(L, y - 4.5, R, y - 4.5); doc.setFont('helvetica', 'normal'); }
-      y += 6;
+      y += hoehe;
     });
     y += 4;
   };
-  const gesamtBlock = () => {
-    ueberschrift('Gesamtwerte' + (gruppe ? ' (Gruppe ' + gruppe + ')' : ' (alle Gruppen)'));
-    tabelle([{ t: 'Kennzahl', w: 120 }, { t: 'Wert', w: 60, r: true }], [
-      { werte: ['Betreute Kinder', a.kinder] },
-      { werte: ['Betreuungstage (Tage mit Betreuung)', a.oeffTage] },
-      { werte: ['Betreuungszeit gesamt', fmtDauer(a.summe)] },
-      { werte: ['Ø Betreuungszeit pro Kind im Zeitraum', fmtDauer(a.schnittKind)] },
-      { werte: ['Ø Betreuungszeit pro Kind und Tag', fmtDauer(a.schnittKindTag)] },
-      { werte: ['Ø Kinder pro Betreuungstag', a.kinderProTag.toFixed(1).replace('.', ',')] }
-    ]);
-    const reihen = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].filter((w) => a.wt[w]).map((w) => {
-      const x = a.wt[w];
-      return { werte: [w, x.tage, (x.kinder / x.tage).toFixed(1).replace('.', ','), fmtDauer(x.min / x.kinder)] };
-    });
-    if (reihen.length) {
-      ueberschrift('Nach Wochentag');
-      tabelle([{ t: 'Wochentag', w: 45 }, { t: 'Tage', w: 40, r: true }, { t: 'Ø Kinder', w: 45, r: true }, { t: 'Ø Zeit pro Kind', w: 50, r: true }], reihen);
-    }
+  const stossBlock = () => {
+    const st = stosszeiten(a);
+    ueberschrift('Stoßzeiten – Ø anwesende Kinder je halbe Stunde');
+    if (!st) { doc.setFontSize(10); doc.text('Keine abgeschlossenen Anwesenheiten im Zeitraum.', L, y); y += 8; return; }
+    const ersteW = 22, w = Math.min(14, (R - L - ersteW) / st.slots.length), hz = 7;
+    platz(hz * (st.reihen.length + 2) + 4);
+    doc.setFontSize(7.5); doc.setFont('helvetica', 'bold');
+    st.slots.forEach((m, i) => doc.text(zeitAus(m), L + ersteW + i * w + w / 2, y, { align: 'center' }));
+    y += 2;
+    const reihe = (label, werte) => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(0);
+      doc.text(label, L, y + hz / 2 + 1.2);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+      werte.forEach((v, i) => {
+        const f = heatFarbe(v, st.maxWert);
+        doc.setFillColor(...f.rgb); doc.rect(L + ersteW + i * w, y, w - 0.4, hz - 0.4, 'F');
+        if (v) { doc.setTextColor(f.hellText ? 255 : 30); doc.text(zahl1(v), L + ersteW + i * w + w / 2, y + hz / 2 + 1.2, { align: 'center' }); }
+      });
+      doc.setTextColor(0); y += hz;
+    };
+    st.reihen.forEach((r) => reihe(r.wt + ' (' + r.tage + ')', r.werte));
+    reihe('Ø alle', st.gesamt);
+    y += 3; doc.setFontSize(8); doc.setTextColor(110);
+    doc.text('In Klammern: Anzahl der Tage mit Betreuung an diesem Wochentag.', L, y); doc.setTextColor(0); y += 8;
+  };
+  const notizZeilen = (sids, anonymNr) => {
+    const n = D.notizen.filter((x) => sids.has(x.sid)).sort((p, q) => p.datum.localeCompare(q.datum));
+    return n;
   };
 
   // Kopf
   doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
-  doc.text('Nachmittagsbetreuung – Betreuungszeiten', L, y); y += 7;
+  doc.text('Nachmittagsbetreuung', L, y); y += 7;
   doc.setFontSize(12); doc.text(titel, L, y); y += 6;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text('Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis) + (gruppe && art !== 'einzeln' ? '   ·   Gruppe: ' + gruppe : ''), L, y); y += 10;
+  doc.text('Zeitraum: ' + fmtDatum(a.von) + ' bis ' + fmtDatum(a.bis) + (o.gruppe && o.art !== 'einzeln' ? '   ·   Gruppe: ' + o.gruppe : ''), L, y); y += 10;
 
-  let dateiname = 'Betreuung_' + art;
-  if (art === 'einzeln') {
-    const s = D.schueler[sid];
+  let dateiname = 'Betreuung_' + o.art;
+  if (o.art === 'einzeln') {
+    const s = D.schueler[o.sid];
     if (!s) { meldung('Bitte einen Schüler wählen'); return; }
-    const p = a.liste.find((x) => x.sid === sid);
+    const p = a.liste.find((x) => x.sid === o.sid);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
     doc.text(sName(s) + (s.gruppe ? '   (' + s.gruppe + ')' : ''), L, y); y += 8;
     doc.setFont('helvetica', 'normal');
     const eint = p ? [...p.eintraege].sort((x, z) => (x.datum + x.start).localeCompare(z.datum + z.start)) : [];
-    tabelle([{ t: 'Datum', w: 50 }, { t: 'Beginn', w: 35 }, { t: 'Ende', w: 35 }, { t: 'Dauer', w: 60, r: true }],
-      eint.length ? eint.map((e) => ({ werte: [wtag(e.datum) + ', ' + fmtDatum(e.datum), e.start, e.ende, fmtDauer(dauer(e))] }))
-        .concat([{ fett: true, werte: ['Summe (' + (p ? p.anzTage : 0) + ' Tage)', '', '', fmtDauer(p ? p.min : 0)] },
-                 { fett: true, werte: ['Ø pro Tag', '', '', fmtDauer(p ? p.schnitt : 0)] }])
-        : [{ werte: ['Keine Einträge im Zeitraum', '', '', ''] }]);
-    dateiname = 'Betreuung_' + s.nachname + '_' + s.rufname;
-    if (mitSchnitt) {
-      ueberschrift('Vergleich mit der Gesamtgruppe');
-      tabelle([{ t: '', w: 100 }, { t: 'Schüler', w: 40, r: true }, { t: 'Ø Gruppe', w: 40, r: true }], [
-        { werte: ['Betreuungstage', p ? p.anzTage : 0, (a.kinder ? a.kindTage / a.kinder : 0).toFixed(1).replace('.', ',')] },
-        { werte: ['Betreuungszeit im Zeitraum', fmtDauer(p ? p.min : 0), fmtDauer(a.schnittKind)] },
-        { werte: ['Betreuungszeit pro Tag', fmtDauer(p ? p.schnitt : 0), fmtDauer(a.schnittKindTag)] }
-      ]);
+    ueberschrift('Anwesenheit (' + (p ? p.anzTage : 0) + ' Tage)');
+    tabelle([{ t: 'Datum', w: 55 }, { t: 'Kommt', w: 35 }, { t: 'Geht', w: 35 }, { t: 'Dauer', w: 55, r: true }],
+      eint.length ? eint.map((e) => ({ werte: [wtag(e.datum) + ', ' + fmtDatum(e.datum), e.start, e.ende || 'offen', e.ende ? fmtDauer(dauer(e)) : ''] }))
+        : [{ werte: ['Keine Anwesenheit im Zeitraum', '', '', ''] }]);
+    if (o.notizen) {
+      const sp = D.sperren.filter((x) => x.sid === o.sid).sort((p1, p2) => p1.von.localeCompare(p2.von));
+      ueberschrift('Sperrzeiten');
+      tabelle([{ t: 'Von', w: 35 }, { t: 'Bis', w: 35 }, { t: 'Grund', w: 110, umbruch: true }],
+        sp.length ? sp.map((x) => ({ werte: [fmtDatum(x.von), fmtDatum(x.bis), x.grund || '–'] })) : [{ werte: ['keine', '', ''] }]);
+      const no = D.notizen.filter((x) => x.sid === o.sid).sort((p1, p2) => p1.datum.localeCompare(p2.datum));
+      ueberschrift('Vorkommnisse und Bemerkungen');
+      tabelle([{ t: 'Datum', w: 35 }, { t: 'Art', w: 30 }, { t: 'Text', w: 115, umbruch: true }],
+        no.length ? no.map((x) => ({ werte: [fmtDatum(x.datum), x.art === 'vorkommnis' ? 'Vorkommnis' : 'Bemerkung', x.text] })) : [{ werte: ['keine', '', ''] }]);
     }
-  } else if (art === 'namentlich' || art === 'anonym') {
-    const l = sortiere(a.liste, 'name');
-    const anonym = art === 'anonym';
-    const sp = anonym
-      ? [{ t: 'Nr.', w: 30 }, { t: 'Tage', w: 45, r: true }, { t: 'Summe', w: 55, r: true }, { t: 'Ø pro Tag', w: 50, r: true }]
-      : [{ t: 'Name', w: 70 }, { t: 'Gruppe', w: 25 }, { t: 'Tage', w: 20, r: true }, { t: 'Summe', w: 35, r: true }, { t: 'Ø pro Tag', w: 30, r: true }];
-    const reihen = (anonym ? [...l].sort((x, z) => z.min - x.min) : l).map((p, i) => {
-      const s = D.schueler[p.sid];
-      return { werte: anonym ? ['Kind ' + (i + 1), p.anzTage, fmtDauer(p.min), fmtDauer(p.schnitt)]
-        : [sName(s), s ? s.gruppe : '', p.anzTage, fmtDauer(p.min), fmtDauer(p.schnitt)] };
-    });
-    if (!reihen.length) reihen.push({ werte: sp.map((x, i) => i === 0 ? 'Keine Einträge im Zeitraum' : '') });
-    tabelle(sp, reihen);
-    if (mitSchnitt) gesamtBlock();
-  } else {
-    gesamtBlock();
+    dateiname = 'Betreuung_' + s.nachname + '_' + s.rufname;
+  } else if (o.art === 'namentlich' || o.art === 'anonym') {
+    const anonym = o.art === 'anonym';
+    const l = [...a.liste].sort((x, z) => sortName(D.schueler[x.sid], D.schueler[z.sid]));
+    const nr = {}; l.forEach((p, i) => { nr[p.sid] = 'Kind ' + (i + 1); });
+    ueberschrift('Übersicht: ' + a.kinder + ' Kinder an ' + a.tage.length + ' Tagen');
+    tabelle(anonym
+      ? [{ t: 'Nr.', w: 40 }, { t: 'Tage da', w: 40, r: true }, { t: 'Zeit gesamt', w: 50, r: true }, { t: 'Ø Dauer', w: 50, r: true }]
+      : [{ t: 'Name', w: 70 }, { t: 'Gruppe', w: 25 }, { t: 'Tage da', w: 25, r: true }, { t: 'Zeit gesamt', w: 30, r: true }, { t: 'Ø Dauer', w: 30, r: true }],
+      l.length ? l.map((p) => {
+        const s = D.schueler[p.sid], schnitt = p.min / Math.max(1, p.eintraege.filter((e) => e.ende).length);
+        return { werte: anonym ? [nr[p.sid], p.anzTage, fmtDauer(p.min), fmtDauer(schnitt)]
+          : [sName(s), s ? s.gruppe : '', p.anzTage, fmtDauer(p.min), fmtDauer(schnitt)] };
+      }) : [{ werte: anonym ? ['Keine Einträge', '', '', ''] : ['Keine Einträge', '', '', '', ''] }]);
+    // Tagesliste: wer kam wann, wie lange
+    ueberschrift('Wer war wann da?');
+    const ein = [...a.alle].sort((x, z) => (x.datum + (anonym ? nr[x.sid] : sName(D.schueler[x.sid]))).localeCompare(z.datum + (anonym ? nr[z.sid] : sName(D.schueler[z.sid])), 'de', { numeric: true }));
+    tabelle(anonym
+      ? [{ t: 'Datum', w: 45 }, { t: 'Nr.', w: 35 }, { t: 'Kommt', w: 30 }, { t: 'Geht', w: 30 }, { t: 'Dauer', w: 40, r: true }]
+      : [{ t: 'Datum', w: 38 }, { t: 'Name', w: 62 }, { t: 'Gruppe', w: 20 }, { t: 'Kommt', w: 20 }, { t: 'Geht', w: 20 }, { t: 'Dauer', w: 20, r: true }],
+      ein.length ? ein.map((e) => {
+        const s = D.schueler[e.sid], d = wtag(e.datum) + ', ' + fmtDatum(e.datum);
+        return { werte: anonym ? [d, nr[e.sid], e.start, e.ende || 'offen', e.ende ? fmtDauer(dauer(e)) : '']
+          : [d, sName(s), s ? s.gruppe : '', e.start, e.ende || 'offen', e.ende ? fmtDauer(dauer(e)) : ''] };
+      }) : [{ werte: anonym ? ['–', '', '', '', ''] : ['–', '', '', '', '', ''] }]);
+    if (o.stoss) stossBlock();
+    if (anonym) dateiname = 'Betreuung_anonym';
+  } else if (o.art === 'stoss') {
+    stossBlock();
+  } else if (o.art === 'notizen') {
+    const von = a.von;
+    const no = D.notizen.filter((x) => x.datum >= von && (!o.gruppe || (D.schueler[x.sid] && D.schueler[x.sid].gruppe === o.gruppe)))
+      .sort((p1, p2) => p1.datum.localeCompare(p2.datum) || sortName(D.schueler[p1.sid], D.schueler[p2.sid]));
+    tabelle([{ t: 'Datum', w: 24 }, { t: 'Name', w: 48, umbruch: true }, { t: 'Art', w: 24 }, { t: 'Text', w: 84, umbruch: true }],
+      no.length ? no.map((x) => ({ werte: [fmtDatum(x.datum), sName(D.schueler[x.sid]) + (D.schueler[x.sid] ? ' (' + D.schueler[x.sid].gruppe + ')' : ''),
+        x.art === 'vorkommnis' ? 'Vorkommnis' : 'Bemerkung', x.text] })) : [{ werte: ['keine Einträge', '', '', ''] }]);
+    const sp = D.sperren.filter((x) => !o.gruppe || (D.schueler[x.sid] && D.schueler[x.sid].gruppe === o.gruppe))
+      .sort((p1, p2) => p1.von.localeCompare(p2.von));
+    ueberschrift('Aktuelle Sperrzeiten');
+    tabelle([{ t: 'Name', w: 60, umbruch: true }, { t: 'Von', w: 25 }, { t: 'Bis', w: 25 }, { t: 'Grund', w: 70, umbruch: true }],
+      sp.length ? sp.map((x) => ({ werte: [sName(D.schueler[x.sid]), fmtDatum(x.von), fmtDatum(x.bis), x.grund || '–'] })) : [{ werte: ['keine', '', '', ''] }]);
   }
   fuss();
   const blob = doc.output('blob');
   dateiTeilen(blob, dateiname.replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, '_') + '_' + heute() + '.pdf', 'application/pdf');
 }
 
-/* Datei weitergeben: Teilen-Menü (iPad) oder Download */
 function dateiTeilen(blob, name, typ) {
   const datei = new File([blob], name, { type: typ });
   if (navigator.canShare && navigator.canShare({ files: [datei] })) {
@@ -810,33 +1215,36 @@ function fuelleExportSchueler() {
     (s.gruppe ? ' (' + esc(s.gruppe) + ')' : '') + '</option>').join('') : '<option value="">– keine Schüler –</option>';
   if (l.some(([id]) => id === alt)) $('expSchueler').value = alt;
 }
-function exportArt() { return document.querySelector('input[name=expArt]:checked').value; }
+const exportArt = () => document.querySelector('input[name=expArt]:checked').value;
 function aktualisiereExport() {
   const art = exportArt();
   $('expSchuelerZeile').classList.toggle('versteckt', art !== 'einzeln');
-  $('expDurchschnitt').closest('.zeile').classList.toggle('versteckt', art === 'gesamt');
+  $('expNotizZeile').classList.toggle('versteckt', art !== 'einzeln');
+  $('expStossZeile').classList.toggle('versteckt', !(art === 'namentlich' || art === 'anonym'));
   fuelleExportSchueler();
 }
 $('btnPdf').onclick = () => {
   const art = exportArt();
-  pdfErstellen(art, +$('expWochen').value, art === 'einzeln' ? '' : $('expGruppe').value, $('expSchueler').value, $('expDurchschnitt').checked);
+  pdfErstellen({ art, wochen: +$('expWochen').value, gruppe: art === 'einzeln' ? '' : $('expGruppe').value,
+    sid: $('expSchueler').value, notizen: $('expNotizen').checked, stoss: $('expStoss').checked });
 };
 
 /* =========================================================
    Daten-Reiter
    ========================================================= */
 function zeichneDaten() {
-  const aktiv = Object.values(D.schueler).filter((s) => !s.inaktiv);
+  const aktiv = aktiveSchueler().map(([, s]) => s);
   $('listeStatus').innerHTML = aktiv.length
     ? '<b>' + aktiv.length + ' Schüler</b> geladen' + (D.importDatum ? ' · zuletzt eingelesen am ' + new Date(D.importDatum).toLocaleString('de-DE') : '')
     : 'Noch keine Schülerliste eingelesen.';
   const gr = {};
   aktiv.forEach((s) => { const k = s.gruppe || '(ohne Gruppe)'; gr[k] = (gr[k] || 0) + 1; });
-  $('gruppenUebersicht').innerHTML = Object.keys(gr).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
+  $('gruppenUebersicht').innerHTML = Object.keys(gr).sort(sortGruppe)
     .map((k) => '<span class="badge" style="margin:0 4px 4px 0">' + esc(k) + ': ' + gr[k] + '</span>').join('');
   $('sicherungStatus').textContent = D.sicherungDatum
     ? 'Letzte Sicherung: ' + new Date(D.sicherungDatum).toLocaleString('de-DE')
     : 'Noch keine Sicherung gespeichert.';
+  $('pwStatus').textContent = D.pwHash ? 'Eigenes Passwort ist gesetzt.' : '⚠️ Es gilt noch das Startpasswort „lehrer123“ – bitte ändern.';
 }
 $('btnCsv').onclick = () => $('dateiCsv').click();
 $('dateiCsv').onchange = async (ev) => {
@@ -849,7 +1257,7 @@ $('dateiCsv').onchange = async (ev) => {
 };
 $('btnSichern').onclick = () => {
   D.sicherungDatum = new Date().toISOString(); speichern();
-  const blob = new Blob([JSON.stringify({ typ: 'ganztag-anwesenheit', version: 1, daten: D }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ typ: 'ganztag-anwesenheit', version: 2, daten: D }, null, 1)], { type: 'application/json' });
   dateiTeilen(blob, 'Anwesenheit_Sicherung_' + heute() + '.json', 'application/json');
   allesZeichnen();
 };
@@ -859,15 +1267,24 @@ $('dateiJson').onchange = async (ev) => {
   try {
     const j = JSON.parse(await f.text());
     if (j.typ !== 'ganztag-anwesenheit' || !j.daten || !j.daten.schueler) throw new Error('Keine gültige Sicherungsdatei.');
-    if (!confirm('Die aktuellen Daten auf diesem iPad werden durch die Sicherung ersetzt. Fortfahren?')) return;
-    D = Object.assign({ schueler: {}, eintraege: [], importDatum: null, sicherungDatum: null }, j.daten);
+    if (!confirm('Die aktuellen Daten auf diesem iPad werden durch die Sicherung ersetzt (inkl. Passwort der Sicherung). Fortfahren?')) return;
+    D = Object.assign(LEER(), j.daten);
     aufraeumen(); speichern(); allesZeichnen(); meldung('Sicherung geladen');
   } catch (e) { alert('Sicherung konnte nicht geladen werden:\n' + e.message); }
 };
+$('btnPw').onclick = async () => {
+  if (!(await pwPruefen($('pwAlt').value))) return meldung('Bisheriges Passwort falsch');
+  const n1 = $('pwNeu1').value, n2 = $('pwNeu2').value;
+  if (n1.length < 4) return meldung('Neues Passwort: mindestens 4 Zeichen');
+  if (n1 !== n2) return meldung('Die neuen Passwörter stimmen nicht überein');
+  D.pwHash = await hash(n1); speichern();
+  $('pwAlt').value = $('pwNeu1').value = $('pwNeu2').value = '';
+  zeichneDaten(); meldung('Passwort geändert');
+};
 $('btnAllesLoeschen').onclick = () => {
-  if (!confirm('Wirklich ALLE Schüler und Zeiten auf diesem iPad löschen?')) return;
+  if (!confirm('Wirklich ALLE Schüler, Zeiten, Bemerkungen und Sperren auf diesem iPad löschen?')) return;
   if (!confirm('Letzte Rückfrage: Das kann nicht rückgängig gemacht werden. Löschen?')) return;
-  D = { schueler: {}, eintraege: [], importDatum: null, sicherungDatum: null };
+  const pw = D.pwHash; D = LEER(); D.pwHash = pw;
   speichern(); allesZeichnen(); meldung('Alle Daten gelöscht');
 };
 
@@ -876,20 +1293,23 @@ $('btnAllesLoeschen').onclick = () => {
    ========================================================= */
 const istHomeApp = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 function zeichneKopf() {
-  const n = Object.values(D.schueler).filter((s) => !s.inaktiv).length;
-  const d = new Date();
-  $('kopfStatus').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+  const n = aktiveSchueler().length;
+  $('kopfStatus').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
     ' · ' + n + ' Schüler in der Liste';
   let h = '';
-  if (!istHomeApp()) h += '<div class="hinweis gelb">Diese Seite läuft im Browser. Für dauerhaftes Speichern bitte als App auf den Home-Bildschirm legen – siehe <b>ℹ️ Info</b>.</div>';
+  if (!istHomeApp()) h += '<div class="hinweis gelb">Diese Seite läuft im Browser. Für dauerhaftes Speichern bitte als App auf den Home-Bildschirm legen – siehe <b>ℹ️</b>.</div>';
   const tageSeitSicherung = D.sicherungDatum ? (Date.now() - new Date(D.sicherungDatum)) / 864e5 : Infinity;
   if (D.eintraege.length && tageSeitSicherung > 7)
-    h += '<div class="hinweis gelb">💾 Seit über einer Woche keine Sicherung. Unter „Schülerliste &amp; Daten“ sichern.</div>';
+    h += '<div class="hinweis gelb">💾 Seit über einer Woche keine Sicherung. Unter „Liste &amp; Daten“ sichern.</div>';
+  if (!D.pwHash) h += '<div class="hinweis gelb">🔑 Startpasswort noch aktiv – bitte unter „Liste &amp; Daten“ ändern.</div>';
   $('globalHinweis').innerHTML = h;
+  $('sHinweis').innerHTML = istHomeApp() ? '' : '<div class="hinweis gelb">Einrichtung noch nicht abgeschlossen – bitte eine Lehrkraft fragen.</div>';
   $('infoModus').textContent = istHomeApp() ? '✅ Läuft gerade als App vom Home-Bildschirm.' : '⚠️ Läuft gerade im Browser, nicht als App.';
 }
 function allesZeichnen() {
-  fuelleGruppen(); zeichneKopf(); zeichneAnwesenheit(); zeichneStatistik(); aktualisiereExport(); zeichneDaten();
+  fuelleGruppen(); zeichneKopf();
+  if (modus !== 'lehrer') return;
+  zeichneAnwesenheit(); zeichneAkteListe(); zeichneStatistik(); aktualisiereExport(); zeichneDaten();
 }
 
 /* =========================================================
@@ -897,16 +1317,17 @@ function allesZeichnen() {
    ========================================================= */
 $('reiter').onclick = (ev) => {
   const b = ev.target.closest('button[data-tab]'); if (!b) return;
-  document.querySelectorAll('#reiter button').forEach((x) => x.classList.toggle('aktiv', x === b));
+  document.querySelectorAll('#reiter button[data-tab]').forEach((x) => x.classList.toggle('aktiv', x === b));
   document.querySelectorAll('section[id^=tab-]').forEach((s) => s.classList.toggle('versteckt', s.id !== 'tab-' + b.dataset.tab));
   aufraeumen(); allesZeichnen();
 };
 document.addEventListener('click', (ev) => {
-  const t = ev.target.closest('[data-kommt],[data-geht],[data-bearb],[data-detail]'); if (!t) return;
+  if (modus !== 'lehrer') return;
+  const t = ev.target.closest('[data-kommt],[data-geht],[data-bearb],[data-akte]'); if (!t) return;
   if (t.dataset.kommt) kommt(t.dataset.kommt);
   else if (t.dataset.geht) geht(t.dataset.geht);
   else if (t.dataset.bearb) oeffneBearbeiten(t.dataset.bearb);
-  else if (t.dataset.detail) oeffneDetail(t.dataset.detail);
+  else if (t.dataset.akte) oeffneAkte(t.dataset.akte);
 });
 document.querySelectorAll('input[name=zeitmodus]').forEach((r) => r.onchange = () => {
   const hand = document.querySelector('input[name=zeitmodus]:checked').value === 'hand';
@@ -915,7 +1336,7 @@ document.querySelectorAll('input[name=zeitmodus]').forEach((r) => r.onchange = (
 });
 $('datum').onchange = () => {
   if (!$('datum').value) $('datum').value = heute();
-  if ($('datum').value !== heute()) {   // Nachtrag: Uhrzeit von Hand
+  if ($('datum').value !== heute()) {
     document.querySelector('input[name=zeitmodus][value=hand]').checked = true;
     $('zeitHand').disabled = false;
     if (!$('zeitHand').value) $('zeitHand').value = jetztZeit();
@@ -927,13 +1348,19 @@ $('gruppenChips').onclick = (ev) => {
   const b = ev.target.closest('button[data-gruppe]'); if (!b) return;
   filterGruppe = b.dataset.gruppe; zeichneAnwesenheit();
 };
-['statWochen', 'statGruppe', 'statSort'].forEach((id) => $(id).onchange = zeichneStatistik);
+$('akteChips').onclick = (ev) => {
+  const b = ev.target.closest('button[data-gruppe]'); if (!b) return;
+  akteGruppe = b.dataset.gruppe; zeichneAkteListe();
+};
+$('akteSuche').oninput = zeichneAkteListe;
+$('akteNurMit').onchange = zeichneAkteListe;
+['statWochen', 'statGruppe', 'statNurDa'].forEach((id) => $(id).onchange = zeichneStatistik);
 $('expGruppe').onchange = fuelleExportSchueler;
 document.querySelectorAll('input[name=expArt]').forEach((r) => r.onchange = aktualisiereExport);
 $('btnInfo').onclick = () => $('dlgInfo').showModal();
 $('infoSchliessen').onclick = () => $('dlgInfo').close();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { aufraeumen(); allesZeichnen(); }
+  if (document.visibilityState === 'visible') { aufraeumen(); allesZeichnen(); if (modus === 'schueler') sZuruecksetzen(); }
 });
 
 /* =========================================================
@@ -944,8 +1371,8 @@ aufraeumen();
 $('datum').value = heute();
 $('datum').max = heute();
 $('datum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1);
-allesZeichnen();
-setInterval(() => {      // Tageswechsel und Aufräumen bei Dauerbetrieb
+zeigeModus('schueler');
+setInterval(() => {
   const war = $('datum').max;
   if (war !== heute()) { $('datum').max = heute(); $('datum').min = tageZurueck(AUFBEWAHRUNG_TAGE - 1); if ($('datum').value === war) $('datum').value = heute(); }
   aufraeumen(); zeichneKopf();
@@ -958,10 +1385,6 @@ if (navigator.storage && navigator.storage.persist) {
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-if (!localStorage.getItem(SPEICHER_KEY) && istHomeApp() === false) {
-  // Erster Aufruf im Browser: Einrichtungshinweis zeigen
-  setTimeout(() => $('dlgInfo').showModal(), 400);
 }
 </script>
 </body>

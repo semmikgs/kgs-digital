@@ -36,39 +36,103 @@
     <button id="btnVerbinden">Verbinden</button>
     <textarea id="text" rows="3" maxlength="120">Hallo EV3!</textarea>
     <button id="btnSenden" disabled>Text anzeigen</button>
+    <button id="btnPiep" disabled>Piep-Test (EV3 antwortet)</button>
+    <button id="btnTrennen" disabled style="background:var(--cream); color:var(--accent);">Trennen</button>
     <div id="status">Nicht verbunden.</div>
+  </div>
+  <div class="card">
+    <b>Protokoll</b> <small>(bei Problemen abfotografieren)</small>
+    <pre id="log" style="font-size:.75rem; white-space:pre-wrap; margin:8px 0 0; max-height:320px; overflow:auto;"></pre>
   </div>
 </div>
 
 <script>
 // Seriell-Profil (SPP) – darüber nimmt der EV3 "Direct Commands" an
 const SPP = "00001101-0000-1000-8000-00805f9b34fb";
-let port = null, writer = null, zaehler = 0;
+let port = null, writer = null, reader = null, zaehler = 0, t0 = performance.now();
 
-const statusEl = document.getElementById("status");
-const zeige = t => statusEl.textContent = t;
+const $ = id => document.getElementById(id);
+const zeige = t => $("status").textContent = t;
+const hex = a => [...a].map(b => b.toString(16).padStart(2, "0")).join(" ");
+function log(t) {
+  const s = ((performance.now() - t0) / 1000).toFixed(2).padStart(7);
+  $("log").textContent += s + " s  " + t + "\n";
+  $("log").scrollTop = 1e9;
+}
+function knoepfe(verbunden) {
+  $("btnVerbinden").disabled = verbunden;
+  $("btnSenden").disabled = $("btnPiep").disabled = $("btnTrennen").disabled = !verbunden;
+}
 
 if (!("serial" in navigator)) {
   zeige("Dieser Browser kann kein Web Serial.\nBitte Chrome auf Android (aktuell) oder Chrome am PC verwenden. Auf iPad/iPhone geht es nicht.");
-  document.getElementById("btnVerbinden").disabled = true;
+  $("btnVerbinden").disabled = true;
+} else {
+  log("Web Serial vorhanden. " + navigator.userAgent);
+  navigator.serial.addEventListener("connect", e => log("Ereignis: connect"));
+  navigator.serial.addEventListener("disconnect", e => { log("Ereignis: disconnect (Verbindung vom System getrennt)"); aufraeumen(); });
 }
 
-document.getElementById("btnVerbinden").onclick = async () => {
+async function aufraeumen() {
+  try { if (reader) { await reader.cancel(); } } catch (e) { log("reader.cancel: " + e.message); }
+  try { if (writer) { writer.releaseLock(); } } catch (e) { log("writer.releaseLock: " + e.message); }
+  try { if (port) { await port.close(); log("Port geschlossen."); } } catch (e) { log("port.close: " + e.message); }
+  reader = writer = port = null;
+  knoepfe(false);
+  zeige("Nicht verbunden.");
+}
+
+async function leseSchleife() {
   try {
+    reader = port.readable.getReader();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) { log("Lesen beendet."); break; }
+      if (value && value.length) {
+        let info = "";
+        if (value.length >= 5) info = value[4] === 0x02 ? "  → OK" : value[4] === 0x04 ? "  → FEHLER vom EV3" : "";
+        log("empfangen: " + hex(value) + info);
+        if (info) zeige(info.includes("OK") ? "EV3 hat geantwortet: OK ✔" : "EV3 meldet Fehler");
+      }
+    }
+  } catch (e) {
+    log("Lesefehler: " + e.name + " – " + e.message);
+  } finally {
+    try { reader && reader.releaseLock(); } catch (e) {}
+    reader = null;
+  }
+}
+
+$("btnVerbinden").onclick = async () => {
+  try {
+    const alte = await navigator.serial.getPorts();
+    log("bereits erlaubte Ports: " + alte.length);
+    log("requestPort …");
     port = await navigator.serial.requestPort({
       filters: [{ bluetoothServiceClassId: SPP }],
       allowedBluetoothServiceClassIds: [SPP]
     });
+    log("Port gewählt: " + JSON.stringify(port.getInfo()));
+    port.addEventListener("disconnect", () => log("Port-Ereignis: disconnect"));
+    log("open …");
     await port.open({ baudRate: 9600 }); // Wert wird bei Bluetooth ignoriert
+    log("open OK");
     writer = port.writable.getWriter();
-    document.getElementById("btnSenden").disabled = false;
+    leseSchleife();
+    knoepfe(true);
     zeige("Verbunden ✔");
   } catch (e) {
+    log("Verbinden fehlgeschlagen: " + e.name + " – " + e.message);
     zeige("Verbinden fehlgeschlagen:\n" + e.message);
+    await aufraeumen();
   }
 };
 
-// Zahl als 2-Byte-Parameter (LC2)
+$("btnTrennen").onclick = async () => { log("Trennen gedrückt"); await aufraeumen(); };
+window.addEventListener("pagehide", aufraeumen);
+
+// Zahl als 1- bzw. 2-Byte-Parameter (LC1/LC2)
+const lc1 = n => [0x81, n & 0xff];
 const lc2 = n => [0x82, n & 0xff, (n >> 8) & 0xff];
 // Text als Parameter (LCS), nur ASCII, nullterminiert
 function lcs(text) {
@@ -79,15 +143,27 @@ function lcs(text) {
 }
 
 async function sende(opcodes) {
-  // Aufbau: Länge(2) | Zähler(2) | Typ 0x80 = ohne Antwort | Variablen(2) | Befehle
-  const body = [zaehler & 0xff, (zaehler >> 8) & 0xff, 0x80, 0x00, 0x00, ...opcodes];
+  // Aufbau: Länge(2) | Zähler(2) | Typ 0x00 = mit Antwort | Variablen(2) | Befehle
+  const body = [zaehler & 0xff, (zaehler >> 8) & 0xff, 0x00, 0x00, 0x00, ...opcodes];
   zaehler = (zaehler + 1) & 0xffff;
   const msg = new Uint8Array([body.length & 0xff, body.length >> 8, ...body]);
+  log("sende " + msg.length + " Bytes: " + hex(msg));
   await writer.write(msg);
+  log("write OK – warte auf Antwort …");
 }
 
-document.getElementById("btnSenden").onclick = async () => {
-  const zeilen = document.getElementById("text").value.split("\n").slice(0, 6);
+async function sicher(ops, text) {
+  if (!writer) { log("kein Writer – nicht verbunden"); return; }
+  try { await sende(ops); zeige(text); }
+  catch (e) { log("Senden fehlgeschlagen: " + e.name + " – " + e.message); zeige("Senden fehlgeschlagen:\n" + e.message); await aufraeumen(); }
+}
+
+$("btnPiep").onclick = () => sicher(
+  [0x94, 0x01, ...lc1(50), ...lc2(440), ...lc2(300)], // SOUND TONE: Lautstärke 50, 440 Hz, 300 ms
+  "Piep gesendet – hörst du etwas?");
+
+$("btnSenden").onclick = () => {
+  const zeilen = $("text").value.split("\n").slice(0, 6);
   const ops = [
     0x84, 0x12, 0x00,             // UI_DRAW TOPLINE aus
     0x84, 0x13, 0x00, 0x00, 0x00, // UI_DRAW FILLWINDOW: Display leeren
@@ -97,12 +173,7 @@ document.getElementById("btnSenden").onclick = async () => {
     ops.push(0x84, 0x05, 0x01, ...lc2(4), ...lc2(10 + i * 18), ...lcs(z.slice(0, 16))); // UI_DRAW TEXT
   });
   ops.push(0x84, 0x00);           // UI_DRAW UPDATE
-  try {
-    await sende(ops);
-    zeige("Gesendet ✔ – steht der Text auf dem EV3?");
-  } catch (e) {
-    zeige("Senden fehlgeschlagen:\n" + e.message);
-  }
+  sicher(ops, "Text gesendet – steht er auf dem EV3?");
 };
 </script>
 </body>
